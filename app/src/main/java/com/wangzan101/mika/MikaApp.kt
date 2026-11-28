@@ -218,7 +218,12 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val providers: ProviderStore by lazy {
         ProviderStore.create(this, usage, "Mika/${BuildConfig.VERSION_NAME}", usage::providerTokensToday,
             proactiveUsage = usage::proactiveTokensToday, proactiveLimit = { FeatureFlags.get(this).proactiveDailyTokenBudget() },
-            proactiveCalls = usage::proactiveCallsToday, externalConfigReferences = conversations::referencedModelConfigIds).also { store ->
+            proactiveCalls = usage::proactiveCallsToday,
+            externalConfigReferences = {
+                conversations.referencedModelConfigIds() +
+                    com.wangzan101.mika.voice.model.VoiceModelEnvironment.get(this).catalog.state.value.selections.referencedProviderConfigIds()
+            },
+        ).also { store ->
             voiceSettings.reconcileTtsChoice(store)
             scope.launch(Dispatchers.Main.immediate) {
                 store.providers.collect { voiceSettings.reconcileTtsChoice(store) }
