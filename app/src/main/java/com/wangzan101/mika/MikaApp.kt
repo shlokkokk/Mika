@@ -221,7 +221,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             proactiveCalls = usage::proactiveCallsToday,
             externalConfigReferences = {
                 conversations.referencedModelConfigIds() +
-                    com.wangzan101.mika.voice.model.VoiceModelEnvironment.get(this).catalog.state.value.selections.referencedProviderConfigIds()
+                    com.wangzan101.mika.voice.model.VoiceModelEnvironment.referencedThinkConfigIds(this)
             },
         ).also { store ->
             voiceSettings.reconcileTtsChoice(store)
