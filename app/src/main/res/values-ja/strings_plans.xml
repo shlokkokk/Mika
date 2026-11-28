@@ -131,4 +131,6 @@
     <string name="plans_preauth_call_number_hint">例: +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">予定の実行時に自動発信できるのはこの番号のみです。他の番号には引き続き確認が必要です。</string>
     <string name="plans_preauth_call_invalid">電話番号を入力してください（7～15 桁の数字、先頭に + 可）</string>
+    <string name="plans_completed_n">完了 %1$d</string>
+    <string name="plans_none_completed">完了した単回タスクはまだありません</string>
 </resources>

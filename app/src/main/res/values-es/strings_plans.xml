@@ -133,4 +133,6 @@
     <string name="plans_preauth_call_number_hint">ej. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">Solo este número exacto podrá marcarse automáticamente al ejecutarse el plan. Cualquier otro número seguirá requiriendo confirmación.</string>
     <string name="plans_preauth_call_invalid">Introduce un número de teléfono: de 7 a 15 dígitos, puede empezar con +</string>
+    <string name="plans_completed_n">Listo %1$d</string>
+    <string name="plans_none_completed">No hay tareas puntuales completadas aún</string>
 </resources>

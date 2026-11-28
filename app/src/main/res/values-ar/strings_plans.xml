@@ -136,4 +136,6 @@
     <string name="plans_preauth_call_number_hint">مثال: +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">لا يمكن الاتصال تلقائياً إلا بهذا الرقم المحدد عند تشغيل الجدول. أي رقم آخر لا يزال يتطلب تأكيداً مباشراً.</string>
     <string name="plans_preauth_call_invalid">أدخل رقم هاتف: من 7 إلى 15 رقمًا، ويمكن أن يبدأ بـ +</string>
+    <string name="plans_completed_n">منجز %1$d</string>
+    <string name="plans_none_completed">لا توجد مهام فردية منجزة حتى الآن</string>
 </resources>

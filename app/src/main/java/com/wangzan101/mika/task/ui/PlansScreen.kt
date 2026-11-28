@@ -98,8 +98,18 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             .onFailure { error = it.message ?: tr(R.string.op_failed) }
             .isSuccess
 
-    val (running, stopped) = snapshot.triggers.sortedBy { it.nextAtMs }.partition { it.enabled }
-    val shown = if (segment == 0) running else stopped
+    // Active: enabled triggers.
+    // Completed: one-shot triggers (no interval, no calendar) that have fired and are now disabled.
+    // Stopped: disabled repeating triggers (have interval or calendar) — deliberately paused.
+    val sorted = snapshot.triggers.sortedBy { it.nextAtMs }
+    val running = sorted.filter { it.enabled }
+    val completed = sorted.filter { !it.enabled && it.intervalMs == null && it.calendarTime == null }
+    val stopped = sorted.filter { !it.enabled && (it.intervalMs != null || it.calendarTime != null) }
+    val shown = when (segment) {
+        0 -> running
+        2 -> completed
+        else -> stopped
+    }
 
     SubPage(
         tr(R.string.drawer_plans), onBack,
@@ -116,22 +126,35 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             ) { MikaButton(tr(R.string.turn_on_go), { act { context.startActivity(TriggerRuntime.exactAlarmSettings(context)) } }, kind = ButtonKind.Primary, size = ButtonSize.Small) }
         }
         SegmentedControl(
-            listOf(tr(R.string.plans_running_n, running.size), tr(R.string.plans_stopped_n, stopped.size)), segment, { segment = it },
-            tags = listOf("plans-segment-running", "plans-segment-stopped"),
+            listOf(
+                tr(R.string.plans_running_n, running.size),
+                tr(R.string.plans_stopped_n, stopped.size),
+                tr(R.string.plans_completed_n, completed.size),
+            ),
+            segment, { segment = it },
+            tags = listOf("plans-segment-running", "plans-segment-stopped", "plans-segment-completed"),
         )
         error?.let { Text(it, Modifier.padding(top = 8.dp), style = MikaType.Caption, color = MikaTheme.colors.bad) }
         if (shown.isEmpty()) {
             GroupLabel("")
             EmptyNote(
-                if (snapshot.triggers.isEmpty()) tr(R.string.plans_empty)
-                else if (segment == 0) tr(R.string.plans_none_running) else tr(R.string.plans_none_stopped),
+                when {
+                    snapshot.triggers.isEmpty() -> tr(R.string.plans_empty)
+                    segment == 0 -> tr(R.string.plans_none_running)
+                    segment == 2 -> tr(R.string.plans_none_completed)
+                    else -> tr(R.string.plans_none_stopped)
+                },
             )
         } else {
             GroupLabel(trPlural(R.plurals.settings_count_tasks, shown.size))
             GroupCard {
                 shown.forEachIndexed { i, plan ->
                     val last = snapshot.windows.filter { it.triggerId == plan.id }.maxByOrNull { it.dueAtMs }
-                    PlanRow(plan, last, first = i == 0, canToggle = plan.canToggle(snapshot.windows),
+                    // Completed one-shots (segment == 2) shouldn't be re-enabled via toggle: their
+                    // nextAtMs is in the past, and enabling them would immediately misfire or be a
+                    // no-op. The user should use "Copy as new plan" to reschedule instead.
+                    val canToggleHere = segment != 2 && plan.canToggle(snapshot.windows)
+                    PlanRow(plan, last, first = i == 0, canToggle = canToggleHere,
                         onClick = { acting = plan }, onToggle = { on -> act { TriggerRuntime.setEnabled(context, plan.id, on) } })
                 }
             }

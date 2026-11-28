@@ -131,4 +131,6 @@
     <string name="plans_preauth_call_number_hint">vd. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">Chỉ số chính xác này mới được gọi tự động khi lịch chạy. Mọi số khác vẫn cần xác nhận trực tiếp.</string>
     <string name="plans_preauth_call_invalid">Nhập số điện thoại: 7–15 chữ số, có thể bắt đầu bằng +</string>
+    <string name="plans_completed_n">Xong %1$d</string>
+    <string name="plans_none_completed">Chưa có nhiệm vụ một lần nào hoàn thành</string>
 </resources>

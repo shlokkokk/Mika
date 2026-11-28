@@ -132,4 +132,6 @@
     <string name="plans_preauth_call_number_hint">örn. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">Zamanlama çalıştığında yalnızca bu tam numara otomatik aranabilir. Diğer tüm numaralar yine canlı onay gerektirir.</string>
     <string name="plans_preauth_call_invalid">Bir telefon numarası girin: 7–15 rakam, + ile başlayabilir</string>
+    <string name="plans_completed_n">Tamamlandı %1$d</string>
+    <string name="plans_none_completed">Henüz tamamlanmış tek seferlik görev yok</string>
 </resources>

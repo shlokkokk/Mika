@@ -132,4 +132,6 @@
     <string name="plans_preauth_call_number_hint">e.g. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">Only this exact number can be dialed automatically when this schedule fires. Any other number still requires live confirmation.</string>
     <string name="plans_preauth_call_invalid">Enter a phone number: 7–15 digits, optionally starting with +</string>
+    <string name="plans_completed_n">Done %1$d</string>
+    <string name="plans_none_completed">No completed one-off tasks yet</string>
 </resources>

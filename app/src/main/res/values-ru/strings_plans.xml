@@ -134,4 +134,6 @@
     <string name="plans_preauth_call_number_hint">напр. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">При срабатывании расписания автоматический звонок разрешён только на этот точный номер. Любой другой номер по-прежнему требует подтверждения.</string>
     <string name="plans_preauth_call_invalid">Введите номер телефона: от 7 до 15 цифр, можно начать с +</string>
+    <string name="plans_completed_n">Выполнено %1$d</string>
+    <string name="plans_none_completed">Завершённых разовых заданий пока нет</string>
 </resources>
