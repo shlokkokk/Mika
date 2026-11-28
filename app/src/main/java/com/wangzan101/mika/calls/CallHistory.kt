@@ -82,18 +82,25 @@ data class CallAudioReport(
     val recognitionFailures: Long? = null,
     val emptyRecognitions: Long? = null,
     val providerInputCommits: Long? = null,
+    val timeline: String? = null,
 ) {
     @Serializable
     enum class Turn { NONE, SPEECH_DETECTED, TRANSCRIPT_RECEIVED, REPLY_AUDIO_RECEIVED }
 
-    fun supportSummary(): String = "Mika audio: speech_starts=$speechStarts " +
-        "complete_transcripts=$completeTranscripts last_observed_turn=${lastObservedTurn.name} " +
-        "reply_bytes=$receivedAudioBytes pipe_bytes=$pipeWrittenBytes device_bytes=${deviceAcceptedBytes ?: "unknown"} " +
-        "input_frames_after_audio_done=${inputFramesAfterLastReply ?: "unknown"} " +
-        "input_frames_rms_gt_200_after_audio_done=${inputSignalFramesAfterLastReply ?: "unknown"} " +
-        "android_silenced_max_ms=${captureSilencedMaxMs ?: "unknown"} " +
-        "asr_failures=${recognitionFailures ?: "unknown"} asr_empty=${emptyRecognitions ?: "unknown"} " +
-        "provider_input_commits=${providerInputCommits ?: "unknown"}"
+    fun supportSummary(): String = buildString {
+        append("Mika audio: speech_starts=$speechStarts ")
+        append("complete_transcripts=$completeTranscripts last_observed_turn=${lastObservedTurn.name} ")
+        append("reply_bytes=$receivedAudioBytes pipe_bytes=$pipeWrittenBytes device_bytes=${deviceAcceptedBytes ?: "unknown"} ")
+        append("input_frames_after_audio_done=${inputFramesAfterLastReply ?: "unknown"} ")
+        append("input_frames_rms_gt_200_after_audio_done=${inputSignalFramesAfterLastReply ?: "unknown"} ")
+        append("android_silenced_max_ms=${captureSilencedMaxMs ?: "unknown"} ")
+        append("asr_failures=${recognitionFailures ?: "unknown"} asr_empty=${emptyRecognitions ?: "unknown"} ")
+        append("provider_input_commits=${providerInputCommits ?: "unknown"}")
+        if (!timeline.isNullOrBlank()) {
+            append("\n\n--- Call Flight Recorder Timeline ---\n")
+            append(timeline)
+        }
+    }
 }
 
 internal class CallHistory(private val storage: Storage) {

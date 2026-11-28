@@ -240,20 +240,28 @@ internal suspend fun CallRuntime.runWork(w: Work) {
                 publish()
             },
         )
+        CallFlightRecorder.startSession(app, w.id)
+        CallFlightRecorder.log("RUN", "Starting audio: direction=${w.direction} standard=$standard")
         runAudio(w, helper, session, pushOwnerTask = !standard, canCue = PhoneDesk.canCue(standard, profile.protocol))
     } catch (e: CancellationException) {
+        CallFlightRecorder.log("RUN_CANCEL", "Cancelled: ${e.message}")
         // Coroutine cancellation may carry a secondary descriptor-close exception.
         if (BuildConfig.DEBUG) e.suppressed.take(MAX_MEDIA_DIAGNOSTICS).forEach { debugMediaException(w, it) }
         throw e
     } catch (e: CallProblem) {
+        CallFlightRecorder.logError("RUN_PROBLEM", e)
         debugMediaException(w, e)
         w.stopReason.record(e.message ?: "AI 电话未就绪")
     } catch (e: CallMediaFailure) {
+        CallFlightRecorder.logError("RUN_MEDIA_FAILURE", e)
         debugMediaException(w, e)
         if (w.stopReason.value == null) {
-            w.stopReason.record(shellAudioFailure(w) ?: e.message ?: "通话音频已断开")
+            val failureReason = shellAudioFailure(w) ?: e.message ?: "通话音频已断开"
+            CallFlightRecorder.log("RUN_MEDIA_FAILURE", "Recorded stop reason: $failureReason")
+            w.stopReason.record(failureReason)
         }
     } catch (e: VolcRealtimeException) {
+        CallFlightRecorder.logError("RUN_VOLC_ERROR", e)
         debugMediaException(w, e)
         w.stopReason.record(when (e.kind) {
             VolcRealtimeException.Kind.AUTH -> "实时语音服务拒绝认证，请检查电话语音凭据和服务开通状态"
@@ -263,6 +271,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
             else -> "实时语音服务未能继续，请检查通话配置"
         })
     } catch (e: VoiceModelError) {
+        CallFlightRecorder.logError("RUN_VOICE_ERROR", e)
         debugMediaException(w, e)
         w.stopReason.record(when (e.category) {
             VoiceErrorCategory.AUTH_FAILED -> "实时语音服务拒绝认证，请检查电话语音凭据和服务开通状态"
@@ -271,6 +280,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
             else -> "实时语音服务未能继续，请检查通话配置"
         })
     } catch (e: Exception) {
+        CallFlightRecorder.logError("RUN_EXCEPTION", e)
         debugMediaException(w, e)
         w.stopReason.record("AI 音频连接失败，电话由系统处理")
     } finally {
@@ -278,6 +288,8 @@ internal suspend fun CallRuntime.runWork(w: Work) {
             w.mediaStage = MediaStage.RELEASE
             runCatching { w.session?.close() }.onFailure { debugMediaException(w, it) }
             val restored = try { restoreAudio(w) } finally { releaseCallWakeLock(w) }
+            CallFlightRecorder.log("RUN_TEARDOWN", "restored=$restored stopReason=${w.stopReason.value}")
+            CallFlightRecorder.endSession(app, w.stopReason.value)
             if (w.stopReason.value == FAREWELL_ENDING) {
                 val target = w.track
                 val ended = target != null && (confirmedEnded(target) ||
@@ -293,7 +305,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
                     val summaryRequested = settings.state.value.summaryEnabled && w.transcript.isNotEmpty()
                     val record = CallRecord(w.id, it.number, w.direction, w.activeAt ?: it.createdAt,
                         System.currentTimeMillis(), reason, w.transcript.toList(), task = w.task,
-                        audioReport = w.mediaCounters.recordReport(),
+                        audioReport = w.mediaCounters.recordReport(CallFlightRecorder.timeline()),
                         summaryStatus = if (summaryRequested) SummaryStatus.PENDING else SummaryStatus.NOT_REQUESTED)
                     scope.launch {
                         records.append(record)

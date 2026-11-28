@@ -1,6 +1,7 @@
 package com.wangzan101.mika.voice.cascade
 
 import com.wangzan101.mika.calls.CallRealtimeSession
+import com.wangzan101.mika.calls.CallFlightRecorder
 import com.wangzan101.mika.calls.VolcRealtimeEvent
 import com.wangzan101.mika.calls.VolcRealtimeException
 import com.wangzan101.mika.core.frontdesk.DeskBrain
@@ -134,6 +135,7 @@ class CascadeVoiceSession internal constructor(
 
     override fun sendGreeting(text: String): Boolean {
         if (closed || text.isBlank()) return false
+        CallFlightRecorder.log("CASCADE", "sendGreeting: len=${text.length} text=${text.take(50)}")
         startReply {
             brain.remember(text)
             it.say(text)
@@ -180,6 +182,7 @@ class CascadeVoiceSession internal constructor(
 
     override fun close() {
         if (closed) return
+        CallFlightRecorder.log("CASCADE_CLOSE", "close() called")
         closed = true
         val unspoken = synchronized(lock) {
             speech?.cancel()
@@ -309,6 +312,7 @@ class CascadeVoiceSession internal constructor(
             else -> return false
         }
         emit(VolcRealtimeEvent.Failed(VolcRealtimeException(kind)))
+        CallFlightRecorder.log("CASCADE_FATAL", "fatal: kind=$kind category=$category failures=${failures.get()} error=${error?.message}")
         return true
     }
 
@@ -365,6 +369,7 @@ class CascadeVoiceSession internal constructor(
                     replyJobs.remove(next)
                     nextNotice()
                 }
+                CallFlightRecorder.log("CASCADE_REPLY", "Reply job completed: spoken=$spoken cause=${cause?.message}")
                 ended?.invoke(spoken && cause == null)
             }
             reply = next
@@ -405,16 +410,19 @@ class CascadeVoiceSession internal constructor(
     private suspend fun play(pieces: Channel<String>) {
         var started = false
         for (piece in pieces) {
+            CallFlightRecorder.log("CASCADE_PLAY", "Synthesizing piece: ${piece.take(50)}")
             val audio = try {
                 speak(piece)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                CallFlightRecorder.logError("CASCADE_TTS_ERR", e)
                 if (fatal(e)) return
                 continue
             }
             failures.set(0)
             val pcm = toOutput(audio)
+            CallFlightRecorder.log("CASCADE_PLAY", "Synthesized: ${pcm.size} bytes (sampleRate=${audio.sampleRate})")
             if (pcm.isEmpty()) continue
             if (!started) {
                 started = true
