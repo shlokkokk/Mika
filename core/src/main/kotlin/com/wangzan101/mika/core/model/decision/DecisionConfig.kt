@@ -8,10 +8,15 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 @Serializable
 enum class DecisionProtocol { Google, SystemOne }
 
+@Serializable
+enum class DecisionSource { Own, Main, Light }
+
 /** Public settings without credentials. The app persists these with the key in an encrypted record. */
 @Serializable
 data class DecisionConfig(
     val enabled: Boolean = false,
+    val source: DecisionSource = DecisionSource.Own,
+    val useFallbackChain: Boolean = false,
     val endpoint: String = GOOGLE_ENDPOINT,
     val model: String = GOOGLE_MODEL,
     val protocol: DecisionProtocol = inferredProtocol(endpoint, model),

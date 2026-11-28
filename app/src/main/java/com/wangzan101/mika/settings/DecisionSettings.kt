@@ -2,9 +2,13 @@ package com.wangzan101.mika.settings
 
 import android.content.Context
 import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.core.model.ChatModel
+import com.wangzan101.mika.core.model.ModelRole
+import com.wangzan101.mika.core.model.decision.ChatModelDecisionModel
 import com.wangzan101.mika.core.model.decision.DecisionConfig
 import com.wangzan101.mika.core.model.decision.DecisionModel
 import com.wangzan101.mika.core.model.decision.DecisionProtocol
+import com.wangzan101.mika.core.model.decision.DecisionSource
 import com.wangzan101.mika.core.model.decision.GoogleDecisionModel
 import com.wangzan101.mika.core.model.decision.SystemOneDecisionModel
 import com.wangzan101.mika.core.model.usage.UsagePurpose
@@ -27,6 +31,7 @@ class DecisionSettings(
     private val dir: File,
     private val cipher: KeyCipher,
     private val usage: UsageSink = UsageSink { _, _ -> },
+    private val roleModelProvider: (DecisionSource, Boolean) -> List<ChatModel> = { _, _ -> emptyList() },
     private val geminiKeyProvider: () -> String? = { null },
 ) {
     private val file = File(dir, "decision-model.bin")
@@ -45,10 +50,19 @@ class DecisionSettings(
         return if (config.protocol == DecisionProtocol.Google) storedGeminiApiKey() else ""
     }
 
-    fun canSave(config: DecisionConfig, apiKey: String): Boolean = valid(config, effectiveApiKey(config, apiKey))
+    fun hasRoleModel(source: DecisionSource, useFallbackChain: Boolean = false): Boolean =
+        source != DecisionSource.Own && roleModelProvider(source, useFallbackChain).isNotEmpty()
 
-    fun canTest(config: DecisionConfig, apiKey: String): Boolean =
-        valid(config.copy(enabled = true), effectiveApiKey(config, apiKey))
+    fun canSave(config: DecisionConfig, apiKey: String): Boolean = when (config.source) {
+        DecisionSource.Own -> valid(config, effectiveApiKey(config, apiKey))
+        DecisionSource.Main, DecisionSource.Light ->
+            valid(config, apiKey) && (!config.enabled || hasRoleModel(config.source, config.useFallbackChain))
+    }
+
+    fun canTest(config: DecisionConfig, apiKey: String): Boolean = when (config.source) {
+        DecisionSource.Own -> valid(config.copy(enabled = true), effectiveApiKey(config, apiKey))
+        DecisionSource.Main, DecisionSource.Light -> hasRoleModel(config.source, config.useFallbackChain)
+    }
 
     /** Write the complete encrypted record before publishing it to new tasks. No network request is made. */
     @Synchronized fun save(config: DecisionConfig, apiKey: String) {
@@ -57,6 +71,8 @@ class DecisionSettings(
         require(canSave(next, key)) { "Invalid decision model configuration" }
         val bytes = buildJsonObject {
             put("enabled", next.enabled)
+            put("source", next.source.name)
+            put("useFallbackChain", next.useFallbackChain)
             put("endpoint", next.endpoint)
             put("model", next.model)
             put("protocol", next.protocol.name)
@@ -81,6 +97,11 @@ class DecisionSettings(
 
     /** Unsaved synthetic probes use the same client and accounting, without enabling the service. */
     internal fun testModel(config: DecisionConfig, apiKey: String): DecisionModel {
+        if (config.source != DecisionSource.Own) {
+            val models = roleModelProvider(config.source, config.useFallbackChain)
+            require(models.isNotEmpty()) { "No ${config.source.name} model configured" }
+            return ChatModelDecisionModel(models)
+        }
         val resolvedKey = effectiveApiKey(config, apiKey)
         val protocol = if (config.protocol == DecisionProtocol.Google) {
             DecisionProtocol.Google
@@ -112,14 +133,18 @@ class DecisionSettings(
             val o = Json.parseToJsonElement(bytes.toString(Charsets.UTF_8)) as JsonObject
             fun string(name: String) = (o.getValue(name) as JsonPrimitive).content
             val enabled = (o.getValue("enabled") as JsonPrimitive).booleanOrNull ?: error("Invalid enabled state")
+            val source = (o["source"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { raw ->
+                DecisionSource.entries.firstOrNull { it.name == raw }
+            } ?: DecisionSource.Own
+            val useFallbackChain = (o["useFallbackChain"] as? JsonPrimitive)?.booleanOrNull ?: false
             val endpoint = string("endpoint")
             val model = string("model")
             val protocol = (o["protocol"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { raw ->
                 DecisionProtocol.entries.firstOrNull { it.name == raw }
             } ?: DecisionConfig.inferredProtocol(endpoint, model)
-            val config = DecisionConfig(enabled, endpoint, model, protocol)
+            val config = DecisionConfig(enabled, source, useFallbackChain, endpoint, model, protocol)
             val key = string("apiKey")
-            check(canSave(config, key)) { "Invalid decision model configuration" }
+            check(valid(config, effectiveApiKey(config, key))) { "Invalid decision model configuration" }
             return config to key
         } finally { bytes.fill(0) }
     }
@@ -134,15 +159,34 @@ class DecisionSettings(
                 KeystoreKeyCipher("mika-decision-key"),
                 (app as? MikaApp)?.usage ?: UsageSink { _, _ -> },
                 geminiKeyProvider = { ProviderStore.get(app).geminiDeveloperApiKey() },
+                roleModelProvider = { source, useFallback ->
+                    val store = ProviderStore.get(app)
+                    val role = when (source) {
+                        DecisionSource.Main -> ModelRole.Main
+                        DecisionSource.Light -> ModelRole.Light
+                        DecisionSource.Own -> null
+                    }
+                    if (role == null) emptyList()
+                    else buildList {
+                        store.modelFor(role)?.let(::add)
+                        if (useFallback && isNotEmpty()) {
+                            addAll(store.fallbackChain(role).first)
+                        }
+                    }
+                },
             ).also { instance = it }
         }
 
-        fun valid(config: DecisionConfig, apiKey: String): Boolean =
-            DecisionConfig.isValidEndpoint(config.endpoint.trim()) &&
-                !(config.protocol == DecisionProtocol.Google && DecisionConfig.isAiPlatformEndpoint(config.endpoint)) &&
-                config.model.isNotBlank() &&
-                config.model.none(Char::isISOControl) &&
-                apiKey.trim().all { it.code in 33..126 } &&
-                (!config.enabled || apiKey.isNotBlank())
+        fun valid(config: DecisionConfig, apiKey: String): Boolean = when (config.source) {
+            DecisionSource.Own ->
+                DecisionConfig.isValidEndpoint(config.endpoint.trim()) &&
+                    !(config.protocol == DecisionProtocol.Google && DecisionConfig.isAiPlatformEndpoint(config.endpoint)) &&
+                    config.model.isNotBlank() &&
+                    config.model.none(Char::isISOControl) &&
+                    apiKey.trim().all { it.code in 33..126 } &&
+                    (!config.enabled || apiKey.isNotBlank())
+            DecisionSource.Main, DecisionSource.Light ->
+                apiKey.trim().all { it.code in 33..126 }
+        }
     }
 }

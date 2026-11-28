@@ -3,6 +3,14 @@
     <string name="jev_title">판단 모델 · Jev</string>
     <string name="jev_enabled">판단 모델 사용</string>
     <string name="jev_privacy">활성화하면 의도 판단과 경로 선택을 위해 요청, 최근 대화 맥락 및 후보 경로을 설정한 제공업체로 보냅니다. 실패하면 기존 모델을 사용합니다. 기본·이미지·경량 모델 설정은 별도로 유지됩니다.</string>
+    <string name="jev_source_label">모델 소스</string>
+    <string name="jev_source_own">자체 모델</string>
+    <string name="jev_source_main">기본 모델 사용</string>
+    <string name="jev_source_light">경량 모델 사용</string>
+    <string name="jev_use_fallback">대체 체인도 함께 사용</string>
+    <string name="jev_use_fallback_note">켜면 선택한 모델이 실패할 때 설정된 대체 모델을 순서대로 시도합니다.</string>
+    <string name="jev_main_missing">기본 모델이 아직 설정되지 않았습니다. 설정 › 모델에서 먼저 설정하세요.</string>
+    <string name="jev_light_missing">경량 모델이 아직 설정되지 않았습니다. 설정 › 모델에서 먼저 설정하세요.</string>
     <string name="jev_provider">제공업체</string>
     <string name="jev_endpoint">엔드포인트</string>
     <string name="jev_model">모델 ID</string>

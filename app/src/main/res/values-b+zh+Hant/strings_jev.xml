@@ -3,6 +3,14 @@
     <string name="jev_title">決策模型 · Jev</string>
     <string name="jev_enabled">使用決策模型</string>
     <string name="jev_privacy">開啟後，你的請求、近期對話內容及候選路線會傳送給設定的服務商，用於判斷意圖和選擇路線。呼叫失敗時會改用原有模型。主模型、看圖模型和輕量模型仍獨立設定。</string>
+    <string name="jev_source_label">模型來源</string>
+    <string name="jev_source_own">自訂模型</string>
+    <string name="jev_source_main">使用主模型</string>
+    <string name="jev_source_light">使用輕量模型</string>
+    <string name="jev_use_fallback">同時使用其備援鏈</string>
+    <string name="jev_use_fallback_note">開啟後，若所選模型失敗，Mika 會依序嘗試其設定的備援模型。</string>
+    <string name="jev_main_missing">尚未設定主模型。請先前往 設定 › 模型 設定。</string>
+    <string name="jev_light_missing">尚未設定輕量模型。請先前往 設定 › 模型 設定。</string>
     <string name="jev_provider">服務商</string>
     <string name="jev_endpoint">完整介面</string>
     <string name="jev_model">模型 ID</string>

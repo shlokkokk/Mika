@@ -3,6 +3,14 @@
     <string name="jev_title">نموذج القرار · Jev</string>
     <string name="jev_enabled">استخدام نموذج القرار</string>
     <string name="jev_privacy">عند التفعيل، يُرسل طلبك وسياق المحادثة الحديثة والمسارات المرشحة إلى مزود الخدمة المحدد لتحديد النية واختيار المسارات. عند الفشل، يستخدم Mika النموذج السابق. تبقى إعدادات النماذج الرئيسي والمرئي والخفيف مستقلة.</string>
+    <string name="jev_source_label">مصدر النموذج</string>
+    <string name="jev_source_own">نموذج مخصص</string>
+    <string name="jev_source_main">استخدام النموذج الرئيسي</string>
+    <string name="jev_source_light">استخدام النموذج الخفيف</string>
+    <string name="jev_use_fallback">استخدام سلسلة الاحتياط أيضًا</string>
+    <string name="jev_use_fallback_note">عند التفعيل، إذا فشل النموذج المحدد، تجرّب ميكا نماذج الاحتياط المكونة بالترتيب.</string>
+    <string name="jev_main_missing">لم يتم إعداد نموذج رئيسي بعد. عيّن واحدًا في الإعدادات › النماذج أولًا.</string>
+    <string name="jev_light_missing">لم يتم إعداد نموذج خفيف بعد. عيّن واحدًا في الإعدادات › النماذج أولًا.</string>
     <string name="jev_provider">مزود الخدمة</string>
     <string name="jev_endpoint">عنوان الواجهة</string>
     <string name="jev_model">معرّف النموذج</string>

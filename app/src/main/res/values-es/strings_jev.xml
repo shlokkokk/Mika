@@ -3,6 +3,14 @@
     <string name="jev_title">Modelo de decisión · Jev</string>
     <string name="jev_enabled">Usar el modelo de decisión</string>
     <string name="jev_privacy">Al activarlo, se envían tu solicitud, el contexto reciente de la conversación y las rutas candidatas al proveedor configurado para determinar la intención y elegir rutas. Si falla, Mika usa el modelo habitual. Los modelos principal, de visión y ligero se configuran por separado.</string>
+    <string name="jev_source_label">Origen del modelo</string>
+    <string name="jev_source_own">Modelo propio</string>
+    <string name="jev_source_main">Usar modelo principal</string>
+    <string name="jev_source_light">Usar modelo ligero</string>
+    <string name="jev_use_fallback">Usar también su cadena de respaldo</string>
+    <string name="jev_use_fallback_note">Al activarlo, si el modelo elegido falla, Mika probará sus modelos de respaldo en orden.</string>
+    <string name="jev_main_missing">Aún no hay un modelo principal configurado. Configura uno en Ajustes › Modelos primero.</string>
+    <string name="jev_light_missing">Aún no hay un modelo ligero configurado. Configura uno en Ajustes › Modelos primero.</string>
     <string name="jev_provider">Proveedor</string>
     <string name="jev_endpoint">Endpoint</string>
     <string name="jev_model">ID del modelo</string>

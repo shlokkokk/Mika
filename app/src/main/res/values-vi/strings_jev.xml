@@ -3,6 +3,14 @@
     <string name="jev_title">Mô hình quyết định</string>
     <string name="jev_enabled">Dùng mô hình quyết định</string>
     <string name="jev_privacy">Khi bật, yêu cầu của bạn, ngữ cảnh cuộc trò chuyện gần đây và các tuyến đường ứng viên được gửi tới nhà cung cấp đã cấu hình để đánh giá ý định và chọn tuyến đường. Nếu thất bại, Mika dùng mô hình hiện có. Cài đặt mô hình chính, thị giác và nhẹ vẫn riêng biệt.</string>
+    <string name="jev_source_label">Nguồn mô hình</string>
+    <string name="jev_source_own">Mô hình riêng</string>
+    <string name="jev_source_main">Dùng mô hình chính</string>
+    <string name="jev_source_light">Dùng mô hình nhẹ</string>
+    <string name="jev_use_fallback">Dùng cả chuỗi dự phòng</string>
+    <string name="jev_use_fallback_note">Khi bật, nếu mô hình đã chọn lỗi, Mika sẽ thử lần lượt các mô hình dự phòng của nó.</string>
+    <string name="jev_main_missing">Chưa cấu hình mô hình chính. Hãy đặt trong Cài đặt › Mô hình trước.</string>
+    <string name="jev_light_missing">Chưa cấu hình mô hình nhẹ. Hãy đặt trong Cài đặt › Mô hình trước.</string>
     <string name="jev_provider">Nhà cung cấp</string>
     <string name="jev_endpoint">Endpoint</string>
     <string name="jev_model">ID mô hình</string>

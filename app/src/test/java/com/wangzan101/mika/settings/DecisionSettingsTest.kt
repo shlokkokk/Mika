@@ -1,12 +1,21 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.core.model.Capabilities
+import com.wangzan101.mika.core.model.ChatModel
+import com.wangzan101.mika.core.model.Message
+import com.wangzan101.mika.core.model.ModelError
+import com.wangzan101.mika.core.model.ModelReply
+import com.wangzan101.mika.core.model.Part
+import com.wangzan101.mika.core.model.StopReason
+import com.wangzan101.mika.core.model.ToolSpec
+import com.wangzan101.mika.core.model.Usage
+import com.wangzan101.mika.core.model.decision.ChatModelDecisionModel
 import com.wangzan101.mika.core.model.decision.DecisionConfig
 import com.wangzan101.mika.core.model.decision.DecisionError
 import com.wangzan101.mika.core.model.decision.DecisionProtocol
+import com.wangzan101.mika.core.model.decision.DecisionSource
 import com.wangzan101.mika.core.model.decision.GoogleDecisionModel
 import com.wangzan101.mika.core.model.decision.SystemOneDecisionModel
-import com.wangzan101.mika.core.model.ModelError
-import com.wangzan101.mika.core.model.Usage
 import com.wangzan101.mika.core.model.usage.UsagePurpose
 import com.wangzan101.mika.core.model.usage.UsageSink
 import com.wangzan101.mika.core.model.usage.UsageSource
@@ -244,5 +253,49 @@ class DecisionSettingsTest {
             }
             assertEquals(3, server.requestCount)
         }
+    }
+
+    @Test fun roleSourcesPersistUseFallbackFlagAndKeepOwnCredentials() = runBlocking {
+        val caps = Capabilities(toolCalls = false, vision = false, contextTokens = 8192, reasoning = false)
+        fun stub(name: String, replyText: String) = object : ChatModel {
+            override val capabilities = caps
+            override val name = name
+            override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>) =
+                ModelReply(listOf(Part.Text(replyText)), StopReason.EndTurn, usage = null)
+        }
+        val provider: (DecisionSource, Boolean) -> List<ChatModel> = { source, useFallback ->
+            when (source) {
+                DecisionSource.Main -> if (useFallback) {
+                    listOf(
+                        object : ChatModel {
+                            override val capabilities = caps
+                            override val name = "main-primary"
+                            override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply =
+                                throw ModelError.QuotaExceeded()
+                        },
+                        stub("main-fallback", """{"choice":"greeting","probability":0.9}"""),
+                    )
+                } else {
+                    listOf(stub("main-only", """{"choice":"greeting","probability":0.95}"""))
+                }
+                DecisionSource.Light -> emptyList()
+                DecisionSource.Own -> emptyList()
+            }
+        }
+        val s = DecisionSettings(tmp.root, cipher, roleModelProvider = provider)
+        s.save(DecisionConfig(enabled = true, source = DecisionSource.Main, useFallbackChain = true), "own-key-kept")
+        val reloaded = DecisionSettings(tmp.root, cipher, roleModelProvider = provider)
+        assertEquals(DecisionSource.Main, reloaded.state.value.source)
+        assertTrue(reloaded.state.value.useFallbackChain)
+        assertEquals("own-key-kept", reloaded.apiKey())
+
+        val model = reloaded.createModel()
+        assertTrue(model is ChatModelDecisionModel)
+        assertTrue(testDecisionConnection(model!!))
+
+        val missingLight = DecisionConfig(enabled = true, source = DecisionSource.Light, useFallbackChain = false)
+        assertFalse(reloaded.canSave(missingLight, "own-key-kept"))
+        assertFalse(reloaded.canTest(missingLight, "own-key-kept"))
+        assertTrue(reloaded.canSave(missingLight.copy(enabled = false), "own-key-kept"))
     }
 }

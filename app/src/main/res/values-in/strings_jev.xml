@@ -3,6 +3,14 @@
     <string name="jev_title">Model keputusan · Jev</string>
     <string name="jev_enabled">Gunakan model keputusan</string>
     <string name="jev_privacy">Jika diaktifkan, permintaan, konteks percakapan terbaru, dan rute kandidat dikirim ke penyedia yang diatur untuk menilai maksud dan memilih rute. Jika gagal, Mika menggunakan model sebelumnya. Pengaturan model utama, visual, dan ringan tetap terpisah.</string>
+    <string name="jev_source_label">Sumber model</string>
+    <string name="jev_source_own">Model sendiri</string>
+    <string name="jev_source_main">Gunakan model Utama</string>
+    <string name="jev_source_light">Gunakan model Ringan</string>
+    <string name="jev_use_fallback">Gunakan rantai cadangannya juga</string>
+    <string name="jev_use_fallback_note">Jika aktif dan model terpilih gagal, Mika akan mencoba model cadangannya secara berurutan.</string>
+    <string name="jev_main_missing">Belum ada model Utama yang dikonfigurasi. Atur di Pengaturan › Model terlebih dahulu.</string>
+    <string name="jev_light_missing">Belum ada model Ringan yang dikonfigurasi. Atur di Pengaturan › Model terlebih dahulu.</string>
     <string name="jev_provider">Penyedia</string>
     <string name="jev_endpoint">Endpoint</string>
     <string name="jev_model">ID model</string>

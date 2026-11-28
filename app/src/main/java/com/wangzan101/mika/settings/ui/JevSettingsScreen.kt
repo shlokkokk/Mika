@@ -1,7 +1,13 @@
 package com.wangzan101.mika.settings.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +32,7 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.core.model.decision.DecisionConfig
 import com.wangzan101.mika.core.model.decision.DecisionModel
 import com.wangzan101.mika.core.model.decision.DecisionProtocol
+import com.wangzan101.mika.core.model.decision.DecisionSource
 import com.wangzan101.mika.settings.DecisionSettings
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.FooterNote
@@ -97,13 +104,15 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
             notice = null
         }
     }
-    val aiPlatformUnsupported = DecisionConfig.isAiPlatformEndpoint(config.endpoint)
+    val aiPlatformUnsupported = config.source == DecisionSource.Own && DecisionConfig.isAiPlatformEndpoint(config.endpoint)
+    val roleModelMissing = config.source != DecisionSource.Own && !settings.hasRoleModel(config.source, config.useFallbackChain)
     val canSave = settings.canSave(config, key) && !aiPlatformUnsupported
     val canTest = settings.canTest(config, key) && !aiPlatformUnsupported
     JevSettingsContent(config, key, preset, busy, notice,
         canSave = canSave,
         canTest = canTest,
         aiPlatformUnsupported = aiPlatformUnsupported,
+        roleModelMissing = roleModelMissing,
         onConfig = ::edit,
         onKey = { if (!busy) { key = it; notice = null } },
         onPreset = { p ->
@@ -170,9 +179,12 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
 @Composable
 fun JevSettingsContent(
     config: DecisionConfig, apiKey: String, preset: JevPreset, busy: Boolean, notice: Int?,
-    canSave: Boolean = DecisionSettings.valid(config, apiKey) && !DecisionConfig.isAiPlatformEndpoint(config.endpoint),
-    canTest: Boolean = DecisionSettings.valid(config.copy(enabled = true), apiKey) && !DecisionConfig.isAiPlatformEndpoint(config.endpoint),
-    aiPlatformUnsupported: Boolean = DecisionConfig.isAiPlatformEndpoint(config.endpoint),
+    canSave: Boolean = DecisionSettings.valid(config, apiKey) &&
+        !(config.source == DecisionSource.Own && DecisionConfig.isAiPlatformEndpoint(config.endpoint)),
+    canTest: Boolean = (config.source != DecisionSource.Own ||
+        (DecisionSettings.valid(config.copy(enabled = true), apiKey) && !DecisionConfig.isAiPlatformEndpoint(config.endpoint))),
+    aiPlatformUnsupported: Boolean = config.source == DecisionSource.Own && DecisionConfig.isAiPlatformEndpoint(config.endpoint),
+    roleModelMissing: Boolean = false,
     onConfig: (DecisionConfig) -> Unit, onKey: (String) -> Unit, onPreset: (JevPreset) -> Unit,
     onSave: () -> Unit, onTest: () -> Unit, onBack: () -> Unit,
 ) {
@@ -184,32 +196,85 @@ fun JevSettingsContent(
             }
         }
         FooterNote(stringResource(R.string.jev_privacy), Modifier.testTag("jev-privacy"))
-        GroupLabel(stringResource(R.string.jev_provider))
+        GroupLabel(stringResource(R.string.jev_source_label))
         FlowRow(Modifier.fillMaxWidth().padding(bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            JevPreset.entries.forEach { p ->
-                val label = when (p) {
-                    JevPreset.Google -> "Google"
-                    JevPreset.TypeSafe -> "TypeSafe"
-                    JevPreset.OpenRouter -> "OpenRouter"
-                    JevPreset.Custom -> stringResource(R.string.preset_custom)
+            DecisionSource.entries.forEach { source ->
+                val label = when (source) {
+                    DecisionSource.Own -> stringResource(R.string.jev_source_own)
+                    DecisionSource.Main -> stringResource(R.string.jev_source_main)
+                    DecisionSource.Light -> stringResource(R.string.jev_source_light)
                 }
-                SelectChip(label, preset == p, { if (!busy) onPreset(p) }, Modifier.testTag("jev-preset-${p.name}"))
+                SelectChip(
+                    label,
+                    config.source == source,
+                    { if (!busy) onConfig(config.copy(source = source)) },
+                    Modifier.testTag("jev-source-${source.name}"),
+                )
             }
         }
-        GroupCard {
-            InputRow(stringResource(R.string.jev_endpoint), config.endpoint, { if (!busy) onConfig(config.copy(endpoint = it)) },
-                DecisionConfig.GOOGLE_ENDPOINT, first = true, keyboard = KeyboardType.Uri, modifier = Modifier.testTag("jev-endpoint"))
-            InputRow(stringResource(R.string.jev_model), config.model, { if (!busy) onConfig(config.copy(model = it)) },
-                DecisionConfig.GOOGLE_MODEL, modifier = Modifier.testTag("jev-model"))
-            InputRow("API Key", apiKey, { if (!busy) onKey(it) }, stringResource(R.string.model_key_hint),
-                keyboard = KeyboardType.Password, secret = !showKey, modifier = Modifier.testTag("jev-key")) {
-                TextButton({ showKey = !showKey }) { Text(stringResource(if (showKey) R.string.hide else R.string.show)) }
+        AnimatedVisibility(
+            visible = config.source != DecisionSource.Own,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column {
+                GroupCard {
+                    ListRow(MikaIcons.Route, stringResource(R.string.jev_use_fallback), first = true) {
+                        MikaSwitch(
+                            config.useFallbackChain,
+                            { onConfig(config.copy(useFallbackChain = it)) },
+                            Modifier.testTag("jev-use-fallback"),
+                            enabled = !busy,
+                        )
+                    }
+                }
+                FooterNote(stringResource(R.string.jev_use_fallback_note))
+                if (roleModelMissing) {
+                    FooterNote(
+                        stringResource(
+                            if (config.source == DecisionSource.Main) R.string.jev_main_missing else R.string.jev_light_missing,
+                        ),
+                        Modifier.testTag("jev-role-missing"),
+                        color = MikaTheme.colors.warn,
+                    )
+                }
             }
         }
-        val endpointNote = if (config.protocol == DecisionProtocol.Google) R.string.jev_google_endpoint_note else R.string.jev_endpoint_note
-        FooterNote(stringResource(endpointNote))
-        if (!canSave) {
+        AnimatedVisibility(
+            visible = config.source == DecisionSource.Own,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column {
+                GroupLabel(stringResource(R.string.jev_provider))
+                FlowRow(Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    JevPreset.entries.forEach { p ->
+                        val label = when (p) {
+                            JevPreset.Google -> "Google"
+                            JevPreset.TypeSafe -> "TypeSafe"
+                            JevPreset.OpenRouter -> "OpenRouter"
+                            JevPreset.Custom -> stringResource(R.string.preset_custom)
+                        }
+                        SelectChip(label, preset == p, { if (!busy) onPreset(p) }, Modifier.testTag("jev-preset-${p.name}"))
+                    }
+                }
+                GroupCard {
+                    InputRow(stringResource(R.string.jev_endpoint), config.endpoint, { if (!busy) onConfig(config.copy(endpoint = it)) },
+                        DecisionConfig.GOOGLE_ENDPOINT, first = true, keyboard = KeyboardType.Uri, modifier = Modifier.testTag("jev-endpoint"))
+                    InputRow(stringResource(R.string.jev_model), config.model, { if (!busy) onConfig(config.copy(model = it)) },
+                        DecisionConfig.GOOGLE_MODEL, modifier = Modifier.testTag("jev-model"))
+                    InputRow("API Key", apiKey, { if (!busy) onKey(it) }, stringResource(R.string.model_key_hint),
+                        keyboard = KeyboardType.Password, secret = !showKey, modifier = Modifier.testTag("jev-key")) {
+                        TextButton({ showKey = !showKey }) { Text(stringResource(if (showKey) R.string.hide else R.string.show)) }
+                    }
+                }
+                val endpointNote = if (config.protocol == DecisionProtocol.Google) R.string.jev_google_endpoint_note else R.string.jev_endpoint_note
+                FooterNote(stringResource(endpointNote))
+            }
+        }
+        if (!canSave && !roleModelMissing) {
             FooterNote(
                 stringResource(if (aiPlatformUnsupported) R.string.jev_aiplatform_unsupported else R.string.jev_invalid),
                 Modifier.testTag("jev-invalid"),

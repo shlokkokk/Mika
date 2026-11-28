@@ -3,6 +3,14 @@
     <string name="jev_title">Модель решений · Jev</string>
     <string name="jev_enabled">Использовать модель решений</string>
     <string name="jev_privacy">При включении ваш запрос, контекст недавнего разговора и возможные маршруты отправляются настроенному провайдеру для определения намерения и выбора маршрута. При сбое Mika использует прежнюю модель. Основная, визуальная и лёгкая модели настраиваются отдельно.</string>
+    <string name="jev_source_label">Источник модели</string>
+    <string name="jev_source_own">Своя модель</string>
+    <string name="jev_source_main">Основная модель</string>
+    <string name="jev_source_light">Лёгкая модель</string>
+    <string name="jev_use_fallback">Использовать и её цепочку резерва</string>
+    <string name="jev_use_fallback_note">Если включено, при сбое выбранной модели Мика по очереди попробует её резервные модели.</string>
+    <string name="jev_main_missing">Основная модель ещё не настроена. Сначала выберите её в Настройки › Модели.</string>
+    <string name="jev_light_missing">Лёгкая модель ещё не настроена. Сначала выберите её в Настройки › Модели.</string>
     <string name="jev_provider">Провайдер</string>
     <string name="jev_endpoint">Адрес API</string>
     <string name="jev_model">ID модели</string>

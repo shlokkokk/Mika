@@ -3,6 +3,14 @@
     <string name="jev_title">مدل تصمیم · Jev</string>
     <string name="jev_enabled">استفاده از مدل تصمیم</string>
     <string name="jev_privacy">هنگام فعال‌سازی، درخواست شما، بافت گفتگوی اخیر و مسیرهای نامزد به ارائه‌دهندهٔ پیکربندی‌شده ارسال می‌شود تا قصد را تشخیص دهد و مسیرها را برگزیند. در صورت خطا، Mika از مدل قبلی استفاده می‌کند. تنظیمات مدل اصلی، تصویری و سبک جداگانه می‌مانند.</string>
+    <string name="jev_source_label">منبع مدل</string>
+    <string name="jev_source_own">مدل اختصاصی</string>
+    <string name="jev_source_main">استفاده از مدل اصلی</string>
+    <string name="jev_source_light">استفاده از مدل سبک</string>
+    <string name="jev_use_fallback">استفاده از زنجیره پشتیبان آن نیز</string>
+    <string name="jev_use_fallback_note">در صورت فعال بودن، اگر مدل انتخاب‌شده ناموفق باشد، میکا مدل‌های پشتیبان آن را به ترتیب امتحان می‌کند.</string>
+    <string name="jev_main_missing">هنوز مدل اصلی تنظیم نشده است. ابتدا یکی در تنظیمات › مدل‌ها تنظیم کنید.</string>
+    <string name="jev_light_missing">هنوز مدل سبک تنظیم نشده است. ابتدا یکی در تنظیمات › مدل‌ها تنظیم کنید.</string>
     <string name="jev_provider">ارائه‌دهنده</string>
     <string name="jev_endpoint">نقطه اتصال</string>
     <string name="jev_model">شناسه مدل</string>

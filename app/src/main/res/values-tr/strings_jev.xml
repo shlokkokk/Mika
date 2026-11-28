@@ -3,6 +3,14 @@
     <string name="jev_title">Karar modeli</string>
     <string name="jev_enabled">Karar modelini kullan</string>
     <string name="jev_privacy">Etkinleştirildiğinde isteğiniz, yakın konuşma bağlamı ve aday rotalar, amacı yargılamak ve rotaları seçmek için yapılandırılan sağlayıcıya gönderilir. Başarısız olursa Mika mevcut modeli kullanır. Ana, görüntü ve hafif model ayarları ayrı kalır.</string>
+    <string name="jev_source_label">Model kaynağı</string>
+    <string name="jev_source_own">Kendi modeli</string>
+    <string name="jev_source_main">Ana modeli kullan</string>
+    <string name="jev_source_light">Hafif modeli kullan</string>
+    <string name="jev_use_fallback">Yedek zincirini de kullan</string>
+    <string name="jev_use_fallback_note">Açıkken seçilen model başarısız olursa Mika yapılandırılmış yedek modellerini sırayla dener.</string>
+    <string name="jev_main_missing">Henüz Ana model yapılandırılmadı. Önce Ayarlar › Modeller bölümünden ayarlayın.</string>
+    <string name="jev_light_missing">Henüz Hafif model yapılandırılmadı. Önce Ayarlar › Modeller bölümünden ayarlayın.</string>
     <string name="jev_provider">Sağlayıcı</string>
     <string name="jev_endpoint">Uç nokta</string>
     <string name="jev_model">Model kimliği</string>
