@@ -149,5 +149,7 @@
     <string name="calls_result_busy">Máy bận · cuộc gọi đã kết thúc</string>
     <string name="calls_result_missed">Cuộc gọi nhỡ</string>
     <string name="calls_result_failed">Android báo cuộc gọi thất bại</string>
+    <string name="calls_result_handed_off_to_dialer">Đã chuyển sang trình quay số</string>
+    <string name="calls_result_answer_canceled">Đã hủy AI trả lời</string>
     <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

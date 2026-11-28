@@ -149,5 +149,7 @@
     <string name="calls_result_busy">對方忙線，通話已結束</string>
     <string name="calls_result_missed">來電未接</string>
     <string name="calls_result_failed">Android 回報通話失敗</string>
+    <string name="calls_result_handed_off_to_dialer">已停止 AI，通話交給系統撥號器</string>
+    <string name="calls_result_answer_canceled">已取消本次 AI 接聽</string>
     <string name="calls_label_value">%1$s：%2$s</string>
 </resources>
