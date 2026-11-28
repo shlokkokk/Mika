@@ -110,7 +110,7 @@ fun PhoneOpsScreen(
                     tone = shizukuTileTone,
                     onClick = if (shizuku.installed || shizuku.running) onGrantShizuku else onOpenShizukuGuide,
                     modifier = Modifier.testTag("phone-shizuku-status").focusHighlightTarget(SettingsFocusKey.SHIZUKU),
-                ) { RowValue(shizukuValue, shizukuTone) }
+                ) { RowChevron() }
             }
             val tooOld = status.sdkInt < Prerequisites.MIN_SDK
             val focusWarning = Problem.FocusMayLeak in check.problems
