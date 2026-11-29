@@ -40,6 +40,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -150,6 +151,14 @@ class AndroidScreen(
     internal suspend fun awaitFrameAfter(startedAt: Long) = capture.awaitFrameAfter(startedAt)
     override suspend fun readVisibleText(): List<VisibleTextLine>? = capture.readVisibleText()
     override suspend fun frameGrid(): FrameGrid? = capture.frameGrid()
+    private val splash = SplashScan(this)
+    override suspend fun skipScan(thorough: Boolean): com.wangzan101.mika.core.screen.uistate.SkipScan? = splash.scan(thorough)
+    override suspend fun clickSkip(key: Int): Boolean = splash.click(key)
+    override suspend fun pageContent(cap: Int): Int? = splash.content(cap)
+    override suspend fun tapSkip(x: Int, y: Int): Boolean = withContext(Dispatchers.IO) { hasDisplay && tapAt(x, y) }
+    override fun uiChanges(): Flow<Unit> = kotlinx.coroutines.flow.flow {
+        if (hasDisplay) emitAll(a11y.eventsFor(displayId).filter { it.eventType and IGNORED_EVENTS == 0 }.map { })
+    }
     override suspend fun checkScreen(): ScreenCheck = capture.checkScreen()
     override suspend fun waitStable(timeoutMs: Long): Boolean = capture.waitStable(timeoutMs)
     override suspend fun awaitChange(timeoutMs: Long): Boolean = capture.awaitChange(timeoutMs)

@@ -149,5 +149,7 @@
     <string name="calls_result_busy">話し中 · 通話終了</string>
     <string name="calls_result_missed">不在着信</string>
     <string name="calls_result_failed">Android が通話の失敗を報告しました</string>
+    <string name="calls_result_handed_off_to_dialer">AI を停止し、標準の電話アプリへ引き継ぎました</string>
+    <string name="calls_result_answer_canceled">AI 応答をキャンセルしました</string>
     <string name="calls_label_value">%1$s：%2$s</string>
 </resources>
