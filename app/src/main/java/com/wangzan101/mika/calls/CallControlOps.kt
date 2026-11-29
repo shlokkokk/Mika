@@ -153,10 +153,10 @@ suspend fun CallRuntime.cancelAutoAnswer(expectedCallId: String? = null): CallAc
         !isCurrentCall(target, expectedCallId)) {
         return@onMain fail("没有可取消的这次自动接听")
     }
-    val active = cancelWork("已取消本次 AI 接听")
+    val active = cancelWork(CallEndText.ANSWER_CANCELED)
     if (!awaitCleanup(active)) return@onMain fail("已取消 AI 接听，清理尚未确认")
     if (isCurrentCall(target, expectedCallId) && target.phase == CallPhase.RINGING) ok("已取消 AI 接听，电话继续响铃")
-    else ok("已取消本次 AI 接听")
+    else ok(CallEndText.ANSWER_CANCELED)
 }
 
 suspend fun CallRuntime.takeover(): CallActionResult = takeover(null)
@@ -166,7 +166,7 @@ internal suspend fun CallRuntime.takeover(callId: String?): CallActionResult = o
     if (current == null || (callId != null && callId != current.id)) return@onMain fail("这次 AI 通话已结束")
     dtmf.cancelPending()
     current.track?.suppressed = true
-    val active = cancelWork(if (current.pendingRing) "已取消本次 AI 接听" else "已停止 AI，通话交给系统拨号器")
+    val active = cancelWork(if (current.pendingRing) CallEndText.ANSWER_CANCELED else CallEndText.HANDED_OFF_TO_DIALER)
     if (awaitCleanup(active)) ok(detail ?: "已停止 AI")
     else report("AI 已停止，通话音频恢复尚未确认，请查看系统电话界面")
 }

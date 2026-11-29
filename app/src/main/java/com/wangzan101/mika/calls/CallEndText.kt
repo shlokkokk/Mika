@@ -13,4 +13,6 @@ internal object CallEndText {
     const val ANDROID_CONFIRMED = "Android 已确认通话结束"
     const val FAREWELL_ENDED = "通话已收尾，Android 已挂断"
     const val MAX_DURATION_ENDED = "达到时长上限，Android 已挂断"
+    const val HANDED_OFF_TO_DIALER = "已停止 AI，通话交给系统拨号器"
+    const val ANSWER_CANCELED = "已取消本次 AI 接听"
 }
