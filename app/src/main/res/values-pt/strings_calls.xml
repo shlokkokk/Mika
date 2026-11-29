@@ -149,5 +149,7 @@
     <string name="calls_result_busy">Linha ocupada · chamada encerrada</string>
     <string name="calls_result_missed">Chamada perdida</string>
     <string name="calls_result_failed">O Android informou que a chamada falhou</string>
+    <string name="calls_result_handed_off_to_dialer">Transferida para o discador</string>
+    <string name="calls_result_answer_canceled">Atendimento por IA cancelado</string>
     <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

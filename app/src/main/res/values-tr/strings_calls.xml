@@ -149,5 +149,7 @@
     <string name="calls_result_busy">Hat meşgul · arama bitti</string>
     <string name="calls_result_missed">Cevapsız arama</string>
     <string name="calls_result_failed">Android aramanın başarısız olduğunu bildirdi</string>
+    <string name="calls_result_handed_off_to_dialer">Sistem çeviriciye devredildi</string>
+    <string name="calls_result_answer_canceled">Yapay zeka yanıtlama iptal edildi</string>
     <string name="calls_label_value">%1$s: %2$s</string>
 </resources>
