@@ -132,5 +132,5 @@
     <string name="plans_preauth_call_foot">僅此指定號碼可在排程觸發時自動撥出；任何其他號碼仍需即時確認。</string>
     <string name="plans_preauth_call_invalid">請填電話號碼：7–15 位數字，可以 + 開頭</string>
     <string name="plans_completed_n">完成 %1$d</string>
-    <string name="plans_none_completed">目前沒有已完成的单次任务</string>
+    <string name="plans_none_completed">目前沒有已完成的單次任務</string>
 </resources>

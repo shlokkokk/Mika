@@ -98,13 +98,13 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             .onFailure { error = it.message ?: tr(R.string.op_failed) }
             .isSuccess
 
-    // Active: enabled triggers.
-    // Completed: one-shot triggers (no interval, no calendar) that have fired and are now disabled.
-    // Stopped: disabled repeating triggers (have interval or calendar) — deliberately paused.
+    // 运行中:开着的。已完成:单次计划(没有间隔、没有日历时间)关着且时刻已过——到点跑完后调度器会把它关掉。
+    // 已停止:其余关着的,包括用户手动暂停、还没到点的单次计划(它还能再打开)。
+    val nowMs = System.currentTimeMillis()
     val sorted = snapshot.triggers.sortedBy { it.nextAtMs }
     val running = sorted.filter { it.enabled }
-    val completed = sorted.filter { !it.enabled && it.intervalMs == null && it.calendarTime == null }
-    val stopped = sorted.filter { !it.enabled && (it.intervalMs != null || it.calendarTime != null) }
+    val completed = sorted.filter { !it.enabled && it.intervalMs == null && it.calendarTime == null && it.nextAtMs <= nowMs }
+    val stopped = sorted.filter { !it.enabled && it !in completed }
     val shown = when (segment) {
         0 -> running
         2 -> completed
