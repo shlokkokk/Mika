@@ -161,10 +161,10 @@ internal class CallMediaCounters(private val measureInputSignal: Boolean = true)
 
     /** An observation of the last provider turn, not proof of what either person heard. */
     @Synchronized
-    fun recordReport(timeline: String? = null): CallAudioReport? {
+    fun recordReport(): CallAudioReport? {
         if (lastObservedTurn == CallAudioReport.Turn.NONE && assistantAudioBytes == 0L &&
             playbackShellAcceptedBytes < 0L && captureSilencedMaxMs == null &&
-            recognitionFailures == 0L && emptyRecognitions == 0L && providerInputCommits == 0L && timeline == null) return null
+            recognitionFailures == 0L && emptyRecognitions == 0L && providerInputCommits == 0L) return null
         return CallAudioReport(
             userSpeakingEvents, completeUserTranscripts, lastObservedTurn, assistantAudioBytes, playbackWrittenBytes,
             playbackShellAcceptedBytes.takeIf { it >= 0L },
@@ -174,7 +174,6 @@ internal class CallMediaCounters(private val measureInputSignal: Boolean = true)
             recognitionFailures = recognitionFailures,
             emptyRecognitions = emptyRecognitions,
             providerInputCommits = providerInputCommits,
-            timeline = timeline,
         )
     }
 

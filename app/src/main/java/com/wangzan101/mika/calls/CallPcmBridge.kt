@@ -84,9 +84,7 @@ internal class CallPcmBridge(
             }
         }
         try {
-            CallFlightRecorder.log("BRIDGE", "Starting bridge: greetingLen=${greeting.length}")
             if (!session.setMuted(false) || (greeting.isNotBlank() && !session.sendGreeting(greeting))) {
-                CallFlightRecorder.log("BRIDGE_ERROR", "session.setMuted or sendGreeting rejected")
                 throw CallMediaFailure("语音服务未接受本次通话的开场白")
             }
             val input = launch(Dispatchers.IO) {
@@ -95,17 +93,11 @@ internal class CallPcmBridge(
                 var position = 0
                 while (true) {
                     val count = callPipeIo { capture.read(frame, position, frame.size - position) }
-                    if (count < 0) {
-                        CallFlightRecorder.log("BRIDGE_IN", "Carrier downlink disconnected: count < 0")
-                        throw CallMediaFailure("运营商音频输入已断开")
-                    }
+                    if (count < 0) throw CallMediaFailure("运营商音频输入已断开")
                     if (count == 0) continue
                     position += count
                     if (position == frame.size) {
-                        if (!inputPacer.send { session.sendPcm16(frame) }) {
-                            CallFlightRecorder.log("BRIDGE_IN", "session.sendPcm16 returned false")
-                            throw CallMediaFailure("语音服务音频输入已中断")
-                        }
+                        if (!inputPacer.send { session.sendPcm16(frame) }) throw CallMediaFailure("语音服务音频输入已中断")
                         counters?.inputAccepted(frame, System.nanoTime())
                         position = 0
                     }
@@ -216,18 +208,11 @@ internal class CallPcmBridge(
                                     }
                                 }
                             }
-                            is VolcRealtimeEvent.Failed -> {
-                                CallFlightRecorder.logError("BRIDGE_EVENT_FAILED", event.error)
-                                throw event.error
-                            }
-                            VolcRealtimeEvent.Closed -> {
-                                CallFlightRecorder.log("BRIDGE_EVENT_CLOSED", "Session emitted Closed")
-                                throw CallMediaFailure("实时语音会话已结束，电话由系统处理")
-                            }
+                            is VolcRealtimeEvent.Failed -> throw event.error
+                            VolcRealtimeEvent.Closed -> throw CallMediaFailure("实时语音会话已结束，电话由系统处理")
                             else -> Unit
                         }
                     }
-                    CallFlightRecorder.log("BRIDGE_READER_EXIT", "session.events collection ended")
                     throw CallMediaFailure("实时语音连接已断开，电话由系统处理")
                 } finally {
                     input.cancel()

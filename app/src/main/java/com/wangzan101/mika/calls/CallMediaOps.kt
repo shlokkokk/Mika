@@ -86,7 +86,6 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IMikaShell, session: 
             }
             val down = result.fd("downlink")
             val up = result.fd("uplink")
-            CallFlightRecorder.log("SHELL_OPEN", "ready=${result.getBoolean("ready")} down=$down up=$up captureRate=${result.getInt("captureRate")} playRate=${result.getInt("playRate")}")
             if (down == null || up == null ||
                 result.getInt("captureRate") != session.inputSampleRate ||
                 result.getInt("playRate") != session.outputSampleRate) {
@@ -146,15 +145,9 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IMikaShell, session: 
                         val stats = withContext(Dispatchers.IO) {
                             runCatching { helper.callAudioStats(w.audioOwner) }.getOrNull()
                         }
-                        val active = stats?.getBoolean("active") == true
-                        val down = stats?.getLong("downBytes") ?: -1L
-                        val up = stats?.getLong("upBytes") ?: -1L
-                        val stopReason = stats?.getString("reason")
-                        CallFlightRecorder.log("WATCHDOG", "active=$active downBytes=$down upBytes=$up stalled=$stalled aiActive=${w.aiActive} reason=$stopReason")
-                        if (!active) {
-                            val failure = shellAudioStopDiagnostic(stopReason) ?: "设备已停止双向音频，电话由系统处理"
-                            CallFlightRecorder.log("WATCHDOG_STOP", "Device inactive! failure=$failure reason=$stopReason")
-                            throw CallMediaFailure(failure)
+                        if (stats?.getBoolean("active") != true) {
+                            throw CallMediaFailure(shellAudioStopDiagnostic(stats?.getString("reason"))
+                                ?: "设备已停止双向音频，电话由系统处理")
                         }
                         val bytes = stats.getLong("downBytes")
                         if (!w.aiActive) {
@@ -170,15 +163,11 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IMikaShell, session: 
                                 }
                                 publish()
                             } else if (SystemClock.elapsedRealtime() - w.activeElapsed >= 7_000) {
-                                CallFlightRecorder.log("WATCHDOG_FAIL", "Dual audio setup timed out >= 7000ms")
                                 throw CallMediaFailure("双向音频未能及时建立，电话由系统处理")
                             }
                         } else {
                             stalled = if (lastBytes == bytes) stalled + 1 else 0
-                            if (stalled >= 2) {
-                                CallFlightRecorder.log("WATCHDOG_STALL", "Downlink stalled for 2 cycles! lastBytes=$lastBytes downBytes=$bytes")
-                                throw CallMediaFailure("运营商音频输入无进展，电话由系统处理")
-                            }
+                            if (stalled >= 2) throw CallMediaFailure("运营商音频输入无进展，电话由系统处理")
                         }
                         lastBytes = bytes
                     }
