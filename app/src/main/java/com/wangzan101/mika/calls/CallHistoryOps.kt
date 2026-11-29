@@ -2,7 +2,6 @@ package com.wangzan101.mika.calls
 
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.model.ModelRole
-import com.wangzan101.mika.frontdesk.deskModel
 import com.wangzan101.mika.settings.modelFor
 import kotlinx.coroutines.CancellationException
 
@@ -45,7 +44,7 @@ internal suspend fun CallRuntime.summarizeCall(id: String, transcript: List<Call
     val direction = records.state.value.firstOrNull { it.id == id }?.direction ?: CallDirection.INCOMING
     val summary = try {
         if (!settings.state.value.summaryEnabled) null
-        else (deskModel(app) ?: app.providers.modelFor(ModelRole.Main))?.let {
+        else app.providers.modelFor(ModelRole.Main)?.let {
             CallSummaryGenerator.generate(
                 it,
                 transcript,

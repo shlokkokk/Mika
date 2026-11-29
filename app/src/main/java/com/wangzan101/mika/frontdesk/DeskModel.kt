@@ -2,7 +2,7 @@ package com.wangzan101.mika.frontdesk
 
 import android.content.Context
 import com.wangzan101.mika.core.model.ChatModel
-import com.wangzan101.mika.core.model.FallbackChatModel
+import com.wangzan101.mika.core.agent.FallbackChatModel
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.settings.ModelChoice

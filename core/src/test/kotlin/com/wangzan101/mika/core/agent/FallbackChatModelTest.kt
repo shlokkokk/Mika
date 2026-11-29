@@ -1,5 +1,15 @@
-package com.wangzan101.mika.core.model
+package com.wangzan101.mika.core.agent
 
+import com.wangzan101.mika.core.model.Author
+import com.wangzan101.mika.core.model.Capabilities
+import com.wangzan101.mika.core.model.Message
+import com.wangzan101.mika.core.model.ModelError
+import com.wangzan101.mika.core.model.ModelReply
+import com.wangzan101.mika.core.model.Part
+import com.wangzan101.mika.core.model.Role
+import com.wangzan101.mika.core.model.StopReason
+import com.wangzan101.mika.core.model.StreamingChatModel
+import com.wangzan101.mika.core.model.ToolSpec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -106,5 +116,44 @@ class FallbackChatModelTest {
         }
         assertTrue(caught is ModelError.ContentRefused)
         assertEquals(0, backup.calls)
+    }
+
+    /** 换到备援时去掉别家的思考内容和工具调用私有字段,流式先清空已吐的字(和 GroupPool 的旁路转移一致)。 */
+    @Test
+    fun backupSeesStrippedHistoryAndStreamIsReset() = runBlocking {
+        val history = listOf(
+            Message(Role.User, listOf(Part.Text("hi")), Author.User),
+            Message(Role.Assistant, listOf(Part.Thinking("t", opaque = "sig"), Part.ToolCall("c1", "tool", "{}", opaque = "x")), Author.Mika),
+        )
+        var primarySaw: List<Message>? = null
+        var backupSaw: List<Message>? = null
+        val primary = object : StreamingChatModel {
+            override val name = "primary"
+            override val capabilities = Capabilities(toolCalls = true, vision = false, contextTokens = 8192, reasoning = false)
+            override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply = error("unused")
+            override suspend fun completeStreaming(system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit): ModelReply {
+                primarySaw = messages
+                onText("half")
+                throw ModelError.Server(503, "down")
+            }
+        }
+        val backup = object : StreamingChatModel {
+            override val name = "backup"
+            override val capabilities = Capabilities(toolCalls = true, vision = false, contextTokens = 8192, reasoning = false)
+            override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply = error("unused")
+            override suspend fun completeStreaming(system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit): ModelReply {
+                backupSaw = messages
+                onText("ok")
+                return textReply("ok")
+            }
+        }
+        val streamed = mutableListOf<String>()
+        FallbackChatModel(listOf(primary, backup)).completeStreaming("sys", history, emptyList()) { streamed += it }
+
+        assertEquals(history, primarySaw)
+        val assistant = backupSaw!![1].parts
+        assertTrue(assistant.none { it is Part.Thinking })
+        assertEquals(null, (assistant.single() as Part.ToolCall).opaque)
+        assertEquals(listOf("half", "", "ok"), streamed)
     }
 }
