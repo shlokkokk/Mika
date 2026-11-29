@@ -21,3 +21,9 @@ internal fun SettingsPage.parent(): SettingsPage = when (this) {
     SettingsPage.SelfCheck -> SettingsPage.Recovery
     SettingsPage.DeviceDirectories, SettingsPage.RunStats -> SettingsPage.Developer
 }
+
+/** Depth in the settings hierarchy for directional NavSlide transitions. */
+internal fun SettingsPage.depth(): Int = when (this) {
+    SettingsPage.Home -> 0
+    else -> 1 + parent().depth()
+}

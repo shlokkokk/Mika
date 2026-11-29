@@ -36,6 +36,7 @@ import com.wangzan101.mika.settings.ThemeMode
 object MikaMotion {
     const val PAGE_MS = 220
     const val SWITCH_MS = 200
+    const val NAV_PARALLAX = 4
     /** 减速曲线:起步快、落地慢。 */
     val Decelerate: Easing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
 

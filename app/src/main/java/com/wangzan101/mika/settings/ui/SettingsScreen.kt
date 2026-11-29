@@ -58,6 +58,7 @@ import com.wangzan101.mika.settings.WebSearchSettings
 import com.wangzan101.mika.settings.configFor
 import com.wangzan101.mika.settings.notificationOverview
 import com.wangzan101.mika.settings.setVisionGroundingVerified
+import com.wangzan101.mika.ui.NavSlide
 import com.wangzan101.mika.task.ParallelCapability
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
@@ -319,7 +320,8 @@ fun SettingsScreen(
         else -> page
     }
     CompositionLocalProvider(LocalFocusTarget provides focusHost) {
-    when (visiblePage) {
+    NavSlide(visiblePage, depth = { it.depth() }) { currentPage ->
+    when (currentPage) {
         SettingsPage.Home -> SettingsContent(
             status = status, androidRelease = androidRelease,
             mainModel = roles.main?.let { id -> configs.firstOrNull { it.id == id } }?.let(ProviderConnection::displayName)
@@ -461,6 +463,7 @@ fun SettingsScreen(
         SettingsPage.Proactive -> com.wangzan101.mika.proactive.ProactiveScreen(onBack = back)
         SettingsPage.Backup -> BackupScreen(onBack = back)
         SettingsPage.Pause -> PauseScreen(onBack = back, onFix = ::fix)
+    }
     }
     }
 
