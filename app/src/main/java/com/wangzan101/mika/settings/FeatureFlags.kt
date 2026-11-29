@@ -37,6 +37,13 @@ class FeatureFlags(private val prefs: SharedPreferences) {
 
     fun personalStart(): Boolean = prefs.getBoolean(PERSONAL_START, false)
 
+    /** 用户自己打开 App 时自动点掉开屏广告(Mika 任务里打开的 App 一直会点)。默认开。 */
+    fun splashSkip(): Boolean = prefs.getBoolean(SPLASH_SKIP, true)
+
+    fun setSplashSkip(on: Boolean) {
+        prefs.edit().putBoolean(SPLASH_SKIP, on).apply()
+    }
+
     fun setPersonalStart(on: Boolean) {
         prefs.edit().putBoolean(PERSONAL_START, on).apply()
     }
@@ -57,7 +64,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         edit.commit()
     }
 
-    /** 并行任务时最多同时跑几个(用户设定,1–3);真正的上限还要看设备,见 ParallelCapability。 */
+    /** 最多几个任务同时操作手机(手机座位,用户设定,1–3);真正的座位数还要看设备,见 ParallelCapability。 */
     fun parallelMax(): Int = prefs.getInt(PARALLEL_MAX, ParallelCapability.DEFAULT_MAX)
 
     fun setParallelMax(max: Int) {
@@ -515,6 +522,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val PERSONA = "persona"
         private const val THEME_MODE = "theme_mode"
         private const val PERSONAL_START = "personal_start"
+        private const val SPLASH_SKIP = "splash_skip"
         private const val THEME_ACCENT = "theme_accent"
         private const val SKIN_VERSION = "skin_version"
         private const val SKIN_SCRIM = "skin_scrim"

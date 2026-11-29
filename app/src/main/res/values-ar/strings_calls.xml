@@ -149,5 +149,7 @@
     <string name="calls_result_busy">الخط مشغول · انتهت المكالمة</string>
     <string name="calls_result_missed">مكالمة فائتة</string>
     <string name="calls_result_failed">أبلغ Android بفشل المكالمة</string>
+    <string name="calls_result_handed_off_to_dialer">تم تسليم المكالمة إلى تطبيق الهاتف</string>
+    <string name="calls_result_answer_canceled">تم إلغاء الرد بالذكاء الاصطناعي</string>
     <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

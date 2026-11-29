@@ -149,5 +149,7 @@
     <string name="calls_result_busy">Saluran sibuk · panggilan berakhir</string>
     <string name="calls_result_missed">Panggilan tak terjawab</string>
     <string name="calls_result_failed">Android melaporkan panggilan gagal</string>
+    <string name="calls_result_handed_off_to_dialer">Dialihkan ke aplikasi telepon</string>
+    <string name="calls_result_answer_canceled">Penjawaban AI dibatalkan</string>
     <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

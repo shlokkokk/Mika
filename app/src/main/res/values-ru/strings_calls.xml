@@ -149,5 +149,7 @@
     <string name="calls_result_busy">Линия занята · звонок завершён</string>
     <string name="calls_result_missed">Пропущенный звонок</string>
     <string name="calls_result_failed">Android сообщил о сбое звонка</string>
+    <string name="calls_result_handed_off_to_dialer">Передано в системную звонилку</string>
+    <string name="calls_result_answer_canceled">Ответ ИИ отменён</string>
     <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

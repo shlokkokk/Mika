@@ -654,6 +654,8 @@ private fun localizedCallResult(result: String): String = when (result) {
     CallEndText.BUSY -> stringResource(R.string.calls_result_busy)
     CallEndText.MISSED -> stringResource(R.string.calls_result_missed)
     CallEndText.FAILED -> stringResource(R.string.calls_result_failed)
+    CallEndText.HANDED_OFF_TO_DIALER -> stringResource(R.string.calls_result_handed_off_to_dialer)
+    CallEndText.ANSWER_CANCELED -> stringResource(R.string.calls_result_answer_canceled)
     else -> result
 }
 

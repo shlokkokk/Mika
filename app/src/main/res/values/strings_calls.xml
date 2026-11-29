@@ -149,5 +149,7 @@
     <string name="calls_result_busy">Line busy · call ended</string>
     <string name="calls_result_missed">Missed call</string>
     <string name="calls_result_failed">Android reported the call failed</string>
+    <string name="calls_result_handed_off_to_dialer">Handed off to dialer</string>
+    <string name="calls_result_answer_canceled">AI answering canceled</string>
     <string name="calls_label_value">%1$s: %2$s</string>
 </resources>
