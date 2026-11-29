@@ -80,7 +80,8 @@ class FallbackChatModelTest {
         val chunks = mutableListOf<String>()
         val streamReply = model.completeStreaming("sys", emptyList(), emptyList()) { chunks += it }
         assertEquals("from-third", (streamReply.parts.first() as Part.Text).text)
-        assertEquals(listOf("from-third"), chunks)
+        // 每换一次模型先发一个 "" 清空已吐的字,最后才是备援的回答
+        assertEquals(listOf("", "", "from-third"), chunks)
         assertEquals(2, primary.calls)
         assertEquals(2, second.calls)
         assertEquals(2, third.calls)
