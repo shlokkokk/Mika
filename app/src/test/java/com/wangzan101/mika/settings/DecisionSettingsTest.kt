@@ -207,7 +207,7 @@ class DecisionSettingsTest {
             )
             val cfg = DecisionConfig(
                 enabled = true,
-                endpoint = server.url("/v1beta/decisions").toString(),
+                endpoint = server.url("/v1beta/decisions").newBuilder().host("localhost").build().toString(),
                 model = DecisionConfig.GOOGLE_MODEL,
                 protocol = DecisionProtocol.Google,
             )
