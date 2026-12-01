@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -299,16 +300,20 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
         } else if (!bound) {
             GroupLabel(stringResource(R.string.telegram_setup_guide_label))
             GroupCard(note = stringResource(R.string.telegram_setup_guide_note)) {
+                val openBotFather = {
+                    clipboard.setText(AnnotatedString("/newbot"))
+                    openUrl("https://t.me/BotFather")
+                }
                 ListRow(
-                    MikaIcons.Spark,
+                    MikaIcons.Plus,
                     stringResource(R.string.telegram_step1_title),
                     subtitle = stringResource(R.string.telegram_step1_sub),
                     first = true,
-                    onClick = { openUrl("https://t.me/BotFather") },
+                    onClick = openBotFather,
                 ) {
                     MikaButton(
                         stringResource(R.string.telegram_open_botfather),
-                        onClick = { openUrl("https://t.me/BotFather") },
+                        onClick = openBotFather,
                         kind = ButtonKind.Tonal,
                         size = ButtonSize.Small,
                         modifier = Modifier.testTag("telegram-open-botfather"),
@@ -411,7 +416,8 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                         ?: boundAccount.ownerUserId.toString()
                     RowValue(ownerText)
                 }
-                RowActions {
+                HorizontalDivider(color = c.line, thickness = 0.5.dp)
+                RowActions(Modifier.padding(top = 12.dp)) {
                     MikaButton(
                         stringResource(R.string.telegram_test_send),
                         onClick = {
@@ -432,7 +438,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                             }
                         },
                         size = ButtonSize.Small,
-                        kind = ButtonKind.Secondary,
+                        kind = ButtonKind.Tonal,
                         enabled = !actionBusy,
                         modifier = Modifier.testTag("telegram-test-send"),
                     )
