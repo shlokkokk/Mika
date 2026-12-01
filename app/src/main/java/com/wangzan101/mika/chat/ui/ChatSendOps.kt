@@ -350,6 +350,139 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         return parsed.words
     }
 
+    private fun editBlocked(): Boolean {
+        val ui = _ui.value
+        val id = ui.conversationId ?: return true
+        if (id in activeConversations.value || id in _deleted.value || id in session.deleting) return true
+        if (session.busy() || ui.importing || ui.queued.isNotEmpty()) return true
+        if (ui.deskTasks.any { it.inProgress } || ui.exchanges.any { it.deskReply != null && it.status == ExchangeStatus.Working }) return true
+        return false
+    }
+
+    fun editableTurn(key: String): Int? =
+        editableUserTurn(_ui.value.exchanges, key, editBlocked())
+
+    fun startEditMessage(turnIndex: Int): Boolean {
+        if (editBlocked()) return false
+        val ui = _ui.value
+        if (!canEditTurnAt(ui.exchanges, turnIndex, false)) return false
+        val ex = ui.exchanges[turnIndex]
+        val parts = EditableMessageParts.parse(ex.goal)
+        val stashed = ui.editing?.stashedDraft ?: ui.draft()
+        val hasReply = when (val st = ex.status) {
+            is ExchangeStatus.Done -> st.answer.isNotBlank()
+            is ExchangeStatus.Failed -> true
+            is ExchangeStatus.Cancelled -> st.summary != null
+            else -> false
+        } || ex.deskReply?.isNotBlank() == true || ex.deskTasks.isNotEmpty()
+        val preview = parts.words.ifBlank { parts.quote?.text.orEmpty() }.trim()
+        val editing = EditingMessage(
+            turnIndex = turnIndex,
+            originalGoal = ex.goal,
+            previewText = preview,
+            hasLaterTurns = turnIndex < ui.exchanges.lastIndex,
+            hasReply = hasReply,
+            hasNonTextPayload = parts.hasNonTextPayload,
+            stashedDraft = stashed,
+        )
+        _ui.update {
+            it.copy(
+                editing = editing,
+                input = parts.words,
+                quote = parts.quote,
+                attachments = emptyList(),
+                sharedDraft = null,
+                rejectedAttachments = emptyList(),
+                overLimit = 0,
+                blocked = null,
+            )
+        }
+        return true
+    }
+
+    fun cancelEditMessage() {
+        val ui = _ui.value
+        val editing = ui.editing ?: return
+        _ui.update {
+            editing.stashedDraft.applyTo(it).copy(editing = null, blocked = null)
+        }
+    }
+
+    fun hasPendingEditChanges(): Boolean {
+        val ui = _ui.value
+        val editing = ui.editing ?: return false
+        val parts = EditableMessageParts.parse(editing.originalGoal)
+        if (!parts.canSave(ui.input)) return false
+        return parts.compose(ui.input, ui.quote) != editing.originalGoal
+    }
+
+    fun saveEditOnly(): Boolean {
+        if (editBlocked()) return false
+        val ui = _ui.value
+        val id = ui.conversationId ?: return false
+        val editing = ui.editing ?: return false
+        if (editing.turnIndex !in ui.exchanges.indices) return false
+        val parts = EditableMessageParts.parse(editing.originalGoal)
+        if (!parts.canSave(ui.input)) return false
+        val newGoal = parts.compose(ui.input, ui.quote)
+        if (newGoal != editing.originalGoal && !store.editTurnUserText(id, editing.turnIndex, newGoal)) {
+            return false
+        }
+        _ui.update { now ->
+            val updatedExchanges = if (editing.turnIndex in now.exchanges.indices) {
+                now.exchanges.toMutableList().also { list ->
+                    list[editing.turnIndex] = list[editing.turnIndex].copy(goal = newGoal)
+                }
+            } else now.exchanges
+            editing.stashedDraft.applyTo(now).copy(
+                exchanges = updatedExchanges,
+                editing = null,
+                blocked = null,
+            )
+        }
+        return true
+    }
+
+    fun saveEditAndResend(check: Prerequisites.Check): Boolean {
+        if (paused()) {
+            vm.onPausedBlocked()
+            return false
+        }
+        if (teaching()) {
+            onTeachingBlocked()
+            return false
+        }
+        if (editBlocked()) return false
+        val ui = _ui.value
+        val id = ui.conversationId ?: return false
+        val editing = ui.editing ?: return false
+        if (editing.turnIndex !in ui.exchanges.indices) return false
+        val parts = EditableMessageParts.parse(editing.originalGoal)
+        if (!parts.canSave(ui.input)) return false
+        val effectiveCheck = withConversationMainModel(check)
+        if (!effectiveCheck.canStartTask) {
+            _ui.update { it.copy(blocked = effectiveCheck.blockers) }
+            return false
+        }
+        val newGoal = parts.compose(ui.input, ui.quote)
+        if (!store.truncateFrom(id, editing.turnIndex)) return false
+        val desk = vm.deskFor(id)
+        _ui.update { now ->
+            editing.stashedDraft.applyTo(now).copy(
+                exchanges = now.exchanges.take(editing.turnIndex),
+                editing = null,
+                blocked = null,
+            )
+        }
+        vm.flushPendingMainModel(id)
+        if (desk != null) {
+            claim(id)
+            return desk.line(id).send(newGoal)
+        }
+        begin(newGoal, id, clearDraftAttachments = false)
+        return true
+    }
+
     fun dismissBlocked() = _ui.update { it.copy(blocked = null) }
 
     /** 停止:任务连同还没交到它手里的插话一起作废(插话不再当成下一件事)。 */

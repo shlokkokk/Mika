@@ -225,4 +225,33 @@ internal fun SentQuote(quote: QuoteMessage.Quote, maxWidth: Dp) {
     }
 }
 
+@Composable
+internal fun EditMessageBanner(editing: EditingMessage, onCancel: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MikaTheme.colors
+    val cancelLabel = stringResource(R.string.chat_edit_cancel)
+    val title = stringResource(R.string.chat_editing_message)
+    Row(
+        modifier.fillMaxWidth().testTag("composer-edit-banner").cardSurface(c, QuoteShape).padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(3.dp).height(30.dp).background(c.accent, CircleShape))
+        Icon(MikaIcons.Edit, null, Modifier.padding(start = 10.dp).size(15.dp), tint = c.accent)
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f).padding(start = 8.dp)) {
+            Text(title, style = MikaType.Caption, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (editing.previewText.isNotEmpty()) {
+                Text(editing.previewText, style = MikaType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Box(
+            Modifier.size(40.dp).clip(CircleShape)
+                .clickable(role = Role.Button, onClickLabel = cancelLabel, onClick = onCancel)
+                .semantics { contentDescription = cancelLabel }
+                .testTag("composer-edit-cancel"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(MikaIcons.Close, null, Modifier.size(14.dp), tint = c.ink3)
+        }
+    }
+}
+
 private val QuoteShape = MikaShapes.Chip

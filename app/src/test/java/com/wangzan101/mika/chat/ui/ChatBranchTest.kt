@@ -95,4 +95,47 @@ class ChatBranchTest {
         assertTrue(needsReattach("看这个\n附件:/workspace/inbox/a.pdf(1 KB)"))
         assertFalse(needsReattach("只是文字"))
     }
+
+    @Test fun editableUserTurnMatchesBranchableUserBubblesOnly() {
+        val exchanges = listOf(exchange(ExchangeStatus.Done("答", null)), exchange(ExchangeStatus.Working))
+        assertEquals(0, editableUserTurn(exchanges, "u0", blocked = false))
+        assertNull(editableUserTurn(exchanges, "u1", blocked = false))
+        assertNull(editableUserTurn(exchanges, "r0", blocked = false))
+        assertNull(editableUserTurn(exchanges, "m0-steer", blocked = false))
+        assertNull(editableUserTurn(exchanges, "u0", blocked = true))
+        assertNull(editableUserTurn(listOf(exchange(ExchangeStatus.Done("答", null)).copy(goal = " ")), "u0", blocked = false))
+    }
+
+    @Test fun editableMessagePartsRoundTripsMetadataWhenEditingWordsAndQuote() {
+        val page = AttachedPage.Page("https://example.com/doc", "Docs", "selected")
+        val quote = com.wangzan101.mika.core.agent.QuoteMessage.Quote(
+            com.wangzan101.mika.core.agent.QuoteMessage.From.Mika,
+            "earlier answer",
+        )
+        val inner = com.wangzan101.mika.core.agent.AttachmentLines.compose(
+            com.wangzan101.mika.core.screen.user.UserScreenMessage.compose("s1", "old question"),
+            listOf("/workspace/inbox/a.pdf" to "2 KB"),
+        )
+        val raw = AttachedPage.compose(page, com.wangzan101.mika.core.agent.QuoteMessage.compose(quote, inner))
+
+        val parts = EditableMessageParts.parse(raw)
+        assertEquals(page, parts.page)
+        assertEquals(quote, parts.quote)
+        assertEquals(listOf("/workspace/inbox/a.pdf" to "2 KB"), parts.files)
+        assertEquals(listOf("s1"), parts.screens)
+        assertEquals("old question", parts.words)
+        assertTrue(parts.canSave(""))
+
+        val recomposed = parts.compose("updated question", null)
+        val reparsed = EditableMessageParts.parse(recomposed)
+        assertEquals(page, reparsed.page)
+        assertNull(reparsed.quote)
+        assertEquals(listOf("/workspace/inbox/a.pdf" to "2 KB"), reparsed.files)
+        assertEquals(listOf("s1"), reparsed.screens)
+        assertEquals("updated question", reparsed.words)
+
+        val plainParts = EditableMessageParts.parse("plain text")
+        assertFalse(plainParts.canSave("   "))
+        assertTrue(plainParts.canSave("new text"))
+    }
 }

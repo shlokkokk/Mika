@@ -265,6 +265,8 @@ fun ChatScreen(
         if (jumpHighlight == active) jumpHighlight = null
     }
 
+    var confirmEditSave by remember(ui.conversationId) { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = ui.editing != null && !confirmEditSave) { vm.cancelEditMessage() }
     var cardFlash by remember { mutableStateOf<CardFlash?>(null) }
     LaunchedEffect(cardFlash) {
         val active = cardFlash ?: return@LaunchedEffect
@@ -543,7 +545,20 @@ fun ChatScreen(
             onText = vm::input,
             mode = ui.composer,
             hasHistory = ui.exchanges.isNotEmpty(),
-            onSend = { vm.send(input, check) },
+            onSend = {
+                val editing = ui.editing
+                if (editing != null) {
+                    if (!vm.hasPendingEditChanges()) {
+                        vm.saveEditOnly()
+                    } else if (!editing.hasReply && !editing.hasLaterTurns) {
+                        vm.saveEditAndResend(check)
+                    } else {
+                        confirmEditSave = true
+                    }
+                } else {
+                    vm.send(input, check)
+                }
+            },
             onStop = vm::stopAll,
             working = ui.deskTasks.any { it.inProgress } || ui.exchanges.any { it.deskReply != null && it.status == ExchangeStatus.Working },
             queued = ui.queued,
@@ -569,6 +584,8 @@ fun ChatScreen(
             onDismissRejected = vm::dismissRejected,
             quote = ui.quote,
             onRemoveQuote = vm::clearQuote,
+            editing = ui.editing,
+            onCancelEdit = { confirmEditSave = false; vm.cancelEditMessage() },
             mainModel = ui.mainModel,
             onMainModel = { showMainModel = true },
             onResetMainModel = { vm.chooseMainModel(null) },
@@ -755,6 +772,7 @@ fun ChatScreen(
             val canEdit = input.isBlank() && ui.quote == null && ui.attachments.isEmpty() && !ui.importing
             val branchTurn = vm.branchTurn(m.key)
             val retryTurn = vm.retryTurn(m.key)
+            val editableUser = vm.editableTurn(m.key)
             MessageMenu(
                 m, progress = { lift.value },
                 onSaveTask = if (recommendationStore != null && m.from == QuoteMessage.From.You && m.text.isNotBlank()) ({
@@ -818,9 +836,15 @@ fun ChatScreen(
                         }
                     }
                 } },
-                onEdit = if (pending != null && canEdit && editableSteer(pending.text)) ({ closeMenu {
-                    vm.editSteer(pending.id)?.let { editRequest++ }
-                } }) else null,
+                onEdit = when {
+                    pending != null && canEdit && editableSteer(pending.text) -> ({ closeMenu {
+                        vm.editSteer(pending.id)?.let { editRequest++ }
+                    } })
+                    pending == null && editableUser != null -> ({ closeMenu {
+                        if (vm.startEditMessage(editableUser)) editRequest++
+                    } })
+                    else -> null
+                },
                 onWithdraw = pending?.let { n -> ({ closeMenu { vm.withdrawSteer(n.id) } }) },
             )
         }
@@ -832,6 +856,33 @@ fun ChatScreen(
             title = { Text(stringResource(R.string.chat_branch_attachments_skipped)) },
             text = { Text(details) },
             confirmButton = { TextButton({ retryFailures = null }) { Text(stringResource(R.string.ok_got_it)) } },
+        )
+    }
+
+    if (confirmEditSave) ui.editing?.let { editing ->
+        MikaDialog(
+            onDismissRequest = { confirmEditSave = false },
+            title = { Text(stringResource(R.string.chat_edit_save_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (editing.hasLaterTurns) R.string.chat_edit_resend_warning_later
+                        else R.string.chat_edit_resend_warning_reply,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton({
+                    confirmEditSave = false
+                    vm.saveEditAndResend(check)
+                }) { Text(stringResource(R.string.chat_edit_save_and_resend)) }
+            },
+            dismissButton = {
+                TextButton({
+                    confirmEditSave = false
+                    vm.saveEditOnly()
+                }) { Text(stringResource(R.string.chat_edit_save_only)) }
+            },
         )
     }
 

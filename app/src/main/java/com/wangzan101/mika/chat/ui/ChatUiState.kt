@@ -275,13 +275,15 @@ data class ChatUi(
     val pendingSharedDraft: SharedDraft? = null,
     /** 输入框上方要随下一句话发出去的引用(长按消息选「引用」);没有为 null。随会话草稿保留。 */
     val quote: QuoteMessage.Quote? = null,
+    /** Active in-place edit session for a previously sent user message (`u<turn>`). */
+    val editing: EditingMessage? = null,
 ) {
     /** 任务此刻正在后台的虚拟屏上操作(输入框上方那行提示):开过屏、在干活,不在等你或等解锁。 */
     val operatingPhone: Boolean
         get() = pip.visible && pip.mode == PipMode.Running && exchanges.lastOrNull()?.status == ExchangeStatus.Working
 }
 
-internal data class ComposerDraft(
+data class ComposerDraft(
     val input: String = "",
     val attachments: List<PendingAttachment> = emptyList(),
     val quote: QuoteMessage.Quote? = null,
@@ -299,6 +301,16 @@ internal data class ComposerDraft(
 
 internal fun ChatUi.draft() = ComposerDraft(input, attachments, quote, sharedDraft,
     importing, rejectedAttachments, overLimit, projectId)
+
+data class EditingMessage(
+    val turnIndex: Int,
+    val originalGoal: String,
+    val previewText: String,
+    val hasLaterTurns: Boolean,
+    val hasReply: Boolean,
+    val hasNonTextPayload: Boolean,
+    val stashedDraft: ComposerDraft,
+)
 
 /**
  * 换对话时统一重建界面:任务和输入内容属于各自对话,附件按钮能力属于设备,不随对话重建丢掉。

@@ -58,3 +58,54 @@ internal fun needsReattach(raw: String): Boolean {
     val attached = AttachmentMessage.parse(QuoteMessage.words(AttachedPage.words(raw)))
     return attached.hasAttachments || UserScreenMessage.parse(attached.words).hasScreen
 }
+
+/** Whether turn [turn] can be edited in-place from its user message bubble. */
+internal fun canEditTurnAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
+    canBranchAt(exchanges, turn, blocked) && exchanges[turn].goal.isNotBlank()
+
+/** Returns the turn index if [key] is an editable sent user bubble (`u<turn>`), else null. */
+internal fun editableUserTurn(exchanges: List<Exchange>, key: String, blocked: Boolean): Int? =
+    turnOf(key, "u")?.takeIf { canEditTurnAt(exchanges, it, blocked) }
+
+/**
+ * Decomposes a sent user message `goal` into its editable text + quote and any attached
+ * web-page / attachment / screen metadata that must be preserved across in-place edits.
+ */
+internal data class EditableMessageParts(
+    val page: AttachedPage.Page?,
+    val quote: QuoteMessage.Quote?,
+    val files: List<Pair<String, String>>,
+    val screens: List<String>,
+    val words: String,
+) {
+    val hasNonTextPayload: Boolean
+        get() = page != null || files.isNotEmpty() || screens.isNotEmpty()
+
+    fun canSave(newWords: String): Boolean = newWords.trim().isNotEmpty() || hasNonTextPayload
+
+    fun compose(newWords: String, newQuote: QuoteMessage.Quote?): String {
+        var body = screens.foldRight(newWords.trim()) { id, acc -> UserScreenMessage.compose(id, acc) }
+        if (files.isNotEmpty()) body = com.wangzan101.mika.core.agent.AttachmentLines.compose(body, files)
+        body = QuoteMessage.compose(newQuote, body)
+        if (page != null) body = AttachedPage.compose(page, body)
+        return body
+    }
+
+    companion object {
+        fun canSave(rawGoal: String, newWords: String): Boolean = parse(rawGoal).canSave(newWords)
+
+        fun parse(raw: String): EditableMessageParts {
+            val paged = AttachedPage.parse(raw)
+            val quoted = QuoteMessage.parse(paged.words)
+            val attached = com.wangzan101.mika.core.agent.AttachmentLines.parse(quoted.words)
+            val screened = UserScreenMessage.parse(attached.words)
+            return EditableMessageParts(
+                page = paged.page,
+                quote = quoted.quote,
+                files = attached.files,
+                screens = screened.screens,
+                words = screened.words,
+            )
+        }
+    }
+}

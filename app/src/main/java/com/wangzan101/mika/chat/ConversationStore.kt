@@ -880,6 +880,34 @@ class ConversationStore(
         write(conversationId, records.map { (t, fs) -> (if (t.runId == runId) transform(t) else t) to fs })
     }
 
+    /** In-place edit of a sent user message at [turnIndex]; keeps reply and later turns intact. */
+    @Synchronized
+    fun editTurnUserText(conversationId: String, turnIndex: Int, newUserText: String): Boolean {
+        if (safe(conversationId) in deleted) return false
+        if (newUserText.isBlank()) return false
+        val f = file(conversationId)
+        if (!f.isFile) return false
+        val records = read(f) ?: return false
+        if (turnIndex !in records.indices) return false
+        if (records[turnIndex].first.userText == newUserText) return true
+        val updated = records.toMutableList()
+        updated[turnIndex] = updated[turnIndex].let { (t, fs) -> t.copy(userText = newUserText) to fs }
+        write(conversationId, updated)
+        return true
+    }
+
+    /** Truncate [conversationId] starting at [fromTurn] (inclusive), dropping that turn and all later turns. */
+    @Synchronized
+    fun truncateFrom(conversationId: String, fromTurn: Int): Boolean {
+        if (safe(conversationId) in deleted) return false
+        val f = file(conversationId)
+        if (!f.isFile) return false
+        val records = read(f) ?: return false
+        if (fromTurn !in records.indices) return false
+        write(conversationId, records.take(fromTurn))
+        return true
+    }
+
     /** 记忆删了或全部清除时:去掉指向这些条目的提示和「用到」记录;[ids] 为 null 时去掉全部。 */
     @Synchronized
     fun stripMemory(ids: Set<String>?) {
