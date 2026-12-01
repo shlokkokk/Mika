@@ -229,6 +229,15 @@ class CapsuleCardModelTest {
         assertEquals(CardView.Kept(kept), CapsuleCards.of(emptyList(), null, idle = fresh, kept = kept))
     }
 
+    /** 跟着的对话里的任务结束了:卡片留在它的结果上,不被用户此刻在的那个对话的空闲卡片换掉。 */
+    @Test fun followedEndedRunBeatsTheIdleCardOfTheCurrentConversation() {
+        val ended = card("a", TaskState.Succeeded("好了"), CapsuleKind.Done)
+        val current = CardView.Chat("c-z", current = true)
+        assertEquals("a", keyOf(CapsuleCards.of(listOf(ended), follow = "c-a", idle = current)))
+        // 跟着的对话里已经没有任务:别的对话里已结束的照旧不抢
+        assertEquals(current, CapsuleCards.of(listOf(ended), follow = "c-gone", idle = current))
+    }
+
     @Test fun hideHintMentionsTheTileOnlyWhenItCanBeAdded() {
         // 没打开「允许添加到快捷设置」时只说去设置里打开;打开了也提快捷设置磁贴
         val plain = CardCopy.hiddenHint()

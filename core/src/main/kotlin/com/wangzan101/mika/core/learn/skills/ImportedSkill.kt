@@ -98,7 +98,8 @@ object ImportedSkillNote {
         if (meta.compatibility != null) appendLine("(Stated requirements: ${meta.compatibility.take(300)})")
     }.trimEnd()
 
-    private val PLACEHOLDERS = listOf("\${CLAUDE_SKILL_DIR}", "\$CLAUDE_SKILL_DIR", "\${CLAUDE_PLUGIN_ROOT}", "\$CLAUDE_PLUGIN_ROOT", "{baseDir}", "{{baseDir}}", "\${SKILL_DIR}")
+    /** 一种写法包含另一种时长的在前:`{{baseDir}}` 先于 `{baseDir}` 换掉。 */
+    private val PLACEHOLDERS = listOf("\${CLAUDE_SKILL_DIR}", "\$CLAUDE_SKILL_DIR", "\${CLAUDE_PLUGIN_ROOT}", "\$CLAUDE_PLUGIN_ROOT", "{{baseDir}}", "{baseDir}", "\${SKILL_DIR}")
 
     /** 正文里写死的技能目录换成沙箱里的路径。 */
     fun resolvePaths(body: String, name: String, originalName: String?): String {

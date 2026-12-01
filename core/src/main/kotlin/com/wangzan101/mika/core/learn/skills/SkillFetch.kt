@@ -94,10 +94,13 @@ class SkillFetch(private val http: OkHttpClient) {
         const val MAX_UNPACKED = 200L shl 20
         const val MAX_ENTRIES = 20_000
         private val SHA = Regex("[0-9a-f]{40}")
-        private val OWNER_REPO = Regex("([A-Za-z0-9][A-Za-z0-9-]{0,38})/([A-Za-z0-9_.-]{1,100}?)(?:\\.git)?(?:@([^\\s/]+))?")
+        private val OWNER_REPO = Regex("([A-Za-z0-9][A-Za-z0-9-]{0,38})/([A-Za-z0-9_.-]{1,100}?)(?:\\.git)?(?:@(\\S+))?")
         private val SKIP = setOf("node_modules", ".git", "__pycache__", ".venv", "venv")
 
-        /** 认 GitHub 来源;不是为 null。 */
+        /**
+         * 认 GitHub 来源;不是为 null。打包下载(`/archive/<ref>.zip`、`/archive/refs/tags/<标签>.tar.gz`)按仓库认,带上那个 ref;
+         * 带 http(s):// 的发布附件(`/releases/download/<标签>/<文件>`、`/releases/latest/download/<文件>`)为 null,按普通链接下载。
+         */
         fun github(source: String): GitHubRef? {
             val s = source.trim().removeSuffix("/")
             OWNER_REPO.matchEntire(s)?.let { m -> return GitHubRef(m.groupValues[1], m.groupValues[2], m.groupValues[3].ifEmpty { null }, "") }
@@ -108,7 +111,12 @@ class SkillFetch(private val http: OkHttpClient) {
                     if (parts.size < 3) return null
                     val repo = parts[2].removeSuffix(".git")
                     val mode = parts.getOrNull(3)
+                    val link = s.startsWith("https://") || s.startsWith("http://")
+                    val sub = parts.drop(4)
                     if (mode == "tree" || mode == "blob") GitHubRef(parts[1], repo, parts.getOrNull(4), parts.drop(5).joinToString("/"))
+                    else if (mode == "archive") GitHubRef(parts[1], repo, sub.drop(if (sub.firstOrNull() == "refs") 2 else 0).joinToString("/")
+                        .removeSuffix(".zip").removeSuffix(".tar.gz").ifEmpty { null }, "")
+                    else if (link && mode == "releases" && (sub.firstOrNull() == "download" || sub.take(2) == listOf("latest", "download"))) null
                     else GitHubRef(parts[1], repo, null, "")
                 }
                 "raw.githubusercontent.com" -> if (parts.size < 5) null

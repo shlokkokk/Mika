@@ -214,10 +214,11 @@ internal suspend fun CapsuleController.captureScreen(): CapturedScreen? {
 
 /**
  * 在对话 [conversationId] 里开始说 [text];别的任务在跑时排上,不丢。卡片接着跟这个对话;
- * 空闲卡片也改成接着这个对话(新开的对话标题就是这句话)。
+ * 空闲卡片也改成接着这个对话(新开的对话标题就是这句话),并把它记为当前对话,下次展开重读空闲卡片时还是它。
  */
 internal fun CapsuleController.startIn(conversationId: String, text: String) {
     TaskService.start(context, text, conversationId)
     follow = conversationId
+    CapsuleIdle.started(ConversationStore.shared(context), conversationId)
     idle = idle?.let { CardView.Chat(conversationId, title = if (it.target == conversationId) it.title else ScreenCopy.plain(text)) }
 }

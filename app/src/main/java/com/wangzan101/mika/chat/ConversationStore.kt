@@ -244,7 +244,7 @@ class ConversationStore(
         bumpArchiveVersion(conversationId)
         val main = file(conversationId).name
         val metadata = setOf(titleFile(conversationId).name, pinFile(conversationId).name,
-            pageFile(conversationId).name, branchFile(conversationId).name, archiveFile(conversationId).name,
+            pageFile(conversationId).name, branchFile(conversationId).name, branchFile(conversationId).name + ".tmp", archiveFile(conversationId).name,
             restoreFile(conversationId).name, personaFile(conversationId).name, personaFile(conversationId).name + ".tmp",
             projectFile(conversationId).name, projectFile(conversationId).name + ".tmp", deskParentFile(conversationId).name,
             settingsFile(conversationId).name, settingsFile(conversationId).name + ".tmp")
@@ -1017,7 +1017,7 @@ data class PersonaSwitch(val at: Long, val from: String?, val to: String)
 data class BranchOrigin(val parentId: String, val parentTurn: Int, val afterTurn: Boolean, val at: Long)
 
 /**
- * 用户此刻在哪个对话:App 里新开、还没说过话的是 [Fresh],正在看的是 [Open];没有记录(没进过 Mika、旧版本)为 null。
+ * 用户此刻在哪个对话:App 里新开、还没说过话的是 [Fresh],正在看的(或在悬浮胶囊里刚开始、接着说的)是 [Open];没有记录(没进过 Mika、旧版本)为 null。
  * 悬浮胶囊据此接着该接的那个,而不是按「哪个对话文件最后被写过」去猜——新开的对话还没有文件,猜出来的会是上一个。
  */
 sealed interface CurrentChat {

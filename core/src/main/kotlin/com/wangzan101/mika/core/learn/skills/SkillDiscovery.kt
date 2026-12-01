@@ -103,7 +103,7 @@ object SkillDiscovery {
         val candidates = if (dirs.isNotEmpty()) {
             dirs.map { d -> d to skillFileIn(scoped, d)!! }.let { found ->
                 val taken = found.map { it.first }.toSet()
-                found.map { (d, file) -> build(scoped, d, file, standard = true, taken = taken) }
+                found.map { (d, file) -> build(scoped, d, file, standard = true, taken = taken, rootName = f.substringAfterLast('/')) }
             }
         } else nonStandard(scoped)
         val prefix = if (f.isEmpty()) "" else "$f/"
@@ -128,14 +128,16 @@ object SkillDiscovery {
 
     private fun declared(tree: Map<String, ByteArray>): List<String>? {
         val dirs = linkedSetOf<String>()
+        // 去掉空段和 `.` 段:`./`、`.` 是根目录,`./plugins/x/` 是 `plugins/x`
+        fun norm(p: String) = p.split('/').filter { it.isNotEmpty() && it != "." }.joinToString("/")
         fun addSkillsOf(root: String, skills: kotlinx.serialization.json.JsonElement?) {
-            val base = root.trim('/').removePrefix("./")
+            val base = norm(root)
             val listed = when (skills) {
                 is JsonPrimitive -> listOfNotNull(skills.contentOrNull)
                 is JsonArray -> skills.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
                 else -> emptyList()
             }
-            val roots = listed.ifEmpty { listOf("skills") }.map { s -> listOf(base, s.trim('/').removePrefix("./")).filter { it.isNotEmpty() }.joinToString("/") }
+            val roots = listed.ifEmpty { listOf("skills") }.map { s -> listOf(base, norm(s)).filter { it.isNotEmpty() }.joinToString("/") }
             for (r in roots) {
                 if (hasSkill(tree, r)) dirs += r else dirs += within(tree, r, 2)
             }
@@ -207,8 +209,9 @@ object SkillDiscovery {
     /**
      * 一份技能:[dir] 是技能目录(单文件技能为文件路径本身,这时没有附件),[file] 是主文件。
      * [taken] 是同一次找到的其他技能目录:嵌在本目录里的那些不算本技能的附件。
+     * [rootName] 是 [dir] 为空时的目录名(来源指到的那个目录;整个来源的根目录没有名字,为空串)。
      */
-    private fun build(tree: Map<String, ByteArray>, dir: String, file: String, standard: Boolean, taken: Set<String>): ImportCandidate {
+    private fun build(tree: Map<String, ByteArray>, dir: String, file: String, standard: Boolean, taken: Set<String>, rootName: String = ""): ImportCandidate {
         val fixes = mutableListOf<String>()
         val warnings = mutableListOf<String>()
         val single = dir == file
@@ -223,7 +226,7 @@ object SkillDiscovery {
         }.mapKeys { it.key.removePrefix(p) }
         if (!single && file.substringAfterLast('/') != ImportCandidate.SKILL_FILE) fixes += "skill_file_renamed"
         // 名字:原文的 name → 目录名(单文件为文件名)→ skill-<短指纹>
-        val base = (if (single) file.substringAfterLast('/').substringBeforeLast('.') else dir.substringAfterLast('/'))
+        val base = (if (single) file.substringAfterLast('/').substringBeforeLast('.') else dir.ifEmpty { rootName }.substringAfterLast('/'))
         val original = meta.name
         val fromName = original?.let(::normalizeName)?.takeIf { it.isNotEmpty() }
         val name = fromName ?: normalizeName(base).takeIf { it.isNotEmpty() && !it.equals("readme", true) }

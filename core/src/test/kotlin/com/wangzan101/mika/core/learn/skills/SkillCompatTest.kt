@@ -35,6 +35,23 @@ class SkillCompatTest {
         assertNull(p.blocked)
     }
 
+    @Test fun marketplaceRootSourceTakesOnlyDeclaredSkills() {
+        for (source in listOf("./", ".")) {
+            val found = SkillDiscovery.discover(tree(
+                "skills/pdf/SKILL.md" to pdf,
+                "skills/wip/SKILL.md" to "---\nname: wip\ndescription: Not listed.\n---\nbody",
+                ".claude-plugin/marketplace.json" to """{"plugins":[{"name":"document-skills","source":"$source","skills":["./skills/pdf"]}]}""",
+            ))
+            assertEquals("source=$source", listOf("pdf"), found.map { it.name })
+        }
+        val sub = SkillDiscovery.discover(tree(
+            "plugins/x/skills/a/SKILL.md" to "---\nname: a\ndescription: A\n---\nx",
+            "plugins/x/skills/b/SKILL.md" to "---\nname: b\ndescription: B\n---\ny",
+            ".claude-plugin/marketplace.json" to """{"plugins":[{"name":"x","source":"./plugins/x/","skills":["./skills/a/"]}]}""",
+        ))
+        assertEquals(listOf("a"), sub.map { it.name })
+    }
+
     @Test fun codexSkillReadsOpenAiYaml() {
         val c = SkillDiscovery.discover(tree(
             ".codex/skills/release-notes/SKILL.md" to "---\nname: release-notes\ndescription: Write release notes.\n---\nSteps",
@@ -60,6 +77,12 @@ class SkillCompatTest {
         val t = tree("skills/a/SKILL.md" to "---\nname: a\ndescription: A\n---\nx", "skills/b/SKILL.md" to "---\nname: b\ndescription: B\n---\ny")
         assertEquals(listOf("b"), SkillDiscovery.discover(t, "skills/b").map { it.name })
         assertEquals(listOf("a"), SkillDiscovery.discover(t, "skills/a/SKILL.md").map { it.name })
+    }
+
+    @Test fun focusedFolderWithoutNameUsesFolderName() {
+        // 链接指到技能目录、头部没写 name:名字取这个目录的名字
+        val c = SkillDiscovery.discover(tree("skills/pdf/SKILL.md" to "---\ndescription: d\n---\nbody"), "skills/pdf").single()
+        assertEquals(Triple("pdf", "skills/pdf", true), Triple(c.name, c.path, "name_from_path" in c.fixes))
     }
 
     @Test fun nonStandardWritingsAreAdaptedNotRejected() {
@@ -94,10 +117,18 @@ class SkillCompatTest {
     @Test fun githubSources() {
         assertEquals(SkillFetch.GitHubRef("anthropics", "skills", null, ""), SkillFetch.github("anthropics/skills"))
         assertEquals(SkillFetch.GitHubRef("o", "r", "v1.2", ""), SkillFetch.github("o/r@v1.2"))
+        assertEquals(SkillFetch.GitHubRef("o", "r", "feature/x", ""), SkillFetch.github("o/r@feature/x"))
         assertEquals(SkillFetch.GitHubRef("o", "r", "main", "skills/pdf"), SkillFetch.github("https://github.com/o/r/tree/main/skills/pdf"))
         assertEquals(SkillFetch.GitHubRef("o", "r", "main", "skills/pdf/SKILL.md"), SkillFetch.github("https://github.com/o/r/blob/main/skills/pdf/SKILL.md"))
         assertEquals(SkillFetch.GitHubRef("o", "r", "main", "a/SKILL.md"), SkillFetch.github("https://raw.githubusercontent.com/o/r/main/a/SKILL.md"))
         assertEquals(SkillFetch.GitHubRef("o", "r", null, ""), SkillFetch.github("https://github.com/o/r.git"))
+        assertEquals(SkillFetch.GitHubRef("o", "r", null, ""), SkillFetch.github("https://github.com/o/r/?tab=readme-ov-file"))
+        // 发布附件按普通链接下载;打包下载按仓库认,带上标签或分支;其他页面、不带 https:// 的照旧按仓库认
+        val downloads = listOf("releases/download/v1/pdf.skill", "releases/latest/download/pdf.skill", "archive/refs/tags/v1.zip", "archive/refs/heads/main.tar.gz", "archive/v2.zip")
+        assertEquals(listOf(null, null) + listOf("v1", "main", "v2").map { SkillFetch.GitHubRef("o", "r", it, "") },
+            downloads.map { SkillFetch.github("https://github.com/o/r/$it") })
+        val pages = listOf("https://github.com/o/r/issues/5", "https://github.com/o/r/releases/tag/v1", "https://github.com/o/r/raw/main/a/SKILL.md", "github.com/o/r/releases/download/v1/pdf.skill")
+        assertEquals(List(4) { SkillFetch.GitHubRef("o", "r", null, "") }, pages.map { SkillFetch.github(it) })
         assertNull(SkillFetch.github("https://example.com/skill.zip"))
     }
 
@@ -142,6 +173,14 @@ class SkillCompatTest {
         assertEquals(1, twice.count { it.startsWith("py:pdf2image") })
     }
 
+    @Test fun installCommandSkipsOptionArgumentsAndComments() {
+        // -r、-c 的参数和 # 后的注释不算包名;-U 不带参数,后面的包照收
+        val md = "```\npip install -r requirements.txt\npip install pypdf  # for PDFs\npip install -U -c constraints.txt lxml\nnpm install docx # for Word\n```\n"
+        assertEquals(listOf("py:pypdf", "py:lxml", "npm:docx"), SkillDeps.needs(md, emptyMap(), emptySet()))
+        val opts = "```\npip install --upgrade-strategy eager --root-user-action ignore -C key=value pypdf\nnpm install --omit dev -w app --tag latest docx\n```\n"
+        assertEquals(listOf("py:pypdf", "npm:docx"), SkillDeps.needs(opts, emptyMap(), emptySet()))
+    }
+
     @Test fun importKeepsOriginalAndPlacesAroundBuiltins() {
         val c = SkillDiscovery.discover(tree("pdf/SKILL.md" to pdf, "pdf/scripts/extract.py" to "print(1)")).single()
         val store = InMemoryPersonalSkills()
@@ -153,6 +192,12 @@ class SkillCompatTest {
         assertEquals(setOf("scripts/extract.py"), files.keys)
         assertTrue(skill.standardImport)
         assertEquals("pdf/".removeSuffix("/"), skill.origin!!.path)
+    }
+
+    @Test fun skillDirPlaceholdersBecomeSandboxPath() {
+        val dir = ImportedSkillNote.sandboxDir("pdf")
+        val body = "python {{baseDir}}/scripts/a.py; python {baseDir}/b.py; \${CLAUDE_SKILL_DIR}/c.sh \$CLAUDE_PLUGIN_ROOT/d.sh"
+        assertEquals("python $dir/scripts/a.py; python $dir/b.py; $dir/c.sh $dir/d.sh", ImportedSkillNote.resolvePaths(body, "pdf", null))
     }
 
     @Test fun indexKeepsToBudget() {

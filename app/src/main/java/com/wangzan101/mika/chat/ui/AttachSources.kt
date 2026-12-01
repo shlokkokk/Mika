@@ -14,7 +14,6 @@ import android.provider.OpenableColumns
 import android.util.Log
 import android.util.LruCache
 import android.util.Size
-import android.webkit.MimeTypeMap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -44,7 +43,7 @@ import com.wangzan101.mika.settings.ui.models.use
 
 /** 对话页附件要读的东西:选中文件的名字大小、相机落点、点开已发出的附件。读盘的都在后台线程。 */
 object AttachFiles {
-    /** 选中文件(内容 URI 字符串)的名字和大小;读不到名字时用地址最后一段,读不到大小为 0。 */
+    /** 选中文件(内容 URI 字符串)的名字和大小;读不到名字时用地址最后一段,名字没有扩展名时按类型补上,读不到大小为 0。 */
     suspend fun describe(context: Context, uris: List<String>): List<PendingAttachment> = withContext(Dispatchers.IO) {
         uris.map { s ->
             val uri = Uri.parse(s)
@@ -58,7 +57,8 @@ object AttachFiles {
                     }
                 }
             }
-            PendingAttachment(s, name?.takeIf(String::isNotBlank) ?: uri.lastPathSegment ?: "attachment", size)
+            val shown = name?.takeIf(String::isNotBlank) ?: uri.lastPathSegment ?: "attachment"
+            PendingAttachment(s, Attachments.withExtension(shown, Attachments.typeExtension(context, uri)), size)
         }
     }
 
@@ -134,9 +134,7 @@ object AttachFiles {
             if (!readable) return false
             parsed
         } else {
-            val mime = runCatching { context.contentResolver.getType(parsed) }.getOrNull()
-            val ext = mime?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
-            val copyName = if ('.' in name || ext.isNullOrBlank()) name else "$name.$ext"
+            val copyName = Attachments.withExtension(name, Attachments.typeExtension(context, parsed))
             copyToViewing(context, copyName) { out ->
                 val input = context.contentResolver.openInputStream(parsed) ?: error("Cannot open $parsed")
                 input.use { src -> out.outputStream().use { dst -> src.copyTo(dst) } }

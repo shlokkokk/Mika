@@ -86,10 +86,21 @@ object SkillDeps {
 
     private fun commands(text: String, out: MutableSet<String>) {
         for ((word, pkg) in COMMANDS) if (Regex("(?<![\\w/.-])" + Regex.escape(word) + "(?![\\w-])").containsMatchIn(text)) out += pkg
-        PIP_INSTALL.findAll(text).flatMap { it.groupValues[1].split(Regex("\\s+")) }
+        PIP_INSTALL.findAll(text).flatMap { args(it.groupValues[1], PIP_VALUE_OPTIONS) }
             .filter { it.isNotEmpty() && !it.startsWith("-") && it.first().isLetter() && PKG_TOKEN.matches(it) }.forEach { out += "py:$it" }
-        NPM_INSTALL.findAll(text).flatMap { it.groupValues[1].split(Regex("\\s+")) }
+        NPM_INSTALL.findAll(text).flatMap { args(it.groupValues[1], NPM_VALUE_OPTIONS) }
             .filter { it.isNotEmpty() && !it.startsWith("-") && (it.first().isLetter() || it.startsWith("@")) && PKG_TOKEN.matches(it) }.forEach { out += "npm:$it" }
+    }
+
+    /** 装包命令的参数:到 `#` 注释为止;[valueOptions] 里的选项连同后面的参数(文件名、地址)一起跳过。 */
+    private fun args(text: String, valueOptions: Set<String>): List<String> {
+        val out = mutableListOf<String>()
+        var skip = false
+        for (t in text.split(Regex("\\s+"))) {
+            if (t.startsWith("#")) break
+            if (skip) skip = false else if (t in valueOptions) skip = true else out += t
+        }
+        return out
     }
 
     /**
@@ -152,6 +163,15 @@ object SkillDeps {
     private val JS_IMPORT = Regex("(?:require\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)|(?:^|\\s)(?:import|export)\\s[^'\"]*?from\\s*['\"]([^'\"]+)['\"])")
     private val PKG_DEPS = Regex("\"(@?[a-z0-9][\\w./-]*)\"\\s*:")
     private val PIP_INSTALL = Regex("pip3?[ \\t]+install[ \\t]+([^\\n`&|;]+)")
+    /** pip install 里后面跟一个参数的选项。 */
+    private val PIP_VALUE_OPTIONS = setOf(
+        "-r", "--requirement", "-c", "--constraint", "-e", "--editable", "-i", "--index-url", "--extra-index-url",
+        "-f", "--find-links", "-t", "--target", "--prefix", "--root", "--trusted-host",
+        "--root-user-action", "--upgrade-strategy", "--progress-bar", "--only-binary", "--no-binary", "--platform", "--implementation",
+        "--abi", "--src", "--cache-dir", "--log", "--report", "--exists-action", "-C", "--config-settings", "--global-option",
+    )
+    /** npm install 里后面跟一个参数的选项。 */
+    private val NPM_VALUE_OPTIONS = setOf("--prefix", "-w", "--workspace", "--omit", "--loglevel", "--tag", "--registry")
     private val NPM_INSTALL = Regex("npm[ \\t]+(?:install|i)[ \\t]+(?:-g[ \\t]+)?([^\\n`&|;]+)")
 
     private val COMMANDS = listOf(

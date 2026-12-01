@@ -383,6 +383,7 @@ internal class DeskChatOps(
             withContext(NonCancellable) {
                 val files = taskFiles(taskId)
                 update(runId) { it.copy(deskReply = text, status = ExchangeStatus.Done(text, null), files = files) }
+                autoRead(runId)
                 persist(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = startedAt, deskTasks = tasks), files)
             }
             true
@@ -399,6 +400,7 @@ internal class DeskChatOps(
             else it.copy(exchanges = it.exchanges + Exchange("", emptyList(), ExchangeStatus.Done(text, null), live = true, runId = runId,
                 startedAt = at, deskReply = text, deskTasks = listOf(taskId)))
         }
+        autoRead(runId)
         withContext(NonCancellable) {
             // 文件卡片后补:读子会话要走 IO,不能挡在结果原文前面,也不随停止丢掉
             val files = taskFiles(taskId)
@@ -434,6 +436,7 @@ internal class DeskChatOps(
         update(runId) {
             it.copy(deskReply = spoken, status = failure?.let(ExchangeStatus::Failed) ?: ExchangeStatus.Done(spoken, null))
         }
+        autoRead(runId)
         persist(Turn(text, spoken, DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks))
     }
 
@@ -502,6 +505,19 @@ internal class DeskChatOps(
     private fun update(runId: String, change: (Exchange) -> Exchange) = _ui.update { ui ->
         if (ui.conversationId != conversationId) ui
         else ui.copy(exchanges = ui.exchanges.map { if (it.runId == runId) change(it) else it })
+    }
+
+    /**
+     * 正常说完的这一轮按设置自动朗读;停下的不读(任务路径停下的一轮为 Cancelled,也不读)。
+     * 只派了任务、没说话的一轮不读:迁移后的朗读入口对空文本也会先解析朗读模型,解析失败会报错。
+     * 汇报在后台线程上收尾;去重键和任务路径一样在 [ChatViewModel.scope] 里读写,所以切回那里再做。
+     */
+    private fun autoRead(runId: String) {
+        vm.scope.launch {
+            val ui = _ui.value
+            if (ui.conversationId != conversationId) return@launch
+            ui.exchanges.firstOrNull { it.runId == runId && !it.deskReply.isNullOrBlank() }?.let(vm.live::maybeAutoRead)
+        }
     }
 
     private fun remove(runId: String) = _ui.update { ui ->

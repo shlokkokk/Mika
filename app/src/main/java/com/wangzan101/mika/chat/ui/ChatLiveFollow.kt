@@ -52,7 +52,8 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     private val clock = vm.clock
     private val autoRead = vm.autoRead
 
-    private fun maybeAutoRead(ex: Exchange) {
+    /** 开了自动朗读时读一条完成的回答;同一条只读一次。前台路径说完一句也走这里(见 [DeskChatOps])。 */
+    internal fun maybeAutoRead(ex: Exchange) {
         if (!autoRead.value) return
         val status = ex.status as? ExchangeStatus.Done ?: return
         val key = ex.runId ?: "${ex.startedAt}-${status.answer.hashCode()}"

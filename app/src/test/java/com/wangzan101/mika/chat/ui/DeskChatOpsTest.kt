@@ -10,6 +10,7 @@ import com.wangzan101.mika.chat.RetryAttachmentStatus
 import com.wangzan101.mika.chat.SharedDraft
 import com.wangzan101.mika.chat.SharedDraftStore
 import com.wangzan101.mika.core.agent.DeskTurn
+import com.wangzan101.mika.core.agent.FailKind
 import com.wangzan101.mika.core.agent.QuoteMessage
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.agent.Turn
@@ -159,6 +160,8 @@ class DeskChatOpsTest {
         io: CoroutineContext = StandardTestDispatcher(testScheduler),
         mainModels: MainModelCatalog? = null,
         sharedDrafts: SharedDraftStore? = null,
+        autoRead: StateFlow<Boolean> = MutableStateFlow(false),
+        speakText: suspend (String) -> Unit = {},
     ): Harness {
         val port = FakePort()
         val sunk = mutableListOf<Pair<String, DeskReport>>()
@@ -181,7 +184,8 @@ class DeskChatOpsTest {
         )
         val vm = ChatViewModel(backgroundScope, MutableStateFlow(TaskState.Idle), MutableStateFlow(Takeover.Stage.None), actions, store,
             io = io, desk = deps, sandboxReady = MutableStateFlow(true), mainModels = mainModels,
-            sharedDrafts = sharedDrafts, importAttachments = importAttachments, branchWorkspace = branchWorkspace).also { runCurrent() }
+            sharedDrafts = sharedDrafts, importAttachments = importAttachments, branchWorkspace = branchWorkspace,
+            autoRead = autoRead, speakText = speakText).also { runCurrent() }
         return Harness(vm, store, port, sunk) { entry(it).first }
     }
 
@@ -405,6 +409,74 @@ class DeskChatOpsTest {
         runCurrent()
         assertTrue(brain.notices.isEmpty())
         assertEquals("child-2", h.sunk.single().second.event.taskId)
+    }
+
+    // 每条回答自动朗读:前台说完的那一句读一次,流式片段不读;后台结果写成的那一行、没办成时前台说的那一句也读
+    @Test fun autoReadReadsEachFinishedDeskAnswerOnce() = runTest {
+        val more = CompletableDeferred<Unit>()
+        val brain = ScriptBrain(
+            { text, ctx ->
+                ctx.callTool(DeskTools.DISPATCH, dispatch(text, "订日料"))
+                ctx.say("好,")
+                more.await()
+                ctx.say("我让后面去订。")
+            },
+            { _, ctx -> ctx.say("没订上。") },
+        )
+        val spoken = mutableListOf<String>()
+        val h = harness(brain, autoRead = MutableStateFlow(true), speakText = { spoken += it })
+        h.vm.pageShown(true)
+        h.vm.openConversation("c")
+        runCurrent()
+        assertTrue(h.vm.send("帮我订明天的日料", ok))
+        runCurrent()
+        assertEquals("好,", h.vm.ui.value.exchanges.single().deskReply)
+        assertEquals(emptyList<String>(), spoken)
+        more.complete(Unit)
+        runCurrent()
+        assertTrue(h.vm.ui.value.exchanges.single().status is ExchangeStatus.Done)
+        assertEquals(listOf("好,我让后面去订。"), spoken)
+        h.port.states.getValue("child-1").value = TaskState.Succeeded("明早 8 点")
+        runCurrent()
+        assertEquals(listOf("好,我让后面去订。", "明早 8 点"), spoken)
+        // 同一行再交给朗读(任务路径每次状态更新都会对同一行再调一次):按同一个去重键不再读
+        h.vm.live.maybeAutoRead(h.vm.ui.value.exchanges.last())
+        runCurrent()
+        assertEquals(listOf("好,我让后面去订。", "明早 8 点"), spoken)
+        assertTrue(h.vm.send("再帮我订后天的", ok))
+        runCurrent()
+        h.port.states.getValue("child-2").value = TaskState.Failed("没有空位", FailKind.GaveUp)
+        runCurrent()
+        assertEquals(listOf("好,我让后面去订。", "明早 8 点", "好,我让后面去订。", "没订上。"), spoken)
+    }
+
+    @Test fun autoReadOffReadsNoDeskAnswer() = runTest {
+        val spoken = mutableListOf<String>()
+        val h = harness(ScriptBrain({ _, ctx -> ctx.say("好的。") }), speakText = { spoken += it })
+        h.vm.openConversation("c")
+        runCurrent()
+        assertTrue(h.vm.send("你好", ok))
+        runCurrent()
+        assertTrue(h.vm.ui.value.exchanges.single().status is ExchangeStatus.Done)
+        assertTrue(spoken.isEmpty())
+    }
+
+    // 停下的回答不读:和任务路径一样,停止的任务是 Cancelled,不自动朗读
+    @Test fun autoReadSkipsAStoppedDeskAnswer() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val spoken = mutableListOf<String>()
+        val h = harness(ScriptBrain({ _, ctx -> ctx.say("partial"); gate.await() }),
+            autoRead = MutableStateFlow(true), speakText = { spoken += it })
+        h.vm.openConversation("c")
+        runCurrent()
+        assertTrue(h.vm.send("work", ok))
+        runCurrent()
+        h.vm.stopAll()
+        runCurrent()
+        val stopped = h.vm.ui.value.exchanges.single()
+        assertEquals("partial", stopped.deskReply)
+        assertTrue(stopped.status is ExchangeStatus.Done)
+        assertTrue(spoken.isEmpty())
     }
 
     @Test fun noModelShowsBlockedWithGuide() = runTest {
