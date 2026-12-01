@@ -77,17 +77,16 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.capsule_entries_title), onBack, scrollState = scroll,
         viewportModifier = Modifier.onGloballyPositioned { reorder.viewport = it.boundsInWindow() }) {
         GroupLabel(stringResource(R.string.capsule_entries_auto))
-        GroupCard {
+        GroupCard(note = stringResource(R.string.capsule_entries_auto_foot)) {
             ListRow(
                 MikaIcons.Spark, stringResource(R.string.capsule_entries_status), stringResource(R.string.capsule_entries_status_detail),
                 first = true, titleColor = c.ink3,
             )
             ListRow(MikaIcons.EyeOff, stringResource(R.string.capsule_arc_hide), stringResource(R.string.capsule_entries_hide_detail), titleColor = c.ink3)
         }
-        FooterNote(stringResource(R.string.capsule_entries_auto_foot))
 
         GroupLabel(stringResource(R.string.capsule_entries_fixed))
-        GroupCard {
+        GroupCard(note = stringResource(R.string.capsule_entries_fixed_foot)) {
             slots.forEachIndexed { index, slot ->
                 val id = CapsuleLauncher.key(slot)
                 key(id) {
@@ -106,9 +105,8 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
                 }
             }
         }
-        FooterNote(stringResource(R.string.capsule_entries_fixed_foot))
 
-        GroupCard {
+        GroupCard(note = stringResource(R.string.capsule_entries_hold_to_talk_foot)) {
             ListRow(
                 MikaIcons.Mic, stringResource(R.string.capsule_entries_hold_to_talk), first = true,
                 onClick = { flags.setCapsuleHoldToTalk(!holdToTalk) },
@@ -117,7 +115,6 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
                 MikaSwitch(holdToTalk, flags::setCapsuleHoldToTalk, Modifier.testTag("capsule-hold-to-talk"))
             }
         }
-        FooterNote(stringResource(R.string.capsule_entries_hold_to_talk_foot))
     }
 
     val index = swapping

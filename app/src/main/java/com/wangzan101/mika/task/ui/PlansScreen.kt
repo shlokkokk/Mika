@@ -147,7 +147,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             )
         } else {
             GroupLabel(trPlural(R.plurals.settings_count_tasks, shown.size))
-            GroupCard {
+            GroupCard(note = tr(R.string.plans_footer)) {
                 shown.forEachIndexed { i, plan ->
                     val last = snapshot.windows.filter { it.triggerId == plan.id }.maxByOrNull { it.dueAtMs }
                     // Completed one-shots (segment == 2) shouldn't be re-enabled via toggle: their
@@ -159,7 +159,6 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 }
             }
         }
-        FooterNote(tr(R.string.plans_footer))
         // 定时任务跑完后退出 Mika(#962):默认关,闹钟照排
         var exitAfter by remember { mutableStateOf(com.wangzan101.mika.settings.FeatureFlags.get(context).exitAfterScheduled()) }
         GroupLabel("")
