@@ -101,6 +101,7 @@ fun FallbackChainCard(
         Modifier
             .onSizeChanged { cardSize = it }
             .bringIntoViewRequester(requester),
+        note = if (hasAny && expanded) footer else null,
     ) {
         Row(
             Modifier
@@ -319,8 +320,6 @@ fun FallbackChainCard(
             },
         )
     }
-
-    if (hasAny && expanded) FooterNote(footer)
 }
 
 /** 一行的左半边:序号方块 + 「主模型/备援 #n」+ 模型名 + 来源。 */

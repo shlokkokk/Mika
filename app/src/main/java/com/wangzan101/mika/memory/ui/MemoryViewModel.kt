@@ -124,8 +124,14 @@ class MemoryViewModel(
         if (store.forget(id).isSuccess) onForgotten(id)
     }
     fun approve(id: String) { store.approve(id) }
-    /** 待批准的做法点「不要」= 删除。 */
-    fun reject(id: String) = delete(id)
+    /**
+     * 待批准的做法点「不要」:改已有条目的,恢复原来那份并保持生效;新条目没有旧内容,才删除。
+     */
+    fun reject(id: String) {
+        val item = store.items.value.firstOrNull { it.id == id } ?: return
+        if (item.status != MemoryStatus.pending) return
+        if (item.replaces.isNullOrBlank()) delete(id) else store.revertPending(id)
+    }
 
     fun add(kind: MemoryKind, content: String, keywords: List<String>) =
         report(store.add(kind, content, keywords, MemorySource("manual", atMs = clock())).exceptionOrNull())
