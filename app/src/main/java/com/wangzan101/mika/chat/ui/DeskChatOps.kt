@@ -211,7 +211,7 @@ internal class DeskChatOps(
      * 把 [text](已带上引用)交给前台:马上加一行用户气泡和「在想」,回话在后台流进来。
      * 没配模型时不发,界面上拦下并引导去模型设置,返回 false。
      */
-    fun send(text: String): Boolean {
+    fun send(text: String, edited: Boolean = false, editHistory: List<String> = emptyList()): Boolean {
         val brain = deps.brain(conversationId, vm.effectiveMainModelChoice(conversationId))
         if (brain == null) {
             _ui.update { it.copy(blocked = listOf(Problem.NoModel)) }
@@ -222,7 +222,17 @@ internal class DeskChatOps(
         name(text)
         val runId = newRunId()
         val startedAt = vm.clock()
-        val row = Exchange(text, emptyList(), ExchangeStatus.Working, live = true, runId = runId, startedAt = startedAt, deskReply = "")
+        val row = Exchange(
+            text,
+            emptyList(),
+            ExchangeStatus.Working,
+            live = true,
+            runId = runId,
+            startedAt = startedAt,
+            deskReply = "",
+            edited = edited,
+            editHistory = editHistory,
+        )
         _ui.update {
             if (it.conversationId != null && it.conversationId != conversationId) it
             else it.copy(conversationId = conversationId, exchanges = it.exchanges + row, blocked = null)

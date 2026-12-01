@@ -496,7 +496,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         vm.flushPendingMainModel(id)
         if (desk != null) {
             claim(id)
-            return desk.line(id).send(goal)
+            return desk.line(id).send(goal, edited = currentEx.edited, editHistory = currentEx.editHistory)
         }
         begin(goal, id, clearDraftAttachments = false, edited = currentEx.edited, editHistory = currentEx.editHistory)
         return true
@@ -541,7 +541,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         vm.flushPendingMainModel(id)
         if (desk != null) {
             claim(id)
-            return desk.line(id).send(newGoal)
+            return desk.line(id).send(newGoal, edited = isEdited, editHistory = nextHistory)
         }
         begin(newGoal, id, clearDraftAttachments = false, edited = isEdited, editHistory = nextHistory)
         return true
