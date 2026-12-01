@@ -70,7 +70,7 @@ fun FallbackChainCard(
     var removingSlot by rememberSaveable(tagPrefix) { mutableStateOf<Int?>(null) }
     val c = MikaTheme.colors
 
-    GroupCard {
+    GroupCard(note = if (hasAny && expanded) footer else null) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -262,8 +262,6 @@ fun FallbackChainCard(
             },
         )
     }
-
-    if (hasAny && expanded) FooterNote(footer)
 }
 
 /** 一行的左半边:序号方块 + 「主模型/备援 #n」+ 模型名 + 来源。 */
