@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Socket Mode로 비공개 Slack DM에서 Mika 제어</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">네트워크 없음</string>
     <string name="slack_entry_reconnecting">다시 연결 중…</string>
     <string name="slack_step1_title">1단계 · Slack 앱 생성 및 확인</string>
-    <string name="slack_step1_guide">1. ‘매니페스트 복사’를 누르고 Slack Apps에서 ‘From a manifest’로 앱을 만듭니다.
-2. App-Level Token(connections:write, xapp- 시작)을 생성합니다.
-3. 워크스페이스에 앱을 설치하고 Bot Token(xoxb-)을 복사해 아래에 붙여넣으세요.</string>
-    <string name="slack_copy_manifest">매니페스트 복사</string>
     <string name="slack_manifest_copied">앱 매니페스트 복사됨</string>
     <string name="slack_open_portal">Slack Apps 열기</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">확인 중…</string>
     <string name="slack_step2_title">2단계 · Slack DM 페어링</string>
     <string name="slack_bot_verified">확인된 봇: %1$s (%2$s)</string>
-    <string name="slack_step2_guide">Slack에서 봇과의 DM을 열고 다음을 보내세요:
-!pair %1$s</string>
     <string name="slack_qr_desc">Slack 봇 DM 열기 QR 코드</string>
-    <string name="slack_copy_pair_code">!pair 코드 복사</string>
     <string name="slack_code_copied">페어링 명령어 복사됨</string>
     <string name="slack_open_bot_dm">봇 DM 열기</string>
     <string name="slack_waiting_pair">페어링 DM을 기다리는 중…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">Slack 앱 연결 해제</string>
     <string name="slack_unbind_confirm">저장된 Slack 토큰을 삭제하고 이 채널 연결을 해제할까요?</string>
     <string name="slack_capabilities_title">기능 및 보안</string>
-    <string name="slack_capabilities_body">• 철저한 비공개: 페어링된 Slack 사용자 ID의 DM만 수락하며 채널과 타인은 무시합니다.
-• 텍스트 작업, 이미지 송수신, 즉시 Socket Mode 응답, “stop” 명령을 지원합니다.
-• 토큰은 Android Keystore로 암호화되며 백업에서 제외됩니다.</string>
     <string name="slack_error_bot_token_format">Bot Token은 xoxb-로 시작해야 합니다.</string>
     <string name="slack_error_app_token_format">App-Level Token은 xapp-로 시작해야 합니다.</string>
     <string name="slack_error_invalid_tokens">Slack이 토큰을 거부했습니다. 앱 설정에서 확인하거나 재발급하세요.</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">Slack 채널</string>
     <string name="slack_notif_body">비공개 Slack DM 대기 중</string>
     <string name="slack_notif_turn_off">끄기</string>
+    <string name="slack_open_short">열기</string>
+    <string name="slack_step1_item1_title">1. App Manifest 복사</string>
+    <string name="slack_step1_item1_sub">Socket Mode가 미리 구성된 JSON 매니페스트</string>
+    <string name="slack_step1_item2_title">2. Slack 앱 생성 및 설치</string>
+    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. App 및 Bot 토큰 복사</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) 및 Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">App 및 Bot 토큰</string>
+    <string name="slack_pair_step1_title">1. 페어링 코드 복사</string>
+    <string name="slack_pair_step2_title">2. Slack DM 열기 및 전송</string>
+    <string name="slack_pair_step2_sub">코드가 자동 복사됩니다. Mika 앱 DM에 붙여넣고 전송하세요.</string>
+    <string name="slack_open_dm_short">DM 열기</string>
+    <string name="slack_cap_text">텍스트 메시지 및 후속 답장</string>
+    <string name="slack_cap_images">이미지 및 파일 업로드</string>
+    <string name="slack_cap_long_replies">긴 답장 (자동 분할)</string>
+    <string name="slack_cap_phone">원격 휴대폰 작업</string>
+    <string name="slack_supported">지원됨</string>
+    <string name="slack_footer">철저한 개인정보 보호: 페어링된 Slack 사용자 ID의 DM만 수락하며 채널과 다른 사용자는 무시됩니다. 토큰은 Android Keystore로 암호화되며 백업에서 제외됩니다.</string>
 </resources>

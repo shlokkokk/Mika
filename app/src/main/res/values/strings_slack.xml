@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Control Mika via private Slack DMs using Socket Mode</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">No network</string>
     <string name="slack_entry_reconnecting">Reconnecting…</string>
     <string name="slack_step1_title">Step 1 · Create &amp; verify Slack app</string>
-    <string name="slack_step1_guide">1. Tap “Copy Manifest”, open Slack Apps, and create an app “From a manifest”.
-2. Generate an App-Level Token (connections:write, starts with xapp-).
-3. Install the app to your workspace, copy the Bot Token (starts with xoxb-), and paste both below.</string>
-    <string name="slack_copy_manifest">Copy Manifest</string>
     <string name="slack_manifest_copied">App Manifest copied</string>
     <string name="slack_open_portal">Open Slack Apps</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">Verifying…</string>
     <string name="slack_step2_title">Step 2 · Pair your Slack DM</string>
     <string name="slack_bot_verified">Verified bot %1$s in workspace %2$s</string>
-    <string name="slack_step2_guide">Open a direct message with your Mika app in Slack and send:
-!pair %1$s</string>
     <string name="slack_qr_desc">QR code to open your Slack bot DM</string>
-    <string name="slack_copy_pair_code">Copy !pair code</string>
     <string name="slack_code_copied">Pairing command copied</string>
     <string name="slack_open_bot_dm">Open Bot DM</string>
     <string name="slack_waiting_pair">Waiting for your pairing DM…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">Unbind Slack app</string>
     <string name="slack_unbind_confirm">Remove the stored Slack tokens and disconnect this channel?</string>
     <string name="slack_capabilities_title">Capabilities &amp; Security</string>
-    <string name="slack_capabilities_body">• Strictly private: only DMs from your paired Slack user ID are accepted; public/private channels and other users are ignored.
-• Supports text prompts, image upload/download, immediate Socket Mode acks, and “stop” commands.
-• Tokens are encrypted with Android Keystore and excluded from backups.</string>
     <string name="slack_error_bot_token_format">Bot Token must start with xoxb-.</string>
     <string name="slack_error_app_token_format">App-Level Token must start with xapp-.</string>
     <string name="slack_error_invalid_tokens">Slack rejected these tokens. Check or regenerate them in Slack App Settings.</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">Slack Channel</string>
     <string name="slack_notif_body">Listening for your private Slack DMs</string>
     <string name="slack_notif_turn_off">Turn off</string>
+    <string name="slack_open_short">Open</string>
+    <string name="slack_step1_item1_title">1. Copy App Manifest</string>
+    <string name="slack_step1_item1_sub">Pre-configured Socket Mode manifest JSON</string>
+    <string name="slack_step1_item2_title">2. Create &amp; install Slack app</string>
+    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. Copy App &amp; Bot tokens</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) and Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">App &amp; Bot Tokens</string>
+    <string name="slack_pair_step1_title">1. Copy pairing code</string>
+    <string name="slack_pair_step2_title">2. Open Slack DM &amp; send</string>
+    <string name="slack_pair_step2_sub">Auto-copies the code. Paste and send in your Mika app DM.</string>
+    <string name="slack_open_dm_short">Open DM</string>
+    <string name="slack_cap_text">Text messages &amp; follow-up replies</string>
+    <string name="slack_cap_images">Images &amp; file uploads</string>
+    <string name="slack_cap_long_replies">Long replies (auto-split)</string>
+    <string name="slack_cap_phone">Remote phone tasks</string>
+    <string name="slack_supported">Supported</string>
+    <string name="slack_footer">Strictly private: only DMs from your paired Slack user ID are accepted; channels and other users are ignored. Tokens are encrypted with Android Keystore and excluded from backups.</string>
 </resources>

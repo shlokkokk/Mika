@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Управление Mika через личные сообщения Slack (Socket Mode)</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">Нет сети</string>
     <string name="slack_entry_reconnecting">Переподключение…</string>
     <string name="slack_step1_title">Шаг 1 · Создайте и проверьте приложение Slack</string>
-    <string name="slack_step1_guide">1. Нажмите «Копировать манифест», откройте Slack Apps и создайте приложение «From a manifest».
-2. Создайте App-Level Token (connections:write, начинается с xapp-).
-3. Установите в workspace, скопируйте Bot Token (xoxb-) и вставьте оба ниже.</string>
-    <string name="slack_copy_manifest">Копировать манифест</string>
     <string name="slack_manifest_copied">Манифест скопирован</string>
     <string name="slack_open_portal">Открыть Slack Apps</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">Проверка…</string>
     <string name="slack_step2_title">Шаг 2 · Привяжите ЛС в Slack</string>
     <string name="slack_bot_verified">Подтверждён бот %1$s (%2$s)</string>
-    <string name="slack_step2_guide">Откройте диалог с ботом в Slack и отправьте:
-!pair %1$s</string>
     <string name="slack_qr_desc">QR-код для открытия ЛС бота Slack</string>
-    <string name="slack_copy_pair_code">Копировать !pair</string>
     <string name="slack_code_copied">Команда привязки скопирована</string>
     <string name="slack_open_bot_dm">Открыть ЛС бота</string>
     <string name="slack_waiting_pair">Ожидание вашего сообщения в ЛС…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">Отвязать приложение Slack</string>
     <string name="slack_unbind_confirm">Удалить сохранённые токены и отключить канал Slack?</string>
     <string name="slack_capabilities_title">Возможности и безопасность</string>
-    <string name="slack_capabilities_body">• Строгая приватность: принимаются только ЛС от вашего привязанного ID Slack; каналы и чужие сообщения игнорируются.
-• Поддержка текста, изображений и команды «stop».
-• Токены зашифрованы в Android Keystore и исключены из резервных копий.</string>
     <string name="slack_error_bot_token_format">Bot Token должен начинаться с xoxb-.</string>
     <string name="slack_error_app_token_format">App-Level Token должен начинаться с xapp-.</string>
     <string name="slack_error_invalid_tokens">Slack отклонил эти токены. Проверьте или перевыпустите их в настройках приложения.</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">Канал Slack</string>
     <string name="slack_notif_body">Ожидание ваших личных сообщений Slack</string>
     <string name="slack_notif_turn_off">Выключить</string>
+    <string name="slack_open_short">Открыть</string>
+    <string name="slack_step1_item1_title">1. Скопируйте App Manifest</string>
+    <string name="slack_step1_item1_sub">Готовый JSON-манифест для Socket Mode</string>
+    <string name="slack_step1_item2_title">2. Создайте и установите Slack-приложение</string>
+    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. Скопируйте App и Bot токены</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) и Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">Токены App и Bot</string>
+    <string name="slack_pair_step1_title">1. Скопируйте код привязки</string>
+    <string name="slack_pair_step2_title">2. Откройте ЛС в Slack и отправьте</string>
+    <string name="slack_pair_step2_sub">Код копируется автоматически. Вставьте и отправьте в ЛС приложения Mika.</string>
+    <string name="slack_open_dm_short">Открыть ЛС</string>
+    <string name="slack_cap_text">Текстовые сообщения и ответы</string>
+    <string name="slack_cap_images">Изображения и файлы</string>
+    <string name="slack_cap_long_replies">Длинные ответы (авторазделение)</string>
+    <string name="slack_cap_phone">Удалённые задачи на телефоне</string>
+    <string name="slack_supported">Поддерживается</string>
+    <string name="slack_footer">Строго приватно: принимаются только ЛС от привязанного ID Slack; каналы и чужие сообщения игнорируются. Токены зашифрованы в Android Keystore и исключены из резервных копий.</string>
 </resources>

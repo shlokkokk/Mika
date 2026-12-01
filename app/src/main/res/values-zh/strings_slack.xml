@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">通过 Socket Mode 在 Slack 私聊中指挥 Mika</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">无网络</string>
     <string name="slack_entry_reconnecting">重连中…</string>
     <string name="slack_step1_title">第 1 步 · 创建并验证 Slack 应用</string>
-    <string name="slack_step1_guide">1. 点击“复制配置清单”，打开 Slack Apps 并选择 From a manifest 创建应用。
-2. 生成 App-Level Token（权限 connections:write，以 xapp- 开头）。
-3. 将应用安装到工作区，复制 Bot Token（以 xoxb- 开头），粘贴到下方。</string>
-    <string name="slack_copy_manifest">复制配置清单</string>
     <string name="slack_manifest_copied">已复制应用配置清单</string>
     <string name="slack_open_portal">打开 Slack 后台</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">验证中…</string>
     <string name="slack_step2_title">第 2 步 · 配对你的 Slack 私聊</string>
     <string name="slack_bot_verified">已验证机器人 %1$s（工作区：%2$s）</string>
-    <string name="slack_step2_guide">在 Slack 中打开与该应用的私聊，并发送：
-!pair %1$s</string>
     <string name="slack_qr_desc">打开 Slack 机器人私聊的二维码</string>
-    <string name="slack_copy_pair_code">复制 !pair 口令</string>
     <string name="slack_code_copied">已复制配对口令</string>
     <string name="slack_open_bot_dm">打开机器人私聊</string>
     <string name="slack_waiting_pair">正在等待你发送配对私聊…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">解绑 Slack 应用</string>
     <string name="slack_unbind_confirm">要清除已保存的 Slack 令牌并断开此渠道吗？</string>
     <string name="slack_capabilities_title">能力与安全</string>
-    <string name="slack_capabilities_body">• 严格私密：仅处理来自已绑定主人账号的私聊消息，自动忽略频道与其他成员。
-• 支持文字任务、图片收发、Socket Mode 即时确认以及“停止”指令。
-• 令牌通过 Android Keystore 加密存储，且不会包含在备份中。</string>
     <string name="slack_error_bot_token_format">Bot Token 必须以 xoxb- 开头。</string>
     <string name="slack_error_app_token_format">App-Level Token 必须以 xapp- 开头。</string>
     <string name="slack_error_invalid_tokens">Slack 拒绝了这些令牌，请在 Slack 应用后台核对或重新生成。</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">Slack 渠道</string>
     <string name="slack_notif_body">正在后台接收你的 Slack 私聊消息</string>
     <string name="slack_notif_turn_off">关闭</string>
+    <string name="slack_open_short">打开</string>
+    <string name="slack_step1_item1_title">1. 复制应用清单 (Manifest)</string>
+    <string name="slack_step1_item1_sub">已预设 Socket Mode 权限的 JSON 清单</string>
+    <string name="slack_step1_item2_title">2. 创建并安装 Slack 应用</string>
+    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. 复制 App 与 Bot 令牌</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) 与 Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">应用与机器人令牌</string>
+    <string name="slack_pair_step1_title">1. 复制配对指令</string>
+    <string name="slack_pair_step2_title">2. 打开 Slack 私聊并发送</string>
+    <string name="slack_pair_step2_sub">会自动复制指令。在 Mika 应用私聊中粘贴并发送。</string>
+    <string name="slack_open_dm_short">打开私聊</string>
+    <string name="slack_cap_text">文字消息与多轮回复</string>
+    <string name="slack_cap_images">图片收发与文件</string>
+    <string name="slack_cap_long_replies">长回复自动分段</string>
+    <string name="slack_cap_phone">远程控制手机任务</string>
+    <string name="slack_supported">已支持</string>
+    <string name="slack_footer">严格私密：仅处理已配对主人账号的私聊消息，忽略所有频道与他人消息。令牌使用 Android Keystore 加密存储，不包含在备份中。</string>
 </resources>

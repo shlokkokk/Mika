@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Socket Mode ile özel Slack DM üzerinden Mika’yı yönetin</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">Ağ yok</string>
     <string name="slack_entry_reconnecting">Yeniden bağlanıyor…</string>
     <string name="slack_step1_title">1. Adım · Slack uygulamasını oluştur ve doğrula</string>
-    <string name="slack_step1_guide">1. “Manifesti Kopyala”ya dokunun, Slack Apps’i açın ve “From a manifest” ile uygulama oluşturun.
-2. App-Level Token (connections:write, xapp- ile başlar) oluşturun.
-3. Çalışma alanına kurun, Bot Token’ı (xoxb-) kopyalayıp ikisini aşağıya yapıştırın.</string>
-    <string name="slack_copy_manifest">Manifesti Kopyala</string>
     <string name="slack_manifest_copied">Uygulama manifesti kopyalandı</string>
     <string name="slack_open_portal">Slack Apps’i Aç</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">Doğrulanıyor…</string>
     <string name="slack_step2_title">2. Adım · Slack DM’ini eşleştir</string>
     <string name="slack_bot_verified">Doğrulanan bot: %1$s (%2$s)</string>
-    <string name="slack_step2_guide">Slack’te botunuzla DM açın ve şunu gönderin:
-!pair %1$s</string>
     <string name="slack_qr_desc">Slack bot DM’ini açmak için QR kodu</string>
-    <string name="slack_copy_pair_code">!pair kodunu kopyala</string>
     <string name="slack_code_copied">Eşleştirme komutu kopyalandı</string>
     <string name="slack_open_bot_dm">Bot DM’ini aç</string>
     <string name="slack_waiting_pair">Eşleştirme DM’iniz bekleniyor…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">Slack uygulamasının bağlantısını kes</string>
     <string name="slack_unbind_confirm">Kayıtlı Slack token’ları kaldırılıp bu kanal kesilsin mi?</string>
     <string name="slack_capabilities_title">Özellikler ve Güvenlik</string>
-    <string name="slack_capabilities_body">• Tam gizlilik: yalnızca eşleştirilen Slack kullanıcı kimliğinizden gelen DM’ler kabul edilir; kanallar ve diğer kişiler yok sayılır.
-• Metin, görsel alma/gönderme ve “stop” komutlarını destekler.
-• Token’lar Android Keystore ile şifrelenir ve yedeklemelere dahil edilmez.</string>
     <string name="slack_error_bot_token_format">Bot Token xoxb- ile başlamalıdır.</string>
     <string name="slack_error_app_token_format">App-Level Token xapp- ile başlamalıdır.</string>
     <string name="slack_error_invalid_tokens">Slack bu token’ları reddetti. Uygulama ayarlarından kontrol edin veya yenileyin.</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">Slack Kanalı</string>
     <string name="slack_notif_body">Özel Slack DM’leriniz dinleniyor</string>
     <string name="slack_notif_turn_off">Kapat</string>
+    <string name="slack_open_short">Aç</string>
+    <string name="slack_step1_item1_title">1. App Manifest’i kopyalayın</string>
+    <string name="slack_step1_item1_sub">Socket Mode için hazır JSON manifesti</string>
+    <string name="slack_step1_item2_title">2. Slack uygulamasını oluşturup kurun</string>
+    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. App ve Bot token’larını kopyalayın</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) ve Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">App ve Bot Token’ları</string>
+    <string name="slack_pair_step1_title">1. Eşleştirme kodunu kopyalayın</string>
+    <string name="slack_pair_step2_title">2. Slack DM’ini açıp gönderin</string>
+    <string name="slack_pair_step2_sub">Kodu otomatik kopyalar. Mika uygulaması DM’ine yapıştırıp gönderin.</string>
+    <string name="slack_open_dm_short">DM Aç</string>
+    <string name="slack_cap_text">Metin mesajları ve yanıtlar</string>
+    <string name="slack_cap_images">Görseller ve dosyalar</string>
+    <string name="slack_cap_long_replies">Uzun yanıtlar (otomatik bölme)</string>
+    <string name="slack_cap_phone">Uzaktan telefon görevleri</string>
+    <string name="slack_supported">Destekleniyor</string>
+    <string name="slack_footer">Tam gizlilik: yalnızca eşleştirilen Slack kullanıcı kimliğinizden gelen DM’ler kabul edilir; kanallar ve diğer kişiler yok sayılır. Token’lar Android Keystore ile şifrelenir ve yedeklere dahil edilmez.</string>
 </resources>

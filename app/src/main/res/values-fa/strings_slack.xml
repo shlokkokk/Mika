@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">کنترل Mika از طریق پیام خصوصی Slack با Socket Mode</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">بدون شبکه</string>
     <string name="slack_entry_reconnecting">در حال اتصال مجدد…</string>
     <string name="slack_step1_title">مرحله ۱ · ساخت و تأیید اپلیکیشن Slack</string>
-    <string name="slack_step1_guide">۱. روی «کپی مانیفست» بزنید، Slack Apps را باز کنید و اپ را «From a manifest» بسازید.
-۲. یک App-Level Token بسازید (connections:write، با xapp-).
-۳. اپ را نصب کنید، Bot Token (با xoxb-) را کپی و هر دو را پایین وارد کنید.</string>
-    <string name="slack_copy_manifest">کپی مانیفست</string>
     <string name="slack_manifest_copied">مانیفست کپی شد</string>
     <string name="slack_open_portal">باز کردن Slack Apps</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">در حال بررسی…</string>
     <string name="slack_step2_title">مرحله ۲ · جفت‌سازی پیام خصوصی Slack</string>
     <string name="slack_bot_verified">ربات %1$s در %2$s تأیید شد</string>
-    <string name="slack_step2_guide">چت خصوصی با ربات را در Slack باز کنید و بفرستید:
-!pair %1$s</string>
     <string name="slack_qr_desc">کد QR برای باز کردن چت خصوصی ربات Slack</string>
-    <string name="slack_copy_pair_code">کپی دستور !pair</string>
     <string name="slack_code_copied">دستور جفت‌سازی کپی شد</string>
     <string name="slack_open_bot_dm">باز کردن چت ربات</string>
     <string name="slack_waiting_pair">در انتظار پیام خصوصی جفت‌سازی…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">لغو اتصال اپلیکیشن Slack</string>
     <string name="slack_unbind_confirm">توکن‌های ذخیره‌شده حذف و این کانال قطع شود؟</string>
     <string name="slack_capabilities_title">قابلیت‌ها و امنیت</string>
-    <string name="slack_capabilities_body">• کاملاً خصوصی: فقط پیام‌های خصوصی شناسه کاربری جفت‌شده پذیرفته می‌شوند.
-• پشتیبانی از متن، ارسال/دریافت تصویر و دستور «stop».
-• توکن‌ها با Android Keystore رمزگذاری شده و در پشتیبان‌گیری ذخیره نمی‌شوند.</string>
     <string name="slack_error_bot_token_format">Bot Token باید با xoxb- شروع شود.</string>
     <string name="slack_error_app_token_format">App-Level Token باید با xapp- شروع شود.</string>
     <string name="slack_error_invalid_tokens">Slack این توکن‌ها را رد کرد. در تنظیمات اپ بررسی یا بازسازی کنید.</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">کانال Slack</string>
     <string name="slack_notif_body">در حال گوش دادن به پیام‌های خصوصی Slack</string>
     <string name="slack_notif_turn_off">خاموش کردن</string>
+    <string name="slack_open_short">باز کردن</string>
+    <string name="slack_step1_item1_title">۱. App Manifest را کپی کنید</string>
+    <string name="slack_step1_item1_sub">فایل JSON آماده برای Socket Mode</string>
+    <string name="slack_step1_item2_title">۲. برنامه Slack را بسازید و نصب کنید</string>
+    <string name="slack_step1_item2_sub">Slack Apps ← Create New App ← From a manifest ← Install to Workspace</string>
+    <string name="slack_step1_item3_title">۳. توکن‌های App و Bot را کپی کنید</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) و Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">توکن‌های App و Bot</string>
+    <string name="slack_pair_step1_title">۱. کد جفت‌سازی را کپی کنید</string>
+    <string name="slack_pair_step2_title">۲. DM را در Slack باز و ارسال کنید</string>
+    <string name="slack_pair_step2_sub">کد خودکار کپی می‌شود. در DM برنامه Mika جای‌گذاری و ارسال کنید.</string>
+    <string name="slack_open_dm_short">باز کردن DM</string>
+    <string name="slack_cap_text">پیام‌های متنی و پاسخ‌ها</string>
+    <string name="slack_cap_images">تصاویر و فایل‌ها</string>
+    <string name="slack_cap_long_replies">پاسخ‌های طولانی (تقسیم خودکار)</string>
+    <string name="slack_cap_phone">کارهای از راه دور گوشی</string>
+    <string name="slack_supported">پشتیبانی می‌شود</string>
+    <string name="slack_footer">کاملاً خصوصی: فقط پیام‌های خصوصی شناسه Slack جفت‌شده شما پذیرفته می‌شوند و کانال‌ها نادیده گرفته می‌شوند. توکن‌ها با Android Keystore رمزنگاری شده و در پشتیبان‌گیری نیستند.</string>
 </resources>

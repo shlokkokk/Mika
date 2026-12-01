@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Điều khiển Mika qua DM Slack riêng tư bằng Socket Mode</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">Không có mạng</string>
     <string name="slack_entry_reconnecting">Đang kết nối lại…</string>
     <string name="slack_step1_title">Bước 1 · Tạo &amp; xác minh ứng dụng Slack</string>
-    <string name="slack_step1_guide">1. Nhấn “Sao chép Manifest”, mở Slack Apps và tạo ứng dụng “From a manifest”.
-2. Tạo App-Level Token (connections:write, bắt đầu bằng xapp-).
-3. Cài đặt vào workspace, sao chép Bot Token (bắt đầu bằng xoxb-) và dán cả hai bên dưới.</string>
-    <string name="slack_copy_manifest">Sao chép Manifest</string>
     <string name="slack_manifest_copied">Đã sao chép Manifest</string>
     <string name="slack_open_portal">Mở Slack Apps</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">Đang xác minh…</string>
     <string name="slack_step2_title">Bước 2 · Ghép nối DM Slack</string>
     <string name="slack_bot_verified">Bot đã xác minh: %1$s (%2$s)</string>
-    <string name="slack_step2_guide">Mở tin nhắn riêng với bot trong Slack và gửi:
-!pair %1$s</string>
     <string name="slack_qr_desc">Mã QR để mở DM với bot Slack</string>
-    <string name="slack_copy_pair_code">Sao chép !pair</string>
     <string name="slack_code_copied">Đã sao chép lệnh ghép nối</string>
     <string name="slack_open_bot_dm">Mở DM với Bot</string>
     <string name="slack_waiting_pair">Đang chờ tin nhắn ghép nối…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">Hủy liên kết ứng dụng Slack</string>
     <string name="slack_unbind_confirm">Xóa token đã lưu và ngắt kết nối kênh Slack này?</string>
     <string name="slack_capabilities_title">Tính năng &amp; Bảo mật</string>
-    <string name="slack_capabilities_body">• Riêng tư tuyệt đối: chỉ nhận DM từ ID Slack đã ghép nối của bạn; kênh và người khác đều bị bỏ qua.
-• Hỗ trợ văn bản, gửi/nhận ảnh và lệnh “stop”.
-• Token được mã hóa bằng Android Keystore và loại trừ khỏi bản sao lưu.</string>
     <string name="slack_error_bot_token_format">Bot Token phải bắt đầu bằng xoxb-.</string>
     <string name="slack_error_app_token_format">App-Level Token phải bắt đầu bằng xapp-.</string>
     <string name="slack_error_invalid_tokens">Slack đã từ chối các token này. Hãy kiểm tra hoặc tạo lại trong cài đặt ứng dụng.</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">Kênh Slack</string>
     <string name="slack_notif_body">Đang lắng nghe DM Slack riêng tư</string>
     <string name="slack_notif_turn_off">Tắt</string>
+    <string name="slack_open_short">Mở</string>
+    <string name="slack_step1_item1_title">1. Sao chép App Manifest</string>
+    <string name="slack_step1_item1_sub">Tệp JSON đã cấu hình sẵn Socket Mode</string>
+    <string name="slack_step1_item2_title">2. Tạo &amp; cài đặt ứng dụng Slack</string>
+    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. Sao chép token App &amp; Bot</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) và Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">Token App &amp; Bot</string>
+    <string name="slack_pair_step1_title">1. Sao chép mã ghép nối</string>
+    <string name="slack_pair_step2_title">2. Mở DM Slack &amp; gửi</string>
+    <string name="slack_pair_step2_sub">Tự động sao chép mã. Dán và gửi trong DM ứng dụng Mika.</string>
+    <string name="slack_open_dm_short">Mở DM</string>
+    <string name="slack_cap_text">Tin nhắn văn bản &amp; trả lời tiếp</string>
+    <string name="slack_cap_images">Hình ảnh &amp; tệp đính kèm</string>
+    <string name="slack_cap_long_replies">Phản hồi dài (tự động chia)</string>
+    <string name="slack_cap_phone">Tác vụ điện thoại từ xa</string>
+    <string name="slack_supported">Hỗ trợ</string>
+    <string name="slack_footer">Riêng tư tuyệt đối: chỉ nhận DM từ ID Slack đã ghép nối của bạn; kênh và người khác bị bỏ qua. Token được mã hóa bằng Android Keystore và không sao lưu.</string>
 </resources>

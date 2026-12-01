@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,8 +43,12 @@ import com.wangzan101.mika.slack.SlackConnectionState
 import com.wangzan101.mika.slack.SlackPairingSession
 import com.wangzan101.mika.slack.SlackRuntime
 import com.wangzan101.mika.ui.QrCodeImage
+import com.wangzan101.mika.ui.components.ButtonKind
+import com.wangzan101.mika.ui.components.ButtonSize
+import com.wangzan101.mika.ui.components.CapabilityTag
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
+import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.MikaDialog
@@ -160,35 +163,50 @@ fun SlackSettingsScreen(
             if (verifiedBot == null || pairing == null) {
                 GroupLabel(stringResource(R.string.slack_step1_title))
                 GroupCard {
+                    val copyManifest = {
+                        clipboard.setText(AnnotatedString(SlackApi.appManifestJson()))
+                        Toast.makeText(context, context.getString(R.string.slack_manifest_copied), Toast.LENGTH_SHORT).show()
+                    }
+                    ListRow(
+                        icon = MikaIcons.Copy,
+                        title = stringResource(R.string.slack_step1_item1_title),
+                        subtitle = stringResource(R.string.slack_step1_item1_sub),
+                        first = true,
+                        onClick = copyManifest,
+                    ) {
+                        MikaButton(
+                            stringResource(R.string.copy),
+                            onClick = copyManifest,
+                            kind = ButtonKind.Tonal,
+                            size = ButtonSize.Small,
+                        )
+                    }
+                    ListRow(
+                        icon = MikaIcons.External,
+                        title = stringResource(R.string.slack_step1_item2_title),
+                        subtitle = stringResource(R.string.slack_step1_item2_sub),
+                        onClick = { openUrl(SlackApi.APPS_PORTAL_URL) },
+                    ) {
+                        MikaButton(
+                            stringResource(R.string.slack_open_short),
+                            onClick = { openUrl(SlackApi.APPS_PORTAL_URL) },
+                            kind = ButtonKind.Tonal,
+                            size = ButtonSize.Small,
+                        )
+                    }
+                    ListRow(
+                        icon = MikaIcons.Key,
+                        title = stringResource(R.string.slack_step1_item3_title),
+                        subtitle = stringResource(R.string.slack_step1_item3_sub),
+                    )
+                }
+
+                GroupLabel(stringResource(R.string.slack_tokens_label))
+                GroupCard {
                     Column(
                         Modifier.fillMaxWidth().padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text(
-                            stringResource(R.string.slack_step1_guide),
-                            style = MikaType.Body,
-                            color = c.ink2,
-                        )
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    clipboard.setText(AnnotatedString(SlackApi.appManifestJson()))
-                                    Toast.makeText(context, context.getString(R.string.slack_manifest_copied), Toast.LENGTH_SHORT).show()
-                                },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(stringResource(R.string.slack_copy_manifest))
-                            }
-                            OutlinedButton(
-                                onClick = { openUrl(SlackApi.APPS_PORTAL_URL) },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(stringResource(R.string.slack_open_portal))
-                            }
-                        }
                         OutlinedTextField(
                             value = rawBotToken,
                             onValueChange = {
@@ -296,12 +314,6 @@ fun SlackSettingsScreen(
                             color = c.ink,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        Text(
-                            stringResource(R.string.slack_step2_guide, session.code),
-                            style = MikaType.Body,
-                            color = c.ink2,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                         QrCodeImage(
                             content = session.dmUrl,
                             description = stringResource(R.string.slack_qr_desc),
@@ -312,20 +324,50 @@ fun SlackSettingsScreen(
                             style = MikaType.Title.copy(fontFamily = FontFamily.Monospace),
                             color = c.accent,
                         )
-                        OutlinedButton(
+                    }
+                    Hairline(start = 16.dp)
+                    val copyPair = {
+                        clipboard.setText(AnnotatedString("!pair ${session.code}"))
+                        Toast.makeText(context, context.getString(R.string.slack_code_copied), Toast.LENGTH_SHORT).show()
+                    }
+                    ListRow(
+                        icon = MikaIcons.Copy,
+                        title = stringResource(R.string.slack_pair_step1_title),
+                        subtitle = "!pair ${session.code}",
+                        first = true,
+                        onClick = copyPair,
+                    ) {
+                        MikaButton(
+                            stringResource(R.string.copy),
+                            onClick = copyPair,
+                            kind = ButtonKind.Tonal,
+                            size = ButtonSize.Small,
+                        )
+                    }
+                    ListRow(
+                        icon = MikaIcons.Message,
+                        title = stringResource(R.string.slack_pair_step2_title),
+                        subtitle = stringResource(R.string.slack_pair_step2_sub),
+                        onClick = {
+                            clipboard.setText(AnnotatedString("!pair ${session.code}"))
+                            openUrl(session.dmUrl)
+                        },
+                    ) {
+                        MikaButton(
+                            stringResource(R.string.slack_open_dm_short),
                             onClick = {
                                 clipboard.setText(AnnotatedString("!pair ${session.code}"))
-                                Toast.makeText(context, context.getString(R.string.slack_code_copied), Toast.LENGTH_SHORT).show()
+                                openUrl(session.dmUrl)
                             },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.slack_copy_pair_code))
-                        }
-                        MikaButton(
-                            text = stringResource(R.string.slack_open_bot_dm),
-                            onClick = { openUrl(session.dmUrl) },
-                            modifier = Modifier.fillMaxWidth(),
+                            kind = ButtonKind.Primary,
+                            size = ButtonSize.Small,
                         )
+                    }
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -493,13 +535,19 @@ fun SlackSettingsScreen(
         }
 
         GroupLabel(stringResource(R.string.slack_capabilities_title))
-        GroupCard {
-            Text(
-                stringResource(R.string.slack_capabilities_body),
-                style = MikaType.Caption,
-                color = c.ink3,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-            )
+        GroupCard(note = stringResource(R.string.slack_footer)) {
+            ListRow(null, stringResource(R.string.slack_cap_text), first = true) {
+                CapabilityTag(stringResource(R.string.slack_supported))
+            }
+            ListRow(null, stringResource(R.string.slack_cap_images)) {
+                CapabilityTag(stringResource(R.string.slack_supported))
+            }
+            ListRow(null, stringResource(R.string.slack_cap_long_replies)) {
+                CapabilityTag(stringResource(R.string.slack_supported))
+            }
+            ListRow(null, stringResource(R.string.slack_cap_phone)) {
+                CapabilityTag(stringResource(R.string.slack_supported))
+            }
         }
     }
 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">透過 Socket Mode 在 Slack 私訊指揮 Mika</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">無網路</string>
     <string name="slack_entry_reconnecting">重新連線中…</string>
     <string name="slack_step1_title">第 1 步 · 建立並驗證 Slack 應用</string>
-    <string name="slack_step1_guide">1. 點擊「複製清單」，開啟 Slack Apps 並選擇 From a manifest 建立應用。
-2. 產生 App-Level Token（connections:write，以 xapp- 開頭）。
-3. 安裝至工作區，複製 Bot Token（以 xoxb- 開頭）並貼上。</string>
-    <string name="slack_copy_manifest">複製清單</string>
     <string name="slack_manifest_copied">已複製應用清單</string>
     <string name="slack_open_portal">開啟 Slack 後台</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">驗證中…</string>
     <string name="slack_step2_title">第 2 步 · 配對你的 Slack 私訊</string>
     <string name="slack_bot_verified">已驗證機器人 %1$s（工作區：%2$s）</string>
-    <string name="slack_step2_guide">在 Slack 開啟與該應用的私訊並傳送：
-!pair %1$s</string>
     <string name="slack_qr_desc">開啟 Slack 機器人私訊的 QR 碼</string>
-    <string name="slack_copy_pair_code">複製 !pair 指令</string>
     <string name="slack_code_copied">已複製配對指令</string>
     <string name="slack_open_bot_dm">開啟機器人私訊</string>
     <string name="slack_waiting_pair">正在等待你傳送配對私訊…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">解除綁定 Slack 應用</string>
     <string name="slack_unbind_confirm">要移除已儲存的 Slack 權杖並中斷此管道嗎？</string>
     <string name="slack_capabilities_title">能力與安全性</string>
-    <string name="slack_capabilities_body">• 嚴格私密：僅接受來自已配對主人帳號的私訊，忽略頻道與其他人。
-• 支援文字任務、圖片收發、Socket Mode 即時回應與「停止」指令。
-• 權杖以 Android Keystore 加密儲存，且不包含在備份中。</string>
     <string name="slack_error_bot_token_format">Bot Token 必須以 xoxb- 開頭。</string>
     <string name="slack_error_app_token_format">App-Level Token 必須以 xapp- 開頭。</string>
     <string name="slack_error_invalid_tokens">Slack 拒絕了這些權杖，請在 Slack 應用後台檢查或重新產生。</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">Slack 管道</string>
     <string name="slack_notif_body">正在接收你的 Slack 私訊</string>
     <string name="slack_notif_turn_off">關閉</string>
+    <string name="slack_open_short">開啟</string>
+    <string name="slack_step1_item1_title">1. 複製應用清單 (Manifest)</string>
+    <string name="slack_step1_item1_sub">已預設 Socket Mode 權限的 JSON 清單</string>
+    <string name="slack_step1_item2_title">2. 建立並安裝 Slack 應用</string>
+    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. 複製 App 與 Bot 權杖</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) 與 Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">應用與機器人權杖</string>
+    <string name="slack_pair_step1_title">1. 複製配對指令</string>
+    <string name="slack_pair_step2_title">2. 開啟 Slack 私訊並傳送</string>
+    <string name="slack_pair_step2_sub">會自動複製指令。在 Mika 應用私訊中貼上並傳送。</string>
+    <string name="slack_open_dm_short">開啟私訊</string>
+    <string name="slack_cap_text">文字訊息與多輪回覆</string>
+    <string name="slack_cap_images">圖片收發與檔案</string>
+    <string name="slack_cap_long_replies">長回覆自動分段</string>
+    <string name="slack_cap_phone">遠端控制手機任務</string>
+    <string name="slack_supported">已支援</string>
+    <string name="slack_footer">嚴格私密：僅處理已配對主人帳號的私訊，忽略所有頻道與他人訊息。權杖使用 Android Keystore 加密儲存，不包含在備份中。</string>
 </resources>

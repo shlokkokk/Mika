@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">تحكم في Mika عبر رسائل Slack الخاصة باستخدام Socket Mode</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">لا توجد شبكة</string>
     <string name="slack_entry_reconnecting">جارٍ إعادة الاتصال…</string>
     <string name="slack_step1_title">الخطوة 1 · إنشاء تطبيق Slack والتحقق منه</string>
-    <string name="slack_step1_guide">1. اضغط «نسخ البيان»، افتح Slack Apps وأنشئ تطبيقًا «From a manifest».
-2. أنشئ App-Level Token (connections:write، يبدأ بـ xapp-).
-3. ثبّت التطبيق وانسخ Bot Token (يبدأ بـ xoxb-) والصقهما أدناه.</string>
-    <string name="slack_copy_manifest">نسخ البيان</string>
     <string name="slack_manifest_copied">تم نسخ بيان التطبيق</string>
     <string name="slack_open_portal">فتح Slack Apps</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">جارٍ التحقق…</string>
     <string name="slack_step2_title">الخطوة 2 · ربط رسالة Slack الخاصة</string>
     <string name="slack_bot_verified">تم التحقق من %1$s في %2$s</string>
-    <string name="slack_step2_guide">افتح محادثة خاصة مع البوت في Slack وأرسل:
-!pair %1$s</string>
     <string name="slack_qr_desc">رمز QR لفتح محادثة بوت Slack</string>
-    <string name="slack_copy_pair_code">نسخ أمر !pair</string>
     <string name="slack_code_copied">تم نسخ أمر الربط</string>
     <string name="slack_open_bot_dm">فتح محادثة البوت</string>
     <string name="slack_waiting_pair">بانتظار رسالة الربط الخاصة…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">إلغاء ربط تطبيق Slack</string>
     <string name="slack_unbind_confirm">هل تريد إزالة رموز Slack المحفوظة وفصل هذه القناة؟</string>
     <string name="slack_capabilities_title">القدرات والأمان</string>
-    <string name="slack_capabilities_body">• خصوصية تامة: تُقبل الرسائل الخاصة من معرّف حسابك المرتبط فقط وتُتجاهل القنوات والآخرون.
-• يدعم النصوص والصور وأمر «stop».
-• الرموز مشفرة عبر Android Keystore ومستبعدة من النسخ الاحتياطي.</string>
     <string name="slack_error_bot_token_format">يجب أن يبدأ Bot Token بـ xoxb-.</string>
     <string name="slack_error_app_token_format">يجب أن يبدأ App-Level Token بـ xapp-.</string>
     <string name="slack_error_invalid_tokens">رفض Slack هذه الرموز. تحقق منها أو أعد إنشاءها في إعدادات التطبيق.</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">قناة Slack</string>
     <string name="slack_notif_body">بانتظار رسائل Slack الخاصة بك</string>
     <string name="slack_notif_turn_off">إيقاف</string>
+    <string name="slack_open_short">فتح</string>
+    <string name="slack_step1_item1_title">1. انسخ App Manifest</string>
+    <string name="slack_step1_item1_sub">ملف JSON مُعد مسبقاً لوضع Socket Mode</string>
+    <string name="slack_step1_item2_title">2. أنشئ وثبّت تطبيق Slack</string>
+    <string name="slack_step1_item2_sub">Slack Apps ← Create New App ← From a manifest ← Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. انسخ رمزي App و Bot</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) و Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">رموز App و Bot</string>
+    <string name="slack_pair_step1_title">1. انسخ رمز الاقتران</string>
+    <string name="slack_pair_step2_title">2. افتح DM في Slack وأرسل</string>
+    <string name="slack_pair_step2_sub">يتم نسخ الرمز تلقائياً. الصق وأرسل في DM تطبيق Mika.</string>
+    <string name="slack_open_dm_short">فتح DM</string>
+    <string name="slack_cap_text">الرسائل النصية والردود</string>
+    <string name="slack_cap_images">الصور والملفات</string>
+    <string name="slack_cap_long_replies">الردود الطويلة (تقسيم تلقائي)</string>
+    <string name="slack_cap_phone">مهام الهاتف عن بُعد</string>
+    <string name="slack_supported">مدعوم</string>
+    <string name="slack_footer">خصوصية تامة: تُقبل فقط الرسائل الخاصة من معرّف Slack المقترن؛ وتُتجاهل القنوات والآخرون. الرموز مشفّرة عبر Android Keystore ومستبعدة من النسخ الاحتياطي.</string>
 </resources>

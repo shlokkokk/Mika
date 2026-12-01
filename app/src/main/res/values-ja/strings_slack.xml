@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Socket Mode を使って Slack DM から Mika を操作</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">オフライン</string>
     <string name="slack_entry_reconnecting">再接続中…</string>
     <string name="slack_step1_title">ステップ1 · Slack アプリの作成と検証</string>
-    <string name="slack_step1_guide">1. 「マニフェストをコピー」を押し、Slack Apps で「From a manifest」からアプリを作成します。
-2. App-Level Token（connections:write、xapp- で開始）を生成します。
-3. ワークスペースにインストールして Bot Token（xoxb-）をコピーし、下に貼り付けます。</string>
-    <string name="slack_copy_manifest">マニフェストをコピー</string>
     <string name="slack_manifest_copied">マニフェストをコピーしました</string>
     <string name="slack_open_portal">Slack Apps を開く</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">検証中…</string>
     <string name="slack_step2_title">ステップ2 · Slack DM をペアリング</string>
     <string name="slack_bot_verified">検証済み: %1$s (%2$s)</string>
-    <string name="slack_step2_guide">Slack でボットとの DM を開き、次を送信してください:
-!pair %1$s</string>
     <string name="slack_qr_desc">Slack ボットの DM を開く QR コード</string>
-    <string name="slack_copy_pair_code">!pair コードをコピー</string>
     <string name="slack_code_copied">ペアリングコマンドをコピーしました</string>
     <string name="slack_open_bot_dm">ボットの DM を開く</string>
     <string name="slack_waiting_pair">ペアリング DM を待機中…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">Slack アプリの連携を解除</string>
     <string name="slack_unbind_confirm">保存された Slack トークンを削除して切断しますか？</string>
     <string name="slack_capabilities_title">機能とセキュリティ</string>
-    <string name="slack_capabilities_body">• 厳格なプライバシー：ペアリングされた Slack ユーザー ID からの DM のみ処理し、チャンネルや他人は無視します。
-• テキスト指示、画像の送受信、Socket Mode 即時応答、「stop」コマンドに対応。
-• トークンは Android Keystore で暗号化され、バックアップから除外されます。</string>
     <string name="slack_error_bot_token_format">Bot Token は xoxb- で始まる必要があります。</string>
     <string name="slack_error_app_token_format">App-Level Token は xapp- で始まる必要があります。</string>
     <string name="slack_error_invalid_tokens">Slack がトークンを拒否しました。アプリ設定で確認または再生成してください。</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">Slack チャンネル</string>
     <string name="slack_notif_body">プライベート Slack DM を受信待機中</string>
     <string name="slack_notif_turn_off">オフにする</string>
+    <string name="slack_open_short">開く</string>
+    <string name="slack_step1_item1_title">1. App Manifest をコピー</string>
+    <string name="slack_step1_item1_sub">Socket Mode 設定済みの JSON マニフェスト</string>
+    <string name="slack_step1_item2_title">2. Slack アプリを作成＆インストール</string>
+    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. App・Bot トークンをコピー</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) と Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">App・Bot トークン</string>
+    <string name="slack_pair_step1_title">1. ペアリングコードをコピー</string>
+    <string name="slack_pair_step2_title">2. Slack DM を開いて送信</string>
+    <string name="slack_pair_step2_sub">コードは自動コピーされます。Mika アプリの DM に貼り付けて送信。</string>
+    <string name="slack_open_dm_short">DM を開く</string>
+    <string name="slack_cap_text">テキストメッセージと返信</string>
+    <string name="slack_cap_images">画像とファイル送信</string>
+    <string name="slack_cap_long_replies">長文返信（自動分割）</string>
+    <string name="slack_cap_phone">リモート端末タスク</string>
+    <string name="slack_supported">対応済み</string>
+    <string name="slack_footer">厳格なプライバシー：ペアリング済みの Slack ユーザー ID からの DM のみ受信し、チャンネルや他人は無視します。トークンは Android Keystore で暗号化されバックアップから除外されます。</string>
 </resources>

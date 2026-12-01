@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Kendalikan Mika lewat DM Slack pribadi dengan Socket Mode</string>
@@ -11,10 +11,6 @@
     <string name="slack_entry_network_error">Tidak ada jaringan</string>
     <string name="slack_entry_reconnecting">Menghubungkan ulang…</string>
     <string name="slack_step1_title">Langkah 1 · Buat &amp; verifikasi app Slack</string>
-    <string name="slack_step1_guide">1. Ketuk “Salin Manifes”, buka Slack Apps, lalu buat app “From a manifest”.
-2. Buat App-Level Token (connections:write, awalan xapp-).
-3. Instal ke workspace, salin Bot Token (awalan xoxb-), lalu tempel keduanya di bawah.</string>
-    <string name="slack_copy_manifest">Salin Manifes</string>
     <string name="slack_manifest_copied">Manifes app disalin</string>
     <string name="slack_open_portal">Buka Slack Apps</string>
     <string name="slack_bot_token_label">Bot Token (xoxb-…)</string>
@@ -26,10 +22,7 @@
     <string name="slack_verifying">Memverifikasi…</string>
     <string name="slack_step2_title">Langkah 2 · Pasangkan DM Slack</string>
     <string name="slack_bot_verified">Bot terverifikasi: %1$s di %2$s</string>
-    <string name="slack_step2_guide">Buka DM dengan bot Anda di Slack dan kirim:
-!pair %1$s</string>
     <string name="slack_qr_desc">Kode QR untuk membuka DM bot Slack</string>
-    <string name="slack_copy_pair_code">Salin kode !pair</string>
     <string name="slack_code_copied">Perintah pemasangan disalin</string>
     <string name="slack_open_bot_dm">Buka DM Bot</string>
     <string name="slack_waiting_pair">Menunggu DM pemasangan Anda…</string>
@@ -62,9 +55,6 @@
     <string name="slack_unbind">Putuskan app Slack</string>
     <string name="slack_unbind_confirm">Hapus token yang tersimpan dan putuskan saluran Slack ini?</string>
     <string name="slack_capabilities_title">Kemampuan &amp; Keamanan</string>
-    <string name="slack_capabilities_body">• Sangat pribadi: hanya DM dari ID pengguna Slack Anda yang diterima; channel dan orang lain diabaikan.
-• Mendukung teks, unggah/unduh gambar, dan perintah “stop”.
-• Token dienkripsi dengan Android Keystore dan dikecualikan dari cadangan.</string>
     <string name="slack_error_bot_token_format">Bot Token harus diawali dengan xoxb-.</string>
     <string name="slack_error_app_token_format">App-Level Token harus diawali dengan xapp-.</string>
     <string name="slack_error_invalid_tokens">Slack menolak token ini. Periksa atau buat ulang di pengaturan app Slack.</string>
@@ -76,4 +66,22 @@
     <string name="slack_notif_channel">Saluran Slack</string>
     <string name="slack_notif_body">Menunggu DM Slack pribadi Anda</string>
     <string name="slack_notif_turn_off">Matikan</string>
+    <string name="slack_open_short">Buka</string>
+    <string name="slack_step1_item1_title">1. Salin App Manifest</string>
+    <string name="slack_step1_item1_sub">Manifest JSON siap pakai untuk Socket Mode</string>
+    <string name="slack_step1_item2_title">2. Buat &amp; pasang aplikasi Slack</string>
+    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
+    <string name="slack_step1_item3_title">3. Salin token App &amp; Bot</string>
+    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) dan Bot Token (xoxb-)</string>
+    <string name="slack_tokens_label">Token App &amp; Bot</string>
+    <string name="slack_pair_step1_title">1. Salin kode pemasangan</string>
+    <string name="slack_pair_step2_title">2. Buka DM Slack &amp; kirim</string>
+    <string name="slack_pair_step2_sub">Kode disalin otomatis. Tempel dan kirim di DM aplikasi Mika.</string>
+    <string name="slack_open_dm_short">Buka DM</string>
+    <string name="slack_cap_text">Pesan teks &amp; balasan lanjutan</string>
+    <string name="slack_cap_images">Gambar &amp; unggahan file</string>
+    <string name="slack_cap_long_replies">Balasan panjang (bagi otomatis)</string>
+    <string name="slack_cap_phone">Tugas ponsel jarak jauh</string>
+    <string name="slack_supported">Didukung</string>
+    <string name="slack_footer">Sangat pribadi: hanya DM dari ID pengguna Slack Anda yang diterima; saluran dan orang lain diabaikan. Token dienkripsi dengan Android Keystore dan dikecualikan dari cadangan.</string>
 </resources>
