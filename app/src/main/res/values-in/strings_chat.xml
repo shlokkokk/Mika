@@ -323,4 +323,5 @@
     <string name="chat_edit_version_current">Saat ini</string>
     <string name="chat_edit_version_original">Asli</string>
     <string name="chat_edit_version_n">Versi %1$d</string>
+    <string name="chat_hide_edits">Sembunyikan editan</string>
 </resources>

@@ -48,7 +48,7 @@ internal fun LazyListScope.deskExchange(
 ) {
     if (ex.goal.isNotEmpty()) item("u$index") {
         JumpHighlight(highlightKey == "u$index", reduceMotion) {
-            UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, turnIndex = index)
+            UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, editHistory = ex.editHistory, turnIndex = index)
         }
     }
     item("r$index") {

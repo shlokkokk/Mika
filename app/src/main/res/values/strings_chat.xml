@@ -336,4 +336,5 @@
     <string name="chat_edit_version_current">Current</string>
     <string name="chat_edit_version_original">Original</string>
     <string name="chat_edit_version_n">Version %1$d</string>
+    <string name="chat_hide_edits">Hide edits</string>
 </resources>

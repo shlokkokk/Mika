@@ -856,8 +856,19 @@ class ConversationStore(
             AtomicFiles.quarantine(f, AtomicFiles.Quarantine.RenameCorrupt, dedupe = false)
         }
         // 新的一轮记下存进来的时刻;自带时间戳的照原样保留
-        val stored = if (turn.atMs == null) turn.copy(atMs = clock()) else turn
+        val pendingEdit = pendingEditMetadata.remove(conversationId)
+        val withEdit = if (pendingEdit != null && pendingEdit.first == turn.userText && pendingEdit.second.isNotEmpty()) {
+            turn.copy(edited = true, editHistory = pendingEdit.second.takeLast(MAX_EDIT_HISTORY))
+        } else turn
+        val stored = if (withEdit.atMs == null) withEdit.copy(atMs = clock()) else withEdit
         write(conversationId, insertByTime(prior.orEmpty(), stored to files))
+    }
+
+    private val pendingEditMetadata = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
+
+    fun markNextTurnEdited(conversationId: String, expectedUserText: String, history: List<String>) {
+        if (history.isEmpty()) pendingEditMetadata.remove(conversationId)
+        else pendingEditMetadata[conversationId] = expectedUserText to history.takeLast(MAX_EDIT_HISTORY)
     }
 
     /**

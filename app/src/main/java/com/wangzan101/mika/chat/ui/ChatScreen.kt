@@ -271,7 +271,6 @@ fun ChatScreen(
 
     var confirmEditSave by remember(ui.conversationId) { mutableStateOf(false) }
     var confirmResendTurn by remember(ui.conversationId) { mutableStateOf<Int?>(null) }
-    var historyTurn by remember(ui.conversationId) { mutableStateOf<Int?>(null) }
     androidx.activity.compose.BackHandler(enabled = ui.editing != null && !confirmEditSave) { vm.cancelEditMessage() }
     var cardFlash by remember { mutableStateOf<CardFlash?>(null) }
     LaunchedEffect(cardFlash) {
@@ -433,7 +432,6 @@ fun ChatScreen(
         CompositionLocalProvider(
             LocalMessageMenu provides menuHost,
             LocalResendEditedTurn provides { idx -> if (vm.editableTurn("u$idx") != null) confirmResendTurn = idx },
-            LocalShowEditHistory provides { idx -> historyTurn = idx },
         ) {
             LazyColumn(
                 Modifier.fillMaxSize().testTag("chat-list").behindMenu(menuOpen) { lift.value }.voiceDim(voiceHolding, reduceMotion).glassSource(backdrop),
@@ -919,80 +917,6 @@ fun ChatScreen(
                 TextButton({ confirmResendTurn = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
-    }
-
-    historyTurn?.let { turnIndex ->
-        val ex = ui.exchanges.getOrNull(turnIndex)
-        if (ex != null) {
-            val c = MikaTheme.colors
-            val maxHistoryHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.45f
-            val currentWords = remember(ex.goal) { EditableMessageParts.parse(ex.goal).words.ifBlank { ex.goal } }
-            val previousVersions = remember(ex.editHistory) {
-                ex.editHistory.map { raw -> EditableMessageParts.parse(raw).words.ifBlank { raw } }
-            }
-            MikaDialog(
-                onDismissRequest = { historyTurn = null },
-                title = { Text(stringResource(R.string.chat_edit_history_title)) },
-                text = {
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = maxHistoryHeight)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(MikaShapes.Chip)
-                                .background(c.userBubble)
-                                .clickable { copyMessage(context, currentWords) }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
-                        ) {
-                            Text(
-                                stringResource(R.string.chat_edit_version_current),
-                                style = MikaType.Hint,
-                                color = c.accent,
-                            )
-                            Text(
-                                currentWords,
-                                style = MikaType.Body,
-                                color = c.ink,
-                            )
-                        }
-                        for (i in previousVersions.indices.reversed()) {
-                            val age = previousVersions.lastIndex - i
-                            val itemAlpha = (0.85f - age * 0.08f).coerceAtLeast(0.5f)
-                            val label = if (i == 0) {
-                                stringResource(R.string.chat_edit_version_original)
-                            } else {
-                                stringResource(R.string.chat_edit_version_n, i + 1)
-                            }
-                            Column(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(MikaShapes.Chip)
-                                    .background(c.fill.copy(alpha = itemAlpha))
-                                    .clickable { copyMessage(context, previousVersions[i]) }
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(3.dp),
-                            ) {
-                                Text(label, style = MikaType.Hint, color = c.ink3.copy(alpha = itemAlpha))
-                                Text(
-                                    previousVersions[i],
-                                    style = MikaType.Body,
-                                    color = c.ink2.copy(alpha = itemAlpha),
-                                )
-                            }
-                        }
-                    }
-                },
-                confirmButton = {
-                    TextButton({ historyTurn = null }) { Text(stringResource(R.string.ok_got_it)) }
-                },
-            )
-        }
     }
 
     if (showChecklists && checklistStore != null) androidx.compose.ui.window.Dialog(

@@ -1026,4 +1026,18 @@ class ConversationStoreTest {
         assertTrue(store.truncateFrom("c1", 0))
         assertTrue(ConversationStore(dir).turns("c1").isEmpty())
     }
+
+    @Test fun markNextTurnEditedPreservesHistoryAcrossTruncateAndAppend() {
+        val dir = tmp.newFolder()
+        val store = ConversationStore(dir)
+        store.append("c1", Turn("v1", "a1", "succeeded"))
+        assertTrue(store.truncateFrom("c1", 0))
+        store.markNextTurnEdited("c1", "v2", listOf("v1"))
+        store.append("c1", Turn("v2", "a2", "succeeded"))
+
+        val stored = ConversationStore(dir).turns("c1").single()
+        assertEquals("v2", stored.userText)
+        assertTrue(stored.edited)
+        assertEquals(listOf("v1"), stored.editHistory)
+    }
 }

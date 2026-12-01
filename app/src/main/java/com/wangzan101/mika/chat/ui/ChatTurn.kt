@@ -17,6 +17,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -115,7 +117,7 @@ internal fun LazyListScope.exchange(
     }
     if (ex.goal.isNotEmpty()) item("u$index") {
         JumpHighlight(highlightKey == "u$index", reduceMotion) {
-            UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, turnIndex = index)
+            UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, editHistory = ex.editHistory, turnIndex = index)
         }
     }
     val paused = ex.status is ExchangeStatus.Paused || ex.status is ExchangeStatus.WaitingUnlock ||
@@ -189,6 +191,7 @@ internal fun UserBubble(
     note: String? = null,
     key: String = "",
     edited: Boolean = false,
+    editHistory: List<String> = emptyList(),
     turnIndex: Int = -1,
 ) {
     val context = LocalContext.current
@@ -196,24 +199,57 @@ internal fun UserBubble(
     val paged = remember(text) { AttachedPage.parse(text) }
     val quoted = remember(text) { QuoteMessage.parse(paged.words) }
     val attached = remember(text) { AttachmentMessage.parse(quoted.words) }
+    var showEdits by remember(key, editHistory.size) { mutableStateOf(false) }
+    val maxHistoryHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.28f
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp), contentAlignment = Alignment.CenterEnd) {
         val max = maxWidth * 0.8f
         Column(horizontalAlignment = Alignment.End) {
             if (edited) {
-                val onHistory = LocalShowEditHistory.current
-                val editedLabel = stringResource(R.string.chat_edited_badge)
+                val hasHistory = editHistory.isNotEmpty()
                 Text(
-                    editedLabel,
+                    stringResource(if (showEdits && hasHistory) R.string.chat_hide_edits else R.string.chat_edited_badge),
                     Modifier
                         .padding(bottom = 3.dp, end = 4.dp)
                         .then(
-                            if (onHistory != null && turnIndex >= 0) {
-                                Modifier.clickable { onHistory(turnIndex) }.testTag("user-edited-history-$turnIndex")
+                            if (hasHistory) {
+                                Modifier.clickable { showEdits = !showEdits }.testTag("user-edited-history-$turnIndex")
                             } else Modifier,
                         ),
                     style = MikaType.Hint,
-                    color = MikaTheme.colors.ink3,
+                    color = if (hasHistory) MikaTheme.colors.accent else MikaTheme.colors.ink3,
                 )
+                if (showEdits && hasHistory) {
+                    val colors = MikaTheme.colors
+                    Column(
+                        Modifier
+                            .padding(bottom = 4.dp)
+                            .widthIn(max = max)
+                            .heightIn(max = maxHistoryHeight)
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        editHistory.forEachIndexed { idx, rawPrev ->
+                            val age = editHistory.size - idx
+                            val alpha = (0.72f - (age - 1) * 0.08f).coerceAtLeast(0.42f)
+                            val words = EditableMessageParts.parse(rawPrev).words.ifBlank { rawPrev }
+                            Box(
+                                Modifier
+                                    .widthIn(max = max)
+                                    .background(colors.userBubble.copy(alpha = alpha), MikaShapes.UserBubble)
+                                    .clip(MikaShapes.UserBubble)
+                                    .clickable { copyMessage(context, words) },
+                            ) {
+                                Text(
+                                    words,
+                                    Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+                                    style = BubbleText,
+                                    color = colors.ink.copy(alpha = alpha),
+                                )
+                            }
+                        }
+                    }
+                }
             }
             paged.page?.let { SentPage(it, max) }
             quoted.quote?.let { SentQuote(it, max) }

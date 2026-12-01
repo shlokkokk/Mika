@@ -272,7 +272,13 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         QuoteMessage.words(text).trim().ifBlank { items.joinToString("、") { it.name } }
 
     /** 在对话 [id] 里开始新任务 [goal]:界面上加一问一答,交给服务。 */
-    private fun begin(goal: String, id: String, clearDraftAttachments: Boolean = true) {
+    private fun begin(
+        goal: String,
+        id: String,
+        clearDraftAttachments: Boolean = true,
+        edited: Boolean = false,
+        editHistory: List<String> = emptyList(),
+    ) {
         lingerJob?.cancel()
         // 真正开始任务后,草稿附件已在工作区,可以清掉私有暂存副本。
         if (clearDraftAttachments) vm.drafting.discardSharedDraft()
@@ -287,7 +293,15 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             val nextAttachments = if (clearDraftAttachments) emptyList() else it.attachments
             it.copy(
                 conversationId = id,
-                exchanges = it.exchanges + Exchange(goal, emptyList(), ExchangeStatus.Working, live = true, startedAt = clock()),
+                exchanges = it.exchanges + Exchange(
+                    goal,
+                    emptyList(),
+                    ExchangeStatus.Working,
+                    live = true,
+                    startedAt = clock(),
+                    edited = edited,
+                    editHistory = editHistory,
+                ),
                 blocked = null,
                 attachments = nextAttachments,
                 pip = session.gated(PipUi(visible = true)),
@@ -462,13 +476,15 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         val ui = _ui.value
         val id = ui.conversationId ?: return false
         if (!canEditTurnAt(ui.exchanges, turnIndex, false)) return false
-        val goal = ui.exchanges[turnIndex].goal
+        val currentEx = ui.exchanges[turnIndex]
+        val goal = currentEx.goal
         val effectiveCheck = withConversationMainModel(check)
         if (!effectiveCheck.canStartTask) {
             _ui.update { it.copy(blocked = effectiveCheck.blockers) }
             return false
         }
         if (!store.truncateFrom(id, turnIndex)) return false
+        store.markNextTurnEdited(id, goal, currentEx.editHistory)
         val desk = vm.deskFor(id)
         _ui.update { now ->
             now.copy(
@@ -482,7 +498,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             claim(id)
             return desk.line(id).send(goal)
         }
-        begin(goal, id, clearDraftAttachments = false)
+        begin(goal, id, clearDraftAttachments = false, edited = currentEx.edited, editHistory = currentEx.editHistory)
         return true
     }
 
@@ -508,7 +524,12 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             return false
         }
         val newGoal = parts.compose(ui.input, ui.quote)
+        val currentEx = ui.exchanges[editing.turnIndex]
+        val changed = newGoal != editing.originalGoal
+        val nextHistory = if (changed) (currentEx.editHistory + editing.originalGoal).takeLast(10) else currentEx.editHistory
+        val isEdited = currentEx.edited || changed || nextHistory.isNotEmpty()
         if (!store.truncateFrom(id, editing.turnIndex)) return false
+        store.markNextTurnEdited(id, newGoal, nextHistory)
         val desk = vm.deskFor(id)
         _ui.update { now ->
             editing.stashedDraft.applyTo(now).copy(
@@ -522,7 +543,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             claim(id)
             return desk.line(id).send(newGoal)
         }
-        begin(newGoal, id, clearDraftAttachments = false)
+        begin(newGoal, id, clearDraftAttachments = false, edited = isEdited, editHistory = nextHistory)
         return true
     }
 

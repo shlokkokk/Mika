@@ -82,9 +82,6 @@ internal val LocalMessageMenu = compositionLocalOf<MessageMenuHost?> { null }
 /** Callback when the user taps the Resend action under an edited user message bubble. */
 internal val LocalResendEditedTurn = compositionLocalOf<((Int) -> Unit)?> { null }
 
-/** Callback when the user taps the Edited label above an edited user message bubble to inspect history. */
-internal val LocalShowEditHistory = compositionLocalOf<((Int) -> Unit)?> { null }
-
 /**
  * 一条消息的文字部分:长按(振一下)弹出复制 / 引用 / 选择文字的菜单;选了「选择文字」的那条换回系统的长按选中([selectTag] 标在选区上)。
  * 文字里的链接照旧点开(点击由里面的文字先处理)。文件卡片、「查看过程」不包在里面。[text] 为空时不弹菜单。
