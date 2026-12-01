@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -175,7 +176,7 @@ fun SlackSettingsScreen(
                         onClick = copyManifest,
                     ) {
                         MikaButton(
-                            stringResource(R.string.copy),
+                            stringResource(R.string.chat_copy),
                             onClick = copyManifest,
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -338,7 +339,7 @@ fun SlackSettingsScreen(
                         onClick = copyPair,
                     ) {
                         MikaButton(
-                            stringResource(R.string.copy),
+                            stringResource(R.string.chat_copy),
                             onClick = copyPair,
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
