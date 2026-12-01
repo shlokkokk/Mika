@@ -802,6 +802,8 @@ class ConversationStore(
                 outcomeSystemType = field("outcomeSystemType"),
                 deskTasks = (o["deskTasks"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList(),
                 callId = field("callId"),
+                edited = field("edited")?.toBooleanStrictOrNull() ?: false,
+                editHistory = (o["editHistory"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList(),
             )
             turn to (o["files"] as? JsonArray).orEmpty().mapNotNull(::fileOf)
         }
@@ -891,7 +893,10 @@ class ConversationStore(
         if (turnIndex !in records.indices) return false
         if (records[turnIndex].first.userText == newUserText) return true
         val updated = records.toMutableList()
-        updated[turnIndex] = updated[turnIndex].let { (t, fs) -> t.copy(userText = newUserText) to fs }
+        updated[turnIndex] = updated[turnIndex].let { (t, fs) ->
+            val history = (t.editHistory + t.userText).takeLast(MAX_EDIT_HISTORY)
+            t.copy(userText = newUserText, edited = true, editHistory = history) to fs
+        }
         write(conversationId, updated)
         return true
     }
@@ -945,6 +950,8 @@ class ConversationStore(
                 if (it.groups.isNotEmpty()) put("groups", JsonArray(it.groups.map(::JsonPrimitive)))
                 if (it.deskTasks.isNotEmpty()) put("deskTasks", JsonArray(it.deskTasks.map(::JsonPrimitive)))
                 it.callId?.let { c -> put("callId", c) }
+                if (it.edited) put("edited", true)
+                if (it.editHistory.isNotEmpty()) put("editHistory", JsonArray(it.editHistory.map(::JsonPrimitive)))
                 it.keptPage?.let { h -> put("keptPage", h) }; it.keptPageClosed?.let { r -> put("keptPageClosed", r) }
                 it.atMs?.let { t -> put("atMs", t) }
                 if (it.audios.isNotEmpty()) put("audios", JsonArray(it.audios.map { a ->
@@ -989,6 +996,7 @@ class ConversationStore(
     private fun str(o: JsonObject, k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
 
     companion object {
+        private const val MAX_EDIT_HISTORY = 10
         /** App 进程里共用的那一份(读写都在它的锁里串行)。 */
         fun shared(context: Context): ConversationStore = (context.applicationContext as com.wangzan101.mika.MikaApp).conversations
 

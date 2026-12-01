@@ -138,6 +138,8 @@ data class Exchange(
     val keptPage: String? = null,
     /** 那一页后来关掉的原因([Turn.keptPageClosed]);还开着或不知道为 null。 */
     val keptPageClosed: String? = null,
+    val edited: Boolean = false,
+    val editHistory: List<String> = emptyList(),
     /** 每一步实际做的动作(按步号):标题是汇总,点开一步时看这里的明细。 */
     val stepActions: Map<Int, List<StepAction>> = emptyMap(),
     val goals: GoalChecklist? = null,

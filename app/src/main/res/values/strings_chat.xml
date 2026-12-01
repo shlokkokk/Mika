@@ -329,4 +329,11 @@
     <string name="chat_edit_resend_warning_reply">Resending will replace the current reply.</string>
     <string name="chat_edit_save_and_resend">Save &amp; resend</string>
     <string name="chat_edit_save_only">Save only</string>
+    <string name="chat_edited_badge">Edited</string>
+    <string name="chat_edited_resend">Resend</string>
+    <string name="chat_resend_edited_title">Resend edited message</string>
+    <string name="chat_edit_history_title">Edit history</string>
+    <string name="chat_edit_version_current">Current</string>
+    <string name="chat_edit_version_original">Original</string>
+    <string name="chat_edit_version_n">Version %1$d</string>
 </resources>

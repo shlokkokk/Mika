@@ -316,4 +316,11 @@
     <string name="chat_edit_resend_warning_reply">再送信すると、現在の返信が置き換わります。</string>
     <string name="chat_edit_save_and_resend">保存して再送信</string>
     <string name="chat_edit_save_only">保存のみ</string>
+    <string name="chat_edited_badge">編集済み</string>
+    <string name="chat_edited_resend">再送信</string>
+    <string name="chat_resend_edited_title">編集したメッセージを再送信</string>
+    <string name="chat_edit_history_title">編集履歴</string>
+    <string name="chat_edit_version_current">現在</string>
+    <string name="chat_edit_version_original">最初</string>
+    <string name="chat_edit_version_n">バージョン %1$d</string>
 </resources>

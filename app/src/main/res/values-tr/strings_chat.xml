@@ -329,4 +329,11 @@
     <string name="chat_edit_resend_warning_reply">Yeniden göndermek mevcut yanıtı değiştirir.</string>
     <string name="chat_edit_save_and_resend">Kaydet ve yeniden gönder</string>
     <string name="chat_edit_save_only">Yalnızca kaydet</string>
+    <string name="chat_edited_badge">Düzenlendi</string>
+    <string name="chat_edited_resend">Yeniden gönder</string>
+    <string name="chat_resend_edited_title">Düzenlenen mesajı yeniden gönder</string>
+    <string name="chat_edit_history_title">Düzenleme geçmişi</string>
+    <string name="chat_edit_version_current">Güncel</string>
+    <string name="chat_edit_version_original">Orijinal</string>
+    <string name="chat_edit_version_n">Sürüm %1$d</string>
 </resources>

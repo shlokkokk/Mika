@@ -316,4 +316,11 @@
     <string name="chat_edit_resend_warning_reply">Mengirim ulang akan mengganti balasan saat ini.</string>
     <string name="chat_edit_save_and_resend">Simpan &amp; kirim ulang</string>
     <string name="chat_edit_save_only">Simpan saja</string>
+    <string name="chat_edited_badge">Diedit</string>
+    <string name="chat_edited_resend">Kirim ulang</string>
+    <string name="chat_resend_edited_title">Kirim ulang pesan yang diedit</string>
+    <string name="chat_edit_history_title">Riwayat edit</string>
+    <string name="chat_edit_version_current">Saat ini</string>
+    <string name="chat_edit_version_original">Asli</string>
+    <string name="chat_edit_version_n">Versi %1$d</string>
 </resources>

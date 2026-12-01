@@ -355,4 +355,11 @@
     <string name="chat_edit_resend_warning_reply">Повторная отправка заменит текущий ответ.</string>
     <string name="chat_edit_save_and_resend">Сохранить и отправить</string>
     <string name="chat_edit_save_only">Только сохранить</string>
+    <string name="chat_edited_badge">Изменено</string>
+    <string name="chat_edited_resend">Отправить заново</string>
+    <string name="chat_resend_edited_title">Отправить изменённое сообщение</string>
+    <string name="chat_edit_history_title">История изменений</string>
+    <string name="chat_edit_version_current">Текущая</string>
+    <string name="chat_edit_version_original">Исходная</string>
+    <string name="chat_edit_version_n">Версия %1$d</string>
 </resources>

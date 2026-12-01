@@ -425,13 +425,19 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         val parts = EditableMessageParts.parse(editing.originalGoal)
         if (!parts.canSave(ui.input)) return false
         val newGoal = parts.compose(ui.input, ui.quote)
-        if (newGoal != editing.originalGoal && !store.editTurnUserText(id, editing.turnIndex, newGoal)) {
+        val changed = newGoal != editing.originalGoal
+        if (changed && !store.editTurnUserText(id, editing.turnIndex, newGoal)) {
             return false
         }
         _ui.update { now ->
             val updatedExchanges = if (editing.turnIndex in now.exchanges.indices) {
                 now.exchanges.toMutableList().also { list ->
-                    list[editing.turnIndex] = list[editing.turnIndex].copy(goal = newGoal)
+                    val current = list[editing.turnIndex]
+                    list[editing.turnIndex] = current.copy(
+                        goal = newGoal,
+                        edited = current.edited || changed,
+                        editHistory = if (changed) (current.editHistory + current.goal).takeLast(10) else current.editHistory,
+                    )
                 }
             } else now.exchanges
             editing.stashedDraft.applyTo(now).copy(
@@ -440,6 +446,43 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
                 blocked = null,
             )
         }
+        return true
+    }
+
+    fun resendEditedTurn(turnIndex: Int, check: Prerequisites.Check): Boolean {
+        if (paused()) {
+            vm.onPausedBlocked()
+            return false
+        }
+        if (teaching()) {
+            onTeachingBlocked()
+            return false
+        }
+        if (editBlocked()) return false
+        val ui = _ui.value
+        val id = ui.conversationId ?: return false
+        if (!canEditTurnAt(ui.exchanges, turnIndex, false)) return false
+        val goal = ui.exchanges[turnIndex].goal
+        val effectiveCheck = withConversationMainModel(check)
+        if (!effectiveCheck.canStartTask) {
+            _ui.update { it.copy(blocked = effectiveCheck.blockers) }
+            return false
+        }
+        if (!store.truncateFrom(id, turnIndex)) return false
+        val desk = vm.deskFor(id)
+        _ui.update { now ->
+            now.copy(
+                exchanges = now.exchanges.take(turnIndex),
+                editing = null,
+                blocked = null,
+            )
+        }
+        vm.flushPendingMainModel(id)
+        if (desk != null) {
+            claim(id)
+            return desk.line(id).send(goal)
+        }
+        begin(goal, id, clearDraftAttachments = false)
         return true
     }
 

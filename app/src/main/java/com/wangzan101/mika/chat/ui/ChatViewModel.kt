@@ -520,6 +520,7 @@ class ChatViewModel(
     fun hasPendingEditChanges(): Boolean = sending.hasPendingEditChanges()
     fun saveEditOnly(): Boolean = sending.saveEditOnly()
     fun saveEditAndResend(check: Prerequisites.Check): Boolean = sending.saveEditAndResend(check)
+    fun resendEditedTurn(turnIndex: Int, check: Prerequisites.Check): Boolean = sending.resendEditedTurn(turnIndex, check)
     fun dismissBlocked() = sending.dismissBlocked()
     fun cancel() = sending.cancel()
     fun resume() = sending.resume()

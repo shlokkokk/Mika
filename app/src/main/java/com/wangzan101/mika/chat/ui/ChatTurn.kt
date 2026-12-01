@@ -114,7 +114,9 @@ internal fun LazyListScope.exchange(
         return
     }
     if (ex.goal.isNotEmpty()) item("u$index") {
-        JumpHighlight(highlightKey == "u$index", reduceMotion) { UserBubble(ex.goal, conversationId, key = "u$index") }
+        JumpHighlight(highlightKey == "u$index", reduceMotion) {
+            UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, turnIndex = index)
+        }
     }
     val paused = ex.status is ExchangeStatus.Paused || ex.status is ExchangeStatus.WaitingUnlock ||
         ex.status is ExchangeStatus.NeedsTakeover || ex.status is ExchangeStatus.NeedsConfirmation ||
@@ -181,7 +183,14 @@ internal fun ExchangeStatus.isActive() =
  * 在浏览器页上对着一页问的,最上面是「网页 · 网站」和选中的字(见 [SentPage]),页面说明那几行不显示。
  */
 @Composable
-internal fun UserBubble(text: String, conversationId: String?, note: String? = null, key: String = "") {
+internal fun UserBubble(
+    text: String,
+    conversationId: String?,
+    note: String? = null,
+    key: String = "",
+    edited: Boolean = false,
+    turnIndex: Int = -1,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val paged = remember(text) { AttachedPage.parse(text) }
@@ -190,6 +199,22 @@ internal fun UserBubble(text: String, conversationId: String?, note: String? = n
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp), contentAlignment = Alignment.CenterEnd) {
         val max = maxWidth * 0.8f
         Column(horizontalAlignment = Alignment.End) {
+            if (edited) {
+                val onHistory = LocalShowEditHistory.current
+                val editedLabel = stringResource(R.string.chat_edited_badge)
+                Text(
+                    editedLabel,
+                    Modifier
+                        .padding(bottom = 3.dp, end = 4.dp)
+                        .then(
+                            if (onHistory != null && turnIndex >= 0) {
+                                Modifier.clickable { onHistory(turnIndex) }.testTag("user-edited-history-$turnIndex")
+                            } else Modifier,
+                        ),
+                    style = MikaType.Hint,
+                    color = MikaTheme.colors.ink3,
+                )
+            }
             paged.page?.let { SentPage(it, max) }
             quoted.quote?.let { SentQuote(it, max) }
             if (attached.hasAttachments) {
@@ -212,6 +237,23 @@ internal fun UserBubble(text: String, conversationId: String?, note: String? = n
                 }
             }
             note?.let { Text(it, Modifier.padding(top = 3.dp, end = 4.dp), style = MikaType.Hint, color = MikaTheme.colors.ink3) }
+            if (edited) {
+                val c = MikaTheme.colors
+                val onResend = LocalResendEditedTurn.current
+                if (onResend != null && turnIndex >= 0) {
+                    Row(
+                        Modifier
+                            .padding(top = 4.dp, end = 4.dp)
+                            .clickable { onResend(turnIndex) }
+                            .testTag("user-edited-resend-$turnIndex"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(MikaIcons.Refresh, null, Modifier.size(12.dp), tint = c.accent)
+                        Text(stringResource(R.string.chat_edited_resend), style = MikaType.Hint, color = c.accent)
+                    }
+                }
+            }
         }
     }
 }

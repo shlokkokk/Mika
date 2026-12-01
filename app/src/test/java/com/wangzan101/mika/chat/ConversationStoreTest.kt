@@ -994,14 +994,18 @@ class ConversationStoreTest {
         assertFalse(store.editTurnUserText("c1", 2, "nope"))
         assertFalse(store.editTurnUserText("missing", 0, "nope"))
         assertTrue(store.editTurnUserText("c1", 0, "edited first prompt"))
+        assertTrue(store.editTurnUserText("c1", 0, "edited first prompt v2"))
 
         val records = ConversationStore(dir).records("c1")
         assertEquals(2, records.size)
-        assertEquals("edited first prompt", records[0].first.userText)
+        assertEquals("edited first prompt v2", records[0].first.userText)
+        assertTrue(records[0].first.edited)
+        assertEquals(listOf("first prompt", "edited first prompt"), records[0].first.editHistory)
         assertEquals("first reply", records[0].first.outcome)
         assertEquals("r0", records[0].first.runId)
         assertEquals(listOf(f0), records[0].second)
         assertEquals("second prompt", records[1].first.userText)
+        assertFalse(records[1].first.edited)
         assertEquals("second reply", records[1].first.outcome)
     }
 

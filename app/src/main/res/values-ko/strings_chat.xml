@@ -316,4 +316,11 @@
     <string name="chat_edit_resend_warning_reply">다시 보내면 현재 답변이 바뀝니다.</string>
     <string name="chat_edit_save_and_resend">저장하고 다시 보내기</string>
     <string name="chat_edit_save_only">저장만 하기</string>
+    <string name="chat_edited_badge">수정됨</string>
+    <string name="chat_edited_resend">다시 보내기</string>
+    <string name="chat_resend_edited_title">수정한 메시지 다시 보내기</string>
+    <string name="chat_edit_history_title">수정 기록</string>
+    <string name="chat_edit_version_current">현재</string>
+    <string name="chat_edit_version_original">원본</string>
+    <string name="chat_edit_version_n">버전 %1$d</string>
 </resources>

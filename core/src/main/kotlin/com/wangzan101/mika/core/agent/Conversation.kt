@@ -52,6 +52,10 @@ data class Turn(
     val deskTasks: List<String> = emptyList(),
     /** 这一轮是哪一通语音通话里说的(通话记录的编号);打字聊的为 null。只给界面画通话的起止线,不进给模型的上文。 */
     val callId: String? = null,
+    /** Whether the user edited this message in-place without resending yet. */
+    val edited: Boolean = false,
+    /** Previous userText revisions (oldest to newest, capped) saved during in-place edits. */
+    val editHistory: List<String> = emptyList(),
 )
 
 object Conversation {

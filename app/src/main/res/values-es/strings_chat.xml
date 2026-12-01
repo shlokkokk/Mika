@@ -342,4 +342,11 @@
     <string name="chat_edit_resend_warning_reply">Al reenviar se reemplazará la respuesta actual.</string>
     <string name="chat_edit_save_and_resend">Guardar y reenviar</string>
     <string name="chat_edit_save_only">Solo guardar</string>
+    <string name="chat_edited_badge">Editado</string>
+    <string name="chat_edited_resend">Reenviar</string>
+    <string name="chat_resend_edited_title">Reenviar mensaje editado</string>
+    <string name="chat_edit_history_title">Historial de ediciones</string>
+    <string name="chat_edit_version_current">Actual</string>
+    <string name="chat_edit_version_original">Original</string>
+    <string name="chat_edit_version_n">Versión %1$d</string>
 </resources>

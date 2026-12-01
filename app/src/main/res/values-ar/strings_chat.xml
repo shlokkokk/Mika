@@ -381,4 +381,11 @@
     <string name="chat_edit_resend_warning_reply">سيؤدي إعادة الإرسال إلى استبدال الرد الحالي.</string>
     <string name="chat_edit_save_and_resend">حفظ وإعادة الإرسال</string>
     <string name="chat_edit_save_only">حفظ فقط</string>
+    <string name="chat_edited_badge">تم التعديل</string>
+    <string name="chat_edited_resend">إعادة الإرسال</string>
+    <string name="chat_resend_edited_title">إعادة إرسال الرسالة المعدّلة</string>
+    <string name="chat_edit_history_title">سجل التعديلات</string>
+    <string name="chat_edit_version_current">الحالية</string>
+    <string name="chat_edit_version_original">الأصلية</string>
+    <string name="chat_edit_version_n">الإصدار %1$d</string>
 </resources>
