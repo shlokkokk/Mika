@@ -99,6 +99,7 @@ class BackupEngine(
         "proactive/journal.bin" to "mika-proactive-journal",
         "call-history-v2.enc" to "mika-call-history",
         "wechat/account.enc" to "mika-wechat-account",
+        "discord/account.enc" to "mika-discord-account",
         "workflows-v1.bin" to "mika-workflows",
         "saved-checklists-v1.bin" to "mika-saved-checklists",
         "sms-login-consent.txt" to "mika-sms-login-profiles",

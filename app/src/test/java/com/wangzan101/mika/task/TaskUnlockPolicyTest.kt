@@ -2,6 +2,7 @@ package com.wangzan101.mika.task
 
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.RunOrigin
+import com.wangzan101.mika.discord.DiscordChannel
 import com.wangzan101.mika.wechat.WechatChannel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,14 +41,14 @@ class TaskUnlockPolicyTest {
         var allowed = false
         var checks = 0
         val canUnlock: (ChannelPeer?) -> Boolean = { checks++; allowed }
-        val waitingTask = taskUnlockAuthorization(RunOrigin.Channel, peer, canUnlockWechat = canUnlock)
+        val waitingTask = taskUnlockAuthorization(RunOrigin.Channel, peer, canUnlockChannel = canUnlock)
         assertNull(waitingTask)
         assertEquals(1, checks)
 
         allowed = true
         assertNull(waitingTask)
         assertEquals(1, checks)
-        val nextTask = taskUnlockAuthorization(RunOrigin.Channel, peer, canUnlockWechat = canUnlock)
+        val nextTask = taskUnlockAuthorization(RunOrigin.Channel, peer, canUnlockChannel = canUnlock)
         assertTrue(requireNotNull(nextTask).invoke())
     }
 
@@ -102,5 +103,21 @@ class TaskUnlockPolicyTest {
         allowed = false
         assertFalse(authorized())
         assertEquals(listOf(peer, peer, peer), checkedPeers)
+    }
+
+    @Test fun authorizedDiscordTaskRechecksItsPeerAfterPermissionIsRevoked() {
+        val discordPeer = ChannelPeer(DiscordChannel.ID, "owner1", "dm1")
+        var allowed = true
+        val checkedPeers = mutableListOf<ChannelPeer?>()
+        val authorized = requireNotNull(taskUnlockAuthorization(RunOrigin.Channel, discordPeer) {
+            checkedPeers += it
+            allowed
+        })
+        assertEquals(listOf(discordPeer), checkedPeers)
+        assertTrue(authorized())
+
+        allowed = false
+        assertFalse(authorized())
+        assertEquals(listOf(discordPeer, discordPeer, discordPeer), checkedPeers)
     }
 }
