@@ -104,6 +104,12 @@ private val MEMORY_WRITE_VERBS = setOf(Verb.MemorySave, Verb.MemoryEdit)
 private val MEMORY_VERBS = setOf(Verb.MemorySearch, Verb.MemorySave, Verb.MemoryEdit)
 /** 讨论历史时仍可查本地记忆与技能资料、之前几轮的记录；这些调用不会打开 App 或网站。 */
 private val DISCUSSION_LOOKUP_VERBS = setOf(Verb.MemorySearch, Verb.KnowledgeSearch, Verb.KnowledgeRead, Verb.SkillSearch, Verb.SkillRead, Verb.HistoryRead, Verb.NoticesRead)
+/**
+ * 查、记进、撤销用户自己的小应用也不经过意图判断：只动本机里用户的那份数据，不打开 App 或网站，写进去的结果卡上能撤销。
+ * 交给它判的话，「午饭花了 32 块」在真机上被判成了讨论，模型只回「我来记」、一行没写，任务照样算办成了。
+ * 新建、改小应用（miniapp_save）照旧经过判断：那是在改工具本身，不是记一笔。
+ */
+private val MINIAPP_DATA_VERBS = setOf(Verb.MiniAppOpen, Verb.MiniAppQuery, Verb.MiniAppRun, Verb.MiniAppUndo)
 
 /**
  * 驱动“模型 ↔ 工具”的循环,只做调度:问模型([ModelCaller])→ 交执行入口([ActionExecutor])→
@@ -174,6 +180,8 @@ class AgentLoop(
     internal val observed: String? = null,
     /** 前台派活时附的补充说明(背景和整理);以 Mika 的说明进上下文,不进用户原话([utterances])。没有为 null。 */
     internal val deskNote: String? = null,
+    /** 开局的小应用索引(见 [com.wangzan101.mika.core.miniapp.MiniAppIndex]),由调用方按来源取好;没有为 null。 */
+    internal val miniapps: String? = null,
     /** 交互界面开启可见文字流；评测和后台调用保持原请求格式。 */
     internal val streamReplies: Boolean = false,
     /** 这个对话里用户发来的屏幕(见 [UserScreenTurns]);没有时带屏幕的那一行原样给模型。 */
@@ -477,6 +485,10 @@ class AgentLoop(
         private var languageNudged = false
         // 工具调用漏成文字的回复刚退回过一次(见 [LeakedToolCall]);正常调了工具就重新算
         private var leakNudged = false
+        // 上一次结果自己说明改动成了的调用(工具在结果上声明 committed,见 [ToolExecution.committed]:存小应用、记一笔或撤销一批、写记忆、改定时任务和 Mika 自己的设置)之后还没有调用失败过。
+        // 这时调 end_not_done 多半是拿它当「收尾」:「任务已完成，无需结束失败。」,任务却记成没办成。先提醒一次,再调才算数
+        private var changeWentThrough = false
+        private var endQuestioned = false
         private fun facts() = ReviewFacts(acted, paymentHandedOver || recorder.outwardActs > 0, recorder.lastChangeMark?.let { !tools.readSince(it) } == true)
         // 网页上每个站点只在第一次进入时按域名找一次知识
         private val visitedSites = mutableSetOf<String>()
@@ -563,12 +575,12 @@ class AgentLoop(
             var (reply, used) = routed
             val proposed = reply.parts.firstActionCall()
             if (provenance.origin == RunOrigin.Ui && intentGate != null && proposed != null &&
-                tools.verb(proposed.name).let { it !in DISCUSSION_LOOKUP_VERBS && it !in MEMORY_WRITE_VERBS }) {
+                tools.verb(proposed.name).let { it !in DISCUSSION_LOOKUP_VERBS && it !in MEMORY_WRITE_VERBS && it !in MINIAPP_DATA_VERBS }) {
                 if (!intentAssessed) intent = assessIntent()
                 if (intent == IntentGate.Intent.Discuss) {
                     // 提议的调用尚未写进历史、也没有执行；重问一次，只给直接回答的机会。
-                    val discussion = history + ctx.notice("conversation_intent",
-                        "The user is discussing or reviewing this time. Answer this question directly, without reading or operating apps, websites or other outside content.")
+                    // 回答里也不能说成已经做了、正在做:用户以为记下了、发出了,其实什么都没发生
+                    val discussion = history + ctx.notice("conversation_intent", Feedback["conversation_intent"])
                     // 直接回答单独计 latency；首次请求和意图判断仍算在 repliedAtMs 里。
                     asked = now()
                     val direct = try { caller.askRouted(discussion, emptyList(), step, onText = previewFor(step)) }
@@ -828,9 +840,20 @@ class AgentLoop(
                 emit(RunEvent.Media(now(), shotId, step, RunEvent.placeLabel(place)))
             }
 
+            val questionEnd = verb == Verb.EndNotDone && exec.outcome is Outcome.Failure && changeWentThrough && !endQuestioned
+            if (verb != Verb.EndNotDone) {
+                if (isError) changeWentThrough = false
+                else if (exec.committed) changeWentThrough = true
+            }
             val stopNow = guards.stop ?: executor.offScreenStop
             val end = StopRules.afterAction(exec.outcome, stopNow)
             if (end != null) {
+                if (stopNow == null && questionEnd) {
+                    endQuestioned = true
+                    emit(RunEvent.State(now(), "end_not_done_questioned", first.name))
+                    history += ctx.notice(END_QUESTION_SOURCE, Feedback["loop.end_not_done_after_change"])
+                    return null
+                }
                 // 模型自己说做不成(end_not_done)时用户刚补了话:不收尾,带着这句话接着做;守卫叫停照样结束
                 if (stopNow == null && exec.outcome is Outcome.Failure && inbox?.closeUnlessSteered() == false) {
                     appendSteers(history, inbox)
@@ -857,6 +880,8 @@ class AgentLoop(
 
     companion object {
         const val STEER_MARKER = "<user_interjection>"
+        /** 改动成了之后又调 end_not_done 时那次提醒的来源名(见 handleTool)。 */
+        const val END_QUESTION_SOURCE = "end_not_done"
         const val DEFAULT_MAX_STEPS = 60
         /** 开局各段耗时(毫秒)的运行事件名,见 [reportOpening]。 */
         const val OPENING_STATE = "opening_ms"

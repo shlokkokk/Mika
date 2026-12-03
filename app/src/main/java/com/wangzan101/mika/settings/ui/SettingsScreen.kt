@@ -83,6 +83,9 @@ import com.wangzan101.mika.ui.components.focusHighlightTarget
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.wechat.WechatConnectionState
+import com.wangzan101.mika.telegram.TelegramConnectionState
+import com.wangzan101.mika.telegram.ui.TelegramEntryStatus
+import com.wangzan101.mika.telegram.ui.TelegramSettingsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -130,6 +133,8 @@ fun SettingsScreen(
     onOpenFiles: () -> Unit = {},
     onOpenPersonal: () -> Unit = {},
     onOpenPlans: () -> Unit = {},
+    /** 小应用列表页(设置「能力」里「小应用」一行)。 */
+    onOpenMiniApps: () -> Unit = {},
     /** 任务运行里的「自主模式」:当前值和换它的办法。 */
     autonomous: Boolean = false,
     onAutonomous: (Boolean) -> Unit = {},
@@ -204,6 +209,8 @@ fun SettingsScreen(
     LaunchedEffect(Unit) { root.refresh() }
     val wechat = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).wechat }
     val wechatState by wechat.state.collectAsState()
+    val telegram = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).telegram }
+    val telegramState by telegram.state.collectAsState()
     val discord = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).discord }
     val mikaPaused by com.wangzan101.mika.settings.MikaPause.get(context).state.collectAsState()
     val flags = remember { FeatureFlags.get(context) }
@@ -304,6 +311,7 @@ fun SettingsScreen(
             is SettingsDestination.ModelRoute -> onOpenModelRoute?.invoke(d.route)
             SettingsDestination.Plans -> onOpenPlans()
             SettingsDestination.Files -> onOpenFiles()
+            SettingsDestination.MiniApps -> onOpenMiniApps()
             SettingsDestination.Personal -> onOpenPersonal()
             SettingsDestination.Personas -> onOpenPersonas?.invoke()
             SettingsDestination.Memory -> onOpenMemory?.invoke()
@@ -332,6 +340,8 @@ fun SettingsScreen(
             onOpenCalls = { page = SettingsPage.Calls },
             wechatState = wechatState, wechatBound = wechat.store.account() != null,
             onOpenWechat = { page = SettingsPage.Wechat },
+            telegramState = telegramState, telegramBound = telegram.store.account() != null,
+            onOpenTelegram = { page = SettingsPage.Telegram },
             discord = discord,
             onOpenDiscord = { page = SettingsPage.Discord },
             onOpenProactive = { page = SettingsPage.Proactive },
@@ -358,6 +368,7 @@ fun SettingsScreen(
             onOpenFiles = onOpenFiles,
             onOpenPersonal = onOpenPersonal,
             onOpenPlans = onOpenPlans,
+            onOpenMiniApps = onOpenMiniApps,
             versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
             searchQuery = searchQuery, onSearchQuery = { searchQuery = it },
             searchAvailable = searchAvailable, onOpenSearchResult = openSearchResult,
@@ -381,6 +392,7 @@ fun SettingsScreen(
         SettingsPage.AppAccess -> AppAccessScreen(onBack = back)
         SettingsPage.SmsLogin -> SmsLoginSettingsScreen(onBack = back)
         SettingsPage.Wechat -> WechatSettingsScreen(wechat, onBack = back)
+        SettingsPage.Telegram -> TelegramSettingsScreen(telegram, onBack = back)
         SettingsPage.Discord -> com.wangzan101.mika.discord.ui.DiscordSettingsScreen(discord, onBack = back)
         SettingsPage.PhoneOps -> PhoneOpsScreen(
             status, androidRelease, onProblem,
@@ -456,6 +468,17 @@ fun SettingsScreen(
             onGrounding = { verified -> scope.launch { withContext(Dispatchers.IO) { store.setVisionGroundingVerified(verified) } } },
             onOpenRunStats = { page = SettingsPage.RunStats },
             onDeviceDirectories = { page = SettingsPage.DeviceDirectories },
+            onMiniAppSelfTest = {
+                val miniApps = com.wangzan101.mika.miniapp.MiniApps.get(context)
+                val fails = withContext(Dispatchers.IO) { miniApps.selfTest() } + miniApps.probeSelfTest()
+                android.util.Log.i("MiniApps", "self-test: ${if (fails.isEmpty()) "passed" else fails.joinToString(" | ")}")
+                fails
+            },
+            onInstallMiniAppSamples = {
+                val miniApps = com.wangzan101.mika.miniapp.MiniApps.get(context)
+                val ledger = withContext(Dispatchers.IO) { miniApps.installSamples() }
+                context.startActivity(com.wangzan101.mika.miniapp.MiniAppActivity.intent(context, ledger))
+            },
             scrollState = pageScrolls.of(SettingsPage.Developer),
         )
         SettingsPage.DeviceDirectories -> DeviceDirectoriesScreen(
@@ -566,6 +589,9 @@ internal fun SettingsContent(
     wechatState: WechatConnectionState = WechatConnectionState.NeedsBinding,
     wechatBound: Boolean = false,
     onOpenWechat: () -> Unit = {},
+    telegramState: TelegramConnectionState = TelegramConnectionState.NeedsBinding,
+    telegramBound: Boolean = false,
+    onOpenTelegram: () -> Unit = {},
     discord: com.wangzan101.mika.discord.DiscordRuntime? = null,
     onOpenDiscord: () -> Unit = {},
     /** 「主动能力」的入口,在「微信」和「任务运行」之间。 */
@@ -592,6 +618,8 @@ internal fun SettingsContent(
     onOpenFiles: () -> Unit = {},
     onOpenPersonal: () -> Unit = {},
     onOpenPlans: () -> Unit = {},
+    /** 小应用列表页(设置「能力」里「小应用」一行)。 */
+    onOpenMiniApps: () -> Unit = {},
     versionName: String = "",
     updateVersion: String? = null,
     onOpenAbout: () -> Unit = {},
@@ -637,25 +665,15 @@ internal fun SettingsContent(
                 PhoneOpsPill(status)
                 RowChevron()
             }
-            onOpenPause?.let {
-                ListRow(
-                    MikaIcons.Power, stringResource(R.string.pause_title),
-                    stringResource(if (mikaPaused) R.string.pause_row_sub_paused else R.string.pause_row_sub_active),
-                    onClick = it,
-                ) {
-                    RowValue(
-                        stringResource(if (mikaPaused) R.string.pause_helper_paused else R.string.pause_state_active),
-                        if (mikaPaused) ValueTone.Plain else ValueTone.Ok,
-                    )
-                    RowChevron()
-                }
-            }
             ListRow(MikaIcons.Clock, stringResource(R.string.drawer_plans), onClick = onOpenPlans) { RowChevron() }
             ListRow(MikaIcons.Paperclip, stringResource(R.string.file_library_title), onClick = onOpenFiles) { RowChevron() }
             ListRow(MikaIcons.Chats, stringResource(R.string.wechat_title), onClick = onOpenWechat) {
                 WechatEntryStatus(wechatState, wechatBound)
                 RowChevron()
             }
+            ListRow(MikaIcons.Message, stringResource(R.string.telegram_title), onClick = onOpenTelegram) {
+                TelegramEntryStatus(telegramState, telegramBound)
+                RowChevron()
             if (discord != null) {
                 ListRow(MikaIcons.Message, stringResource(R.string.discord_title), onClick = onOpenDiscord) {
                     Text(
@@ -667,6 +685,10 @@ internal fun SettingsContent(
                 }
             }
             ListRow(MikaIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) { RowChevron() }
+            // 小应用的入口在这里（列表页能新建、导入、管理）
+            ListRow(MikaIcons.Apps, stringResource(R.string.miniapp_flag_title), onClick = onOpenMiniApps) { RowChevron() }
+            // 小应用目录的仓库（设计稿 §12.3），默认空
+            com.wangzan101.mika.miniapp.ui.MiniAppRepoRow()
             if (personalStart) {
                 ListRow(MikaIcons.Message, stringResource(R.string.drawer_personal), onClick = onOpenPersonal) { RowChevron() }
             }
@@ -753,6 +775,23 @@ internal fun SettingsContent(
         GroupLabel(stringResource(R.string.settings_advanced))
         GroupCard {
             ListRow(MikaIcons.Wrench, stringResource(R.string.settings_advanced), first = true, onClick = onOpenAdvanced) { RowChevron() }
+        }
+        // 暂停是少用的总闸:像「退出 Mika」一样单独一块,放在首页下面
+        onOpenPause?.let {
+            GroupCard {
+                ListRow(
+                    MikaIcons.Power, stringResource(R.string.pause_title),
+                    stringResource(if (mikaPaused) R.string.pause_row_sub_paused else R.string.pause_row_sub_active),
+                    first = true,
+                    onClick = it,
+                ) {
+                    RowValue(
+                        stringResource(if (mikaPaused) R.string.pause_helper_paused else R.string.pause_state_active),
+                        if (mikaPaused) ValueTone.Plain else ValueTone.Ok,
+                    )
+                    RowChevron()
+                }
+            }
         }
         GroupCard {
             ListRow(MikaIcons.Info, stringResource(R.string.settings_about), first = true, onClick = onOpenAbout) {

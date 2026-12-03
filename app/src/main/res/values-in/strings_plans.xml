@@ -73,6 +73,7 @@
     <string name="plans_next">%1$s · berikutnya %2$s</string>
     <string name="plans_condition">Hanya berjalan jika: %1$s · %2$s</string>
     <string name="plans_last">Terakhir %1$s · %2$s</string>
+    <string name="plans_failed_reason">Gagal: %1$s</string>
     <string name="plans_never_run">Belum pernah berjalan</string>
     <string name="plans_source_user">Manual</string>
     <string name="plans_source_model">Model</string>

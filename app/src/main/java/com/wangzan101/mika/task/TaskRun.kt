@@ -33,6 +33,7 @@ import com.wangzan101.mika.core.agent.TaskStages
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.assembly.toolDispatcher
+import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.core.run.ChildAgentRunner
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.core.run.record.RunEvent
@@ -209,6 +210,20 @@ class TaskRun(
     /** 条件检查运行时用户写的条件原文;对话和通知显示它,不显示生成的检查目标 [goal]。 */
     internal var triggerCondition: String? = null
     internal var preauthorizedCallNumber: String? = null
+    /** 小应用数据来源的 Run:只许写这个小应用(见 [com.wangzan101.mika.core.run.RunSpec.miniappScope]);别的为 null。 */
+    internal var miniappScope: String? = null
+    /** 为哪条数据来源跑(见 [com.wangzan101.mika.core.run.RunSpec.miniappFeed]);别的为 null。 */
+    internal var miniappFeed: String? = null
+    /**
+     * 小应用数据来源的 Run 给人看的那句(数据来源的名字,见 [com.wangzan101.mika.core.miniapp.Feeds.runTitle]);
+     * [goal] 是给无人在场的 Run 的,带着固定的英文收尾和小应用 id。别的为 null。
+     */
+    internal var feedTitle: String? = null
+    /**
+     * 给人看的用户那句:条件检查显示条件原文,数据来源的 Run 显示它的名字,别的显示 [goal](小应用页面填进来的值前后那对看不见的标记去掉,见 [PageValues])。
+     * 对话、通知、胶囊卡片、浏览器页内卡片、屏幕列表、远程查看都显示这一句,不显示 [goal]。
+     */
+    internal val shownGoal: String get() = triggerCondition ?: feedTitle ?: PageValues.plain(goal)
     internal var triggerThreadId: String? = null
     internal var mcpExternalId: String? = null
     internal var workflowAttemptId: String? = null
@@ -296,6 +311,7 @@ class TaskRun(
     /** 本任务生成并留在工作区里的图;结束时随这一轮存进对话。 */
     val photos: StateFlow<List<com.wangzan101.mika.core.agent.GeneratedPhoto>> get() = runState.photos
     val videos: StateFlow<List<com.wangzan101.mika.core.agent.GeneratedVideo>> get() = runState.videos
+    val miniapps: StateFlow<List<com.wangzan101.mika.core.miniapp.MiniAppMark>> get() = runState.miniapps
     val takeoverStage: StateFlow<Takeover.Stage> get() = runState.takeoverStage
     val frames: StateFlow<Bitmap?> get() = runState.frames
     /** 个人助手的缩略图只收本任务获准展示的手机画面。 */
@@ -610,6 +626,7 @@ class TaskRun(
     fun addSavedAudio(s: com.wangzan101.mika.core.model.SavedAudio) = runState.addSavedAudio(s)
 
     fun addVideo(v: com.wangzan101.mika.core.agent.GeneratedVideo) = runState.addVideo(v)
+    fun addMiniApp(m: com.wangzan101.mika.core.miniapp.MiniAppMark) = runState.addMiniApp(m)
 
     fun addSaved(s: com.wangzan101.mika.core.cap.image.SavedImage) = runState.addSaved(s)
 

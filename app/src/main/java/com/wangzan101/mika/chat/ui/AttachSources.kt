@@ -106,6 +106,33 @@ object AttachFiles {
      * 点开已发出的附件:从对话工作区(经文件闸门)复制一份到缓存里的 viewing/(先清掉上一次的),
      * 交给 App 里的查看页;看不了的类型交给系统里能打开它的 App。读不到时返回 false。
      */
+    /**
+     * 读已发出的附件的全部字节（经文件闸门），最多 [limit] 个；读不到或超了返回 null。
+     * 对话里的 .mikaapp「导入为小应用」用它。
+     */
+    suspend fun readSent(context: Context, conversationId: String, path: String, limit: Long): ByteArray? {
+        val rel = relative(path) ?: return null
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val dirs = SandboxDirs(context)
+                dirs.gate.openRead(dirs.workspace(WorkspaceResolver.resolveFor(context, conversationId)), rel).use { g ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0L
+                    val input = g.input()
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > limit) return@runCatching null
+                        out.write(buf, 0, n)
+                    }
+                    out.toByteArray()
+                }
+            }.onFailure { Log.w("AttachFiles", "read sent $path", it) }.getOrNull()
+        }
+    }
+
     suspend fun openSent(context: Context, conversationId: String, path: String): Boolean {
         val rel = relative(path) ?: return false
         val name = path.substringAfterLast('/')

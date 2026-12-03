@@ -49,7 +49,7 @@
     <string name="speech_doubao_provider">Volcengine · reconocimiento de voz</string>
     <string name="speech_doubao_model">Doubao ASR en streaming 2.0</string>
     <string name="speech_doubao_note">Volcengine · credenciales propias</string>
-    <string name="speech_doubao_missing">Configura las credenciales de voz de Doubao en Ajustes › Modelo › Voz a texto.</string>
+    <string name="speech_doubao_missing">Configura las credenciales de voz de Doubao en Ajustes › Modelo › Entrada de voz.</string>
     <string name="speech_doubao_new">Consola nueva</string>
     <string name="speech_doubao_legacy">Consola anterior</string>
     <string name="speech_doubao_enter_app">App ID de la aplicación de voz</string>
@@ -85,7 +85,7 @@
     <string name="speech_bailian_model_label">Modelo</string>
     <string name="speech_bailian_other_model">Otro</string>
     <string name="speech_bailian_privacy">Al guardar se conecta una vez con esta clave para comprobarla, sin enviar audio. Mientras mantienes pulsado para hablar, el audio va a Alibaba Cloud y se cobra por duración. La clave se guarda cifrada en este teléfono.</string>
-    <string name="speech_bailian_missing">Configura la clave de API de Bailian en Ajustes › Modelo › Voz a texto.</string>
+    <string name="speech_bailian_missing">Configura la clave de API de Bailian en Ajustes › Modelo › Entrada de voz.</string>
     <string name="speech_bailian_remove">Eliminar la clave de API guardada</string>
     <string name="speech_live_save">Conectar y usar</string>
     <string name="speech_live_testing">Conectando…</string>

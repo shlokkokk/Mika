@@ -108,8 +108,8 @@
     <string name="net_proxy_container_only">https:// 代理只给「文件与计算环境」里的命令用，Mika 自己的连接照旧直连。想全部走代理，请用 http:// 或 socks5://。</string>
     <string name="net_proxy_browser_unsupported">这台手机的 WebView 不支持单独设代理，内置浏览器直连。</string>
     <string name="net_proxy_browser_socks_auth">内置浏览器用不了要账号密码的 SOCKS 代理，它直连。</string>
-    <string name="net_proxy_unreachable">连不上网络代理，或代理没有转发这个请求。请检查代理是否开着、设置 › 网络代理 里的地址是否正确。</string>
-    <string name="net_proxy_auth_failed">网络代理拒绝了账号或密码，请在 设置 › 网络代理 里检查。</string>
+    <string name="net_proxy_unreachable">连不上网络代理，或代理没有转发这个请求。请检查代理是否开着、设置 › 高级 › 网络代理 里的地址是否正确。</string>
+    <string name="net_proxy_auth_failed">网络代理拒绝了账号或密码，请在 设置 › 高级 › 网络代理 里检查。</string>
     <string name="sandbox_usage">已用空间</string>
     <string name="sandbox_usage_total">合计</string>
     <string name="sandbox_usage_runtime">运行环境</string>

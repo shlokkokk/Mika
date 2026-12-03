@@ -108,8 +108,8 @@
     <string name="net_proxy_container_only">Proksi https:// hanya dipakai oleh perintah di Berkas &amp; lingkungan komputasi; koneksi Mika sendiri tetap langsung. Pakai http:// atau socks5:// agar semuanya lewat proksi.</string>
     <string name="net_proxy_browser_unsupported">WebView di ponsel ini tidak mendukung proksi khusus aplikasi, jadi browser bawaan tersambung langsung.</string>
     <string name="net_proxy_browser_socks_auth">Browser bawaan tidak bisa memakai proksi SOCKS yang memerlukan nama pengguna dan sandi, jadi tersambung langsung.</string>
-    <string name="net_proxy_unreachable">Tidak bisa terhubung ke proksi jaringan, atau proksi tidak meneruskan permintaan. Pastikan proksi berjalan dan alamat di Pengaturan › Proksi jaringan sudah benar.</string>
-    <string name="net_proxy_auth_failed">Proksi jaringan menolak nama pengguna atau sandi. Periksa di Pengaturan › Proksi jaringan.</string>
+    <string name="net_proxy_unreachable">Tidak bisa terhubung ke proksi jaringan, atau proksi tidak meneruskan permintaan. Pastikan proksi berjalan dan alamat di Pengaturan › Lanjutan › Proksi jaringan sudah benar.</string>
+    <string name="net_proxy_auth_failed">Proksi jaringan menolak nama pengguna atau sandi. Periksa di Pengaturan › Lanjutan › Proksi jaringan.</string>
     <string name="sandbox_usage">Ruang terpakai</string>
     <string name="sandbox_usage_total">Total</string>
     <string name="sandbox_usage_runtime">Runtime</string>

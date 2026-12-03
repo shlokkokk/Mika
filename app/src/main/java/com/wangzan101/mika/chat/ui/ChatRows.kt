@@ -36,6 +36,7 @@ internal fun chatItemKeys(
         if (ex.deskReply != null) {
             if (ex.goal.isNotEmpty()) add("u$index")
             add("r$index")
+            if (ex.miniapps.isNotEmpty()) add("ma$index")
             if (ex.files.isNotEmpty()) add("f$index")
             return@forEachIndexed
         }
@@ -51,6 +52,7 @@ internal fun chatItemKeys(
         if (!ex.draft.isNullOrBlank()) add("d$index")
         add("r$index")
         if (KeptRow.of(ex, kept) != null) add("k$index")
+        if (ex.miniapps.isNotEmpty()) add("ma$index")
         if (ex.files.isNotEmpty()) add("f$index")
         if (ex.runId != null && (ex.memoryNotes.isNotEmpty() || ex.skillNotes.isNotEmpty())) add("m$index")
         if (phoneSetupRow == index) add("ps$index")

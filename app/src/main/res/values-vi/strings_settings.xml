@@ -108,8 +108,8 @@
     <string name="net_proxy_container_only">Proxy https:// chỉ được các lệnh trong Tệp &amp; môi trường tính toán dùng; kết nối riêng của Mika vẫn trực tiếp. Dùng http:// hoặc socks5:// để bao phủ mọi thứ.</string>
     <string name="net_proxy_browser_unsupported">WebView của điện thoại này không thể dùng proxy riêng, nên trình duyệt trong ứng dụng kết nối trực tiếp.</string>
     <string name="net_proxy_browser_socks_auth">Trình duyệt trong ứng dụng không thể dùng proxy SOCKS cần tên người dùng và mật khẩu, nên nó kết nối trực tiếp.</string>
-    <string name="net_proxy_unreachable">Không thể tới proxy mạng, hoặc nó không chuyển tiếp yêu cầu. Kiểm tra proxy đang chạy và địa chỉ trong Cài đặt › Proxy mạng là đúng.</string>
-    <string name="net_proxy_auth_failed">Proxy mạng đã từ chối tên người dùng hoặc mật khẩu. Kiểm tra chúng trong Cài đặt › Proxy mạng.</string>
+    <string name="net_proxy_unreachable">Không thể tới proxy mạng, hoặc nó không chuyển tiếp yêu cầu. Kiểm tra proxy đang chạy và địa chỉ trong Cài đặt › Nâng cao › Proxy mạng là đúng.</string>
+    <string name="net_proxy_auth_failed">Proxy mạng đã từ chối tên người dùng hoặc mật khẩu. Kiểm tra chúng trong Cài đặt › Nâng cao › Proxy mạng.</string>
     <string name="sandbox_usage">Dung lượng đã dùng</string>
     <string name="sandbox_usage_total">Tổng</string>
     <string name="sandbox_usage_runtime">Môi trường chạy</string>

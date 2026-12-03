@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 5011961c26fb -->
+<!-- translated-from: README.md @ b5cd66d16d9a -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -74,9 +74,10 @@ Söylemen yeterli. Aşağıdakilerin hepsi bir test telefonundan gerçek ekran k
 - **Web**: "İnsanların bu kulaklıklar hakkında ne dediğine bak, artılarını ve eksilerini özetle", "Bu makalenin PDF'ini indir ve Türkçeye çevir" <sub>(yerleşik, masaüstü sınıfı bir tarayıcı: oturumunu açık tutar, indirir ve yükler)</sub>
 - **Dosyalar**: "Bu kaydı yazıya dök ve toplantı notuna çevir", "Bu ekran görüntülerindeki tabloları tek bir Excel tablosunda birleştir" <sub>(her sohbetin Python, Node ve shell çalıştıran bir Linux sandbox'ı var)</sub>
 - **Üret**: bir fotoğraf gönder, "arka planı bir plajla değiştir"; "bu fotoğraftan 5 saniyelik bir video yap" <sub>(görseller OpenAI veya Gemini ile, videolar Volcengine Ark Seedance ile, hepsi kendi anahtarınla)</sub>
-- **Aramalar**: "Tamirciyi ara ve yarın klimayı tamire saat kaçta gelebileceğini sor"; bir aramadan sonra takip mesajı taslağı hazırla <sub>(OpenAI Realtime veya Volcengine Ark Doubao ile gerçek zamanlı ses)</sub>
+- **Aramalar**: "Tamirciyi ara ve yarın klimayı tamire saat kaçta gelebileceğini sor"; bir aramadan sonra takip mesajı taslağı hazırla <sub>(Standart modda konuşma tanıma → sohbet modeliniz → konuşma sentezi, istediğiniz modellerle; ya da OpenAI Realtime veya Volcengine Ark Doubao ile Gerçek zamanlı mod)</sub>
 - **Telefon verileri**: "Yarınki toplantıyı 4'e al ve davet edilen herkese mesaj at", "Az önceki doğrulama kodu neydi?", "Rahatsız Etmeyin'i aç ve yarın 7'de kapat" <sub>(silmeden ya da mesaj atmadan önce sana sorar)</sub>
 - **Otomasyon**: "Bu alışveriş uygulamalarında günlük girişlerimi yap, bundan sonra da her gün 8'de", "Bunun fiyatı 50 dolardan fazla düşünce bana haber ver"
+- **Mini uygulamalar**: "Bana su içme takipçisi yap", "Bu hafta ne kadar su içtim?" <sub>(Mika'nın sohbette yaptığı küçük araçlar; her birinin kendi verisi ve ekranı var, zamanlanmış görevler ve hatırlatıcılar da bunlara kayıt ekleyebilir)</sub>
 
 ## Her yerden çağır
 
@@ -141,7 +142,7 @@ Anahtar kullanmadan bir ChatGPT (Plus / Pro), xAI / Grok veya OpenRouter hesabı
 
 ## Hangi telefonlar
 
-Sohbet, web ve dosyalar Android 10'dan itibaren çalışır; uygulamaları kullanmak için Android 12 gerekir ve **Android 14+ önerilir**. Telefonunun yeterli olup olmadığından emin değil misin? Settings › Recovery & repair › **Compatibility self-check** (Ayarlar › Kurtarma ve onarım › Uyumluluk öz kontrolü) çalıştır: yaklaşık bir dakika sürer ve sonuçları tek dokunuşla [bize gönderebilirsin](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml).
+Sohbet, web ve dosyalar Android 10'dan itibaren çalışır; uygulamaları kullanmak için Android 12 gerekir ve **Android 14+ önerilir**. Telefonunun yeterli olup olmadığından emin değil misin? Settings › Advanced › Recovery & repair › **Compatibility self-check** (Ayarlar › Kurtarma ve onarım › Uyumluluk öz kontrolü) çalıştır: yaklaşık bir dakika sürer ve sonuçları tek dokunuşla [bize gönderebilirsin](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml).
 
 <details>
 <summary>Ayrıntılı gereksinimler</summary>
@@ -157,7 +158,7 @@ Sohbet, web ve dosyalar Android 10'dan itibaren çalışır; uygulamaları kulla
 
 ## Gizlilik ve güvenlik
 
-- **Mika sunucusu yok**: söylediklerin ve ekranındakiler yalnızca kurduğun model sağlayıcısına gider; API anahtarları ve anılar telefonda şifreli saklanır, sohbetler ve çalışma kayıtları cihazda kalır, güncelleme kontrolleri yalnızca GitHub'a bağlanır.
+- **Mika sunucusu yok**: söylediklerin ve ekranındakiler yalnızca kurduğun model sağlayıcısına gider; API anahtarları ve anılar telefonda şifreli saklanır, sohbetler ve çalışma kayıtları cihazda kalır, güncelleme kontrolleri yalnızca GitHub'a ve Hakkında'da listelenen güncelleme aynalarına bağlanır (varsayılan olarak açık; düzenleyebilir ya da kapatabilirsin).
 - Hafıza yalnızca açıkça söylediğin tercihleri ve iş yapma biçimlerini tutar; bunları görebilir, düzenleyebilir ya da silebilirsin. Şifreler, doğrulama kodları ve kart numaraları asla saklanmaz.
 - Üçüncü taraf uygulamaları ve web sitelerini otomatik olarak kullanmak onların kullanım koşullarına aykırı olabilir, bu yüzden kendi muhakemeni kullan. Önemli işler için Sorma modunu kullan ve sonuçları kontrol et ([sorumluluk reddi](../disclaimer.en.md)).
 
@@ -172,7 +173,7 @@ Sohbet, web ve dosyalar Android 10'dan itibaren çalışır; uygulamaları kulla
 
 **Kendi bilgisayarımda çalışan bir modeli kullanabilir miyim?** Evet: sağlayıcı olarak "Custom" seç ve yerel ağındaki adresini gir.
 
-**Uygulama Türkçe mi?** Evet. Uygulama arayüzü Türkçe, İngilizce, Arapça, Farsça, Basitleştirilmiş Çince, Geleneksel Çince, Japonca, Korece, İspanyolca, Portekizce, Rusça, Endonezce ve Vietnamca dillerinde; sistem dilini izler ve Settings › Language (Ayarlar › Dil) bölümünden değiştirilebilir. Yerleşik uygulama ve web sitesi bilgisi Çince yazılmış, ama bu seni sınırlamaz: model onu rahatça okur ve sen Mika ile Türkçe konuşabilirsin.
+**Uygulama Türkçe mi?** Evet. Uygulama arayüzü Türkçe, İngilizce, Arapça, Farsça, Basitleştirilmiş Çince, Geleneksel Çince, Japonca, Korece, İspanyolca, Portekizce, Rusça, Endonezce ve Vietnamca dillerinde; sistem dilini izler ve Settings › Language & appearance (Ayarlar › Dil ve görünüm) bölümünden değiştirilebilir. Yerleşik uygulama ve web sitesi bilgisi Çince yazılmış, ama bu seni sınırlamaz: model onu rahatça okur ve sen Mika ile Türkçe konuşabilirsin.
 
 **Güncellemeler nereden geliyor?** Yalnızca bu reponun [Releases](https://github.com/wangzan101/Mika/releases) sayfasından; uygulama içinde About › Check for updates (Hakkında › Güncellemeleri kontrol et) bölümünden de yükseltebilirsin.
 

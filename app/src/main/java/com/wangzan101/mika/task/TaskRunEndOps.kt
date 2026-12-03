@@ -193,7 +193,7 @@ internal fun TaskService.recordTurn(store: ConversationStore, run: TaskRun, end:
     videos: List<com.wangzan101.mika.core.agent.GeneratedVideo> = emptyList(),
     steers: List<String> = emptyList(), groups: List<String> = emptyList(), interrupted: List<String> = emptyList(),
     finished: List<String> = emptyList()) {
-    val goal = run.triggerCondition ?: run.goal
+    val goal = run.shownGoal
     val turn = when (end) {
         // 没核对过的(聊天、回答里没有可核对的值)和核实过的一样记成 succeeded;核对过却没能核实的才记 unverified
         is TaskState.Succeeded -> if (end.doubtful) Turn(goal, end.answer, "unverified", end.note, unconfirmed = end.unconfirmed, verified = false)
@@ -202,7 +202,7 @@ internal fun TaskService.recordTurn(store: ConversationStore, run: TaskRun, end:
         TaskState.Cancelled -> Turn(goal, Conversation.CANCELLED_OUTCOME, "cancelled", outcomeSystemType = "task_cancelled")
         else -> return
     }.copy(runId = runId, remoteTaskId = run.mcpExternalId, steers = steers, groups = groups, interruptedReplies = interrupted, finishedReplies = finished,
-        audios = audios, photos = photos, videos = videos)
+        audios = audios, photos = photos, videos = videos, miniapps = run.miniapps.value)
         // 这一轮留下了一页:记下站点(已经关了的连同原因),对话页那一轮下面据此显示
         .let { t -> keeper.recordFor(runId)?.let { (host, closed) -> t.copy(keptPage = host, keptPageClosed = closed) } ?: t }
     runCatching { store.append(run.conversationId, turn, files) }.onFailure { Log.w(TAG, "could not save conversation turn", it) }

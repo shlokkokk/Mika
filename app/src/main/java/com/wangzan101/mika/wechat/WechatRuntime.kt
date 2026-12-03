@@ -8,6 +8,8 @@ import android.util.Log
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.channel.ChannelRuntime
+import com.wangzan101.mika.channel.startChannelService
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.core.action.ConfirmChoice
 import com.wangzan101.mika.core.net.NetProxy
@@ -52,7 +54,7 @@ class WechatRuntime(
     private val context: Context,
     val store: WechatStore,
     client: OkHttpClient? = null,
-) {
+) : ChannelRuntime {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val http = client ?: NetProxy.shared.client(OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS).writeTimeout(20, TimeUnit.SECONDS)
@@ -83,7 +85,7 @@ class WechatRuntime(
             }
         }, com.wangzan101.mika.settings.MikaPause.get(context))
 
-    val channel = WechatChannel(store, api,
+    override val channel = WechatChannel(store, api,
         activeAsk = { threadId -> app.taskState.run(threadId)?.activeAsk },
         imageFiles = androidWechatImages(context, api),
         imageFailureText = { tr(R.string.wechat_image_receive_failed) },
@@ -100,7 +102,9 @@ class WechatRuntime(
     val state: StateFlow<WechatConnectionState> = _state.asStateFlow()
     val allowUnlock: StateFlow<Boolean> = store.allowUnlock
 
-    fun channelFor(id: String) = channel.takeIf { id == WechatChannel.ID }
+    override val service = WechatService::class.java
+    override val remoteUnlock = true
+    override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
     fun acknowledge(messageId: String) = store.acknowledge(messageId)
 
     @Synchronized fun sync(): Boolean {
@@ -122,20 +126,21 @@ class WechatRuntime(
         return true
     }
 
-    @Synchronized fun stop() {
+    @Synchronized override fun stop() {
         monitor?.cancel()
         monitor = null
         registration?.close()
         registration = null
         network.stop()
-        _state.value = if (store.account() == null) WechatConnectionState.NeedsBinding else WechatConnectionState.Off
+        // 凭证失效时已改成「需要重新绑定」;服务随后销毁再调到这里,别把它盖回「已关闭」
+        _state.value = if (store.account() == null || _state.value == WechatConnectionState.NeedsBinding)
+            WechatConnectionState.NeedsBinding else WechatConnectionState.Off
     }
 
-    fun ensureRunning() {
+    override fun ensureRunning() {
         if (FeatureFlags.get(context).quitRequested() || !store.enabled() || store.account() == null) return
         _state.value = WechatConnectionState.Connecting
-        runCatching { context.startForegroundService(Intent(context, WechatService::class.java)) }
-            .onFailure { _state.value = WechatConnectionState.Failed(it.message ?: it::class.simpleName.orEmpty()) }
+        context.startChannelService(service) { _state.value = WechatConnectionState.Failed(it.message ?: it::class.simpleName.orEmpty()) }
     }
 
     fun setEnabled(enabled: Boolean) {

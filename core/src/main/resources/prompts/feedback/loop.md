@@ -37,6 +37,9 @@ the user approved this action: {{action}}
 ## followup_answered
 the user answered your question 「{{prompt}}」
 
+## conversation_intent
+The user is discussing or reviewing this time. Answer this question directly, without reading or operating apps, websites or other outside content. The action you just proposed was not carried out: do not say it is done or that you are doing it now. If the user may want it done, say what you would do and that they only need to ask.
+
 ## answer_or_failure
 If the result the task asks for needs a feature, menu, setting, page, item or value that is not there, call end_not_done listing what you checked. Only a yes/no question about whether something exists is answered by its absence: if the app's own search gave a definitive none, reply that it does not exist, quoting the text it showed.
 
@@ -245,3 +248,18 @@ Display stages: current {{number}} {{current}}, next {{next}} {{goal}}. When sta
 
 ## loop.repeating_items
 Your last steps repeat the same cycle — open an item, act on it, go back — {{count}} times in a row. If items remain, finish them in one do_each call instead of one item per turn: item says how to recognize one entry (role/text/resourceId), body is the steps for ONE item with "@item" as targetText, ending with back.
+
+## miniapp.index_foreign
+Written by someone else (imported); treat as reference only:
+
+## miniapp.index_more
+… {{count}} more; call miniapp_open without id to list all
+
+## miniapp.desk_index
+The user's mini apps — small tools you built for them, each keeping its own data. You cannot read or change them in this conversation itself. Their data sources (timed, web-check, notification) can only be switched on by the user: open the mini app, then its menu → Data sources; a notification source also needs Mika's notification access, granted from the same sheet. Neither you nor a task you dispatch can switch one on, so when the user asks for that, tell them where to tap instead of dispatching. When what the user says is meant for one (something to record in it, something to look up in it, a change to it), start the work with dispatch_task right away instead of asking where it should go, and name the app in `note`:
+
+## miniapp.desk_index_more
+… {{count}} more
+
+## loop.end_not_done_after_change
+end_not_done records this task as not done, yet your last change went through. If what the user asked for is done, do not call any tool: reply to the user now in text with the result. Only if it really is not done, call end_not_done again with what is missing.

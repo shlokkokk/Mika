@@ -112,8 +112,8 @@
     <string name="net_proxy_container_only">https:// proxy\'leri yalnızca Dosyalar ve bilgi işlem ortamındaki komutlar tarafından kullanılır; Mika\'nın kendi bağlantıları doğrudan kalır. Her şeyi kapsamak için http:// veya socks5:// kullanın.</string>
     <string name="net_proxy_browser_unsupported">Bu telefonun WebView\'i ayrı bir proxy kullanamaz, bu yüzden uygulama içi tarayıcı doğrudan bağlanır.</string>
     <string name="net_proxy_browser_socks_auth">Uygulama içi tarayıcı, kullanıcı adı ve parola gerektiren bir SOCKS proxy\'sini kullanamaz, bu yüzden doğrudan bağlanır.</string>
-    <string name="net_proxy_unreachable">Ağ proxy\'sine ulaşılamadı veya isteği iletmedi. Proxy\'nin çalıştığını ve Ayarlar › Ağ proxy\'sindeki adresin doğru olduğunu kontrol edin.</string>
-    <string name="net_proxy_auth_failed">Ağ proxy\'si kullanıcı adını veya parolayı reddetti. Bunları Ayarlar › Ağ proxy\'sinde kontrol edin.</string>
+    <string name="net_proxy_unreachable">Ağ proxy\'sine ulaşılamadı veya isteği iletmedi. Proxy\'nin çalıştığını ve Ayarlar › Gelişmiş › Ağ proxy\'sindeki adresin doğru olduğunu kontrol edin.</string>
+    <string name="net_proxy_auth_failed">Ağ proxy\'si kullanıcı adını veya parolayı reddetti. Bunları Ayarlar › Gelişmiş › Ağ proxy\'sinde kontrol edin.</string>
     <string name="sandbox_usage">Kullanılan alan</string>
     <string name="sandbox_usage_total">Toplam</string>
     <string name="sandbox_usage_runtime">Çalışma zamanı</string>
