@@ -49,7 +49,7 @@
     <string name="speech_doubao_provider">Volcengine · 音声認識</string>
     <string name="speech_doubao_model">Doubao ストリーミング音声認識 2.0</string>
     <string name="speech_doubao_note">Volcengine · 専用の認証情報</string>
-    <string name="speech_doubao_missing">設定 › モデル › 音声文字変換 で Doubao 音声の認証情報を設定してください。</string>
+    <string name="speech_doubao_missing">設定 › モデル › 音声入力 で Doubao 音声の認証情報を設定してください。</string>
     <string name="speech_doubao_new">新しいコンソール</string>
     <string name="speech_doubao_legacy">旧コンソール</string>
     <string name="speech_doubao_enter_app">音声アプリの App ID</string>
@@ -85,7 +85,7 @@
     <string name="speech_bailian_model_label">モデル</string>
     <string name="speech_bailian_other_model">その他</string>
     <string name="speech_bailian_privacy">保存時にこのキーで一度接続して確認します（音声は送りません）。押して話している間、音声は Alibaba Cloud に送られ、時間に応じて課金されます。キーはこの端末で暗号化して保存されます。</string>
-    <string name="speech_bailian_missing">設定 › モデル › 音声文字変換 で Bailian の API キーを設定してください。</string>
+    <string name="speech_bailian_missing">設定 › モデル › 音声入力 で Bailian の API キーを設定してください。</string>
     <string name="speech_bailian_remove">保存した API キーを削除</string>
     <string name="speech_live_save">接続して使う</string>
     <string name="speech_live_testing">接続中…</string>

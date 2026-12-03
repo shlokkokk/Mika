@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.miniapp.MiniAppActivity
+import com.wangzan101.mika.miniapp.MiniApps
 import com.wangzan101.mika.chat.ui.ChatCopy
 import com.wangzan101.mika.settings.RecommendedTask
 import com.wangzan101.mika.cap.phone.a11y.OverlayPlacement
@@ -17,6 +19,8 @@ import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // 胶囊:扇形入口的开、关、摆窗口
 
@@ -94,6 +98,8 @@ internal fun CapsuleController.openArc() {
     arcClosing = false
     wake()
     syncWindowVisibility()
+    // 钉着的小应用可能改了名、删了:后台重读一次,读完扇形还开着就按新的重拼
+    refreshMiniApps()
 }
 
 /**
@@ -133,7 +139,7 @@ internal fun CapsuleController.layoutArc(): Boolean {
     val w = arcWindow ?: return false
     val screen = windowOn?.overlays()?.area() ?: return false
     val a = area() ?: return false
-    val items = CapsuleLauncher.items(v, statusTitle(v), flags.capsuleSlots(), savedTasks(), canTalk = canTalk())
+    val items = CapsuleLauncher.items(v, statusTitle(v), flags.capsuleSlots(), savedTasks(), canTalk = canTalk(), miniApps = miniAppNames)
     val room = room()
     val density = context.resources.displayMetrics.density
     val side = dock.side
@@ -209,7 +215,7 @@ internal fun CapsuleController.onArcItem(item: ArcItem) {
         null -> item is ArcItem.Status
         LaunchEntry.AskScreen, LaunchEntry.Type, LaunchEntry.NewChat, LaunchEntry.Favorites -> true
         LaunchEntry.Saved -> saved != null && CapsuleLauncher.savedAction(saved) == SavedAction.Fill
-        LaunchEntry.Talk, LaunchEntry.VoiceCall, LaunchEntry.Teach, LaunchEntry.OpenMika -> false
+        LaunchEntry.Talk, LaunchEntry.VoiceCall, LaunchEntry.Teach, LaunchEntry.OpenMika, LaunchEntry.MiniApp -> false
     }
     // 先立起 launching:扇形一收起胶囊就要回来,这一下它得接着让开
     if (toCard) launching = true
@@ -237,7 +243,33 @@ internal fun CapsuleController.onArcItem(item: ArcItem) {
             LaunchEntry.VoiceCall -> actions.voiceChat()
             LaunchEntry.Teach -> openTeach()
             LaunchEntry.OpenMika -> open(null)
+            LaunchEntry.MiniApp -> openMiniApp(item.slot.taskId)
         }
+    }
+}
+
+/**
+ * 钉在四格里的小应用:打开它的界面(另起一个任务,和 Mika 主界面分开)。
+ * 小应用已经删了时由界面自己提示「不在了」并关掉。
+ */
+private fun CapsuleController.openMiniApp(id: String?) {
+    if (id == null) return
+    MiniAppActivity.open(context, id)
+}
+
+/**
+ * 后台重读钉在四格里的小应用的名字([CapsuleController.miniAppNames]);四格里没有小应用时不读盘。
+ * 读到的和原来不一样、扇形还开着(不在收起)时按新的重拼。读不出时保留原来的。
+ */
+internal fun CapsuleController.refreshMiniApps() {
+    if (flags.capsuleSlots().none { it.entry == LaunchEntry.MiniApp }) return
+    scope.launch {
+        val names = withContext(Dispatchers.IO) {
+            runCatching { MiniApps.get(context).store.list().associate { it.id to it.name } }.getOrNull()
+        } ?: return@launch
+        if (names == miniAppNames) return@launch
+        miniAppNames = names
+        if (arcOpen && !arcClosing) layoutArc()
     }
 }
 

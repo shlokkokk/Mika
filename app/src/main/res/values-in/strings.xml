@@ -49,7 +49,7 @@
     <string name="speech_doubao_provider">Volcengine · pengenalan suara</string>
     <string name="speech_doubao_model">Doubao ASR streaming 2.0</string>
     <string name="speech_doubao_note">Volcengine · kredensial tersendiri</string>
-    <string name="speech_doubao_missing">Atur kredensial suara Doubao di Pengaturan › Model › Ucapan ke teks.</string>
+    <string name="speech_doubao_missing">Atur kredensial suara Doubao di Pengaturan › Model › Input suara.</string>
     <string name="speech_doubao_new">Konsol baru</string>
     <string name="speech_doubao_legacy">Konsol lama</string>
     <string name="speech_doubao_enter_app">App ID aplikasi suara</string>
@@ -85,7 +85,7 @@
     <string name="speech_bailian_model_label">Model</string>
     <string name="speech_bailian_other_model">Lainnya</string>
     <string name="speech_bailian_privacy">Saat menyimpan, aplikasi terhubung sekali dengan kunci ini untuk memeriksa tanpa mengirim suara. Selama Anda menahan untuk berbicara, suara dikirim ke Alibaba Cloud dan ditagih berdasarkan durasi. Kunci disimpan terenkripsi di ponsel ini.</string>
-    <string name="speech_bailian_missing">Atur kunci API Bailian di Pengaturan › Model › Ucapan ke teks.</string>
+    <string name="speech_bailian_missing">Atur kunci API Bailian di Pengaturan › Model › Input suara.</string>
     <string name="speech_bailian_remove">Hapus kunci API tersimpan</string>
     <string name="speech_live_save">Hubungkan dan gunakan</string>
     <string name="speech_live_testing">Menghubungkan…</string>

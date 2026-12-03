@@ -66,7 +66,7 @@
     <string name="speech_doubao_provider">Volcengine · konuşma tanıma</string>
     <string name="speech_doubao_model">Doubao akışlı ASR 2.0</string>
     <string name="speech_doubao_note">Volcengine · ayrı konuşma kimlik bilgileri</string>
-    <string name="speech_doubao_missing">Doubao konuşma kimlik bilgilerini Ayarlar › Model › Konuşmadan yazıya bölümünde yapılandırın.</string>
+    <string name="speech_doubao_missing">Doubao konuşma kimlik bilgilerini Ayarlar › Model › Sesle giriş bölümünde yapılandırın.</string>
     <string name="speech_doubao_new">Yeni konsol</string>
     <string name="speech_doubao_legacy">Eski konsol</string>
     <string name="speech_doubao_enter_app">Konuşma uygulama kimliği</string>
@@ -102,7 +102,7 @@
     <string name="speech_bailian_model_label">Model</string>
     <string name="speech_bailian_other_model">Diğer</string>
     <string name="speech_bailian_privacy">Kaydetme, ses göndermeden anahtarı bir kez denetlemek için bağlanır. Konuşmak için basılı tutarken ses Alibaba Cloud\'a gider ve süreye göre ücretlendirilir. Anahtar bu telefonda şifrelenir.</string>
-    <string name="speech_bailian_missing">Bailian API anahtarını Ayarlar › Model › Konuşmadan yazıya bölümünde ayarlayın.</string>
+    <string name="speech_bailian_missing">Bailian API anahtarını Ayarlar › Model › Sesle giriş bölümünde ayarlayın.</string>
     <string name="speech_bailian_remove">Kayıtlı API anahtarını kaldır</string>
     <string name="speech_live_save">Bağlan ve kullan</string>
     <string name="speech_live_testing">Bağlanıyor…</string>

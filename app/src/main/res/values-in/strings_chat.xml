@@ -91,6 +91,9 @@
     <plurals name="drawer_delete_schedules">
         <item quantity="other">%1$d tugas terjadwal di obrolan ini akan dipertahankan.</item>
     </plurals>
+    <plurals name="drawer_delete_children">
+        <item quantity="other">%1$d chat yang dibukanya untuk mengerjakan tugas akan tetap ada dan muncul di bilah samping.</item>
+    </plurals>
     <string name="drawer_select">Pilih</string>
     <string name="drawer_selected_count">%1$d dipilih</string>
     <string name="drawer_select_all">Pilih semua</string>
@@ -104,6 +107,9 @@
     </plurals>
     <plurals name="drawer_delete_many_schedules">
         <item quantity="other">%1$d tugas terjadwal di dalamnya akan dipertahankan.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_children">
+        <item quantity="other">%1$d chat yang dibuka chat-chat ini untuk mengerjakan tugas akan tetap ada dan muncul di bilah samping.</item>
     </plurals>
     <plurals name="drawer_delete_progress">
         <item quantity="other">Menghapus %1$d obrolan…</item>

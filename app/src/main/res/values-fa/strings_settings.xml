@@ -123,8 +123,8 @@
     <string name="net_proxy_container_only">پروکسی‌های https:// فقط برای دستورهای محیط فایل‌ها و پردازش استفاده می‌شوند و اتصال‌های خود میکا مستقیم می‌مانند. برای پوشش همهٔ اتصال‌ها از http:// یا socks5:// استفاده کنید.</string>
     <string name="net_proxy_browser_unsupported">WebView این گوشی نمی‌تواند از پروکسی جداگانه استفاده کند، بنابراین مرورگر داخلی مستقیم متصل می‌شود.</string>
     <string name="net_proxy_browser_socks_auth">مرورگر داخلی نمی‌تواند از پروکسی SOCKS نیازمند نام کاربری و گذرواژه استفاده کند، بنابراین مستقیم متصل می‌شود.</string>
-    <string name="net_proxy_unreachable">اتصال به پروکسی شبکه ممکن نشد یا پروکسی درخواست را منتقل نکرد. بررسی کنید پروکسی فعال باشد و نشانی آن در تنظیمات › پروکسی شبکه درست باشد.</string>
-    <string name="net_proxy_auth_failed">پروکسی شبکه نام کاربری یا گذرواژه را رد کرد. آن‌ها را در تنظیمات › پروکسی شبکه بررسی کنید.</string>
+    <string name="net_proxy_unreachable">اتصال به پروکسی شبکه ممکن نشد یا پروکسی درخواست را منتقل نکرد. بررسی کنید پروکسی فعال باشد و نشانی آن در تنظیمات › پیشرفته › پروکسی شبکه درست باشد.</string>
+    <string name="net_proxy_auth_failed">پروکسی شبکه نام کاربری یا گذرواژه را رد کرد. آن‌ها را در تنظیمات › پیشرفته › پروکسی شبکه بررسی کنید.</string>
     <string name="sandbox_usage">فضای مصرف‌شده</string>
     <string name="sandbox_usage_total">مجموع</string>
     <string name="sandbox_usage_runtime">محیط اجرا</string>

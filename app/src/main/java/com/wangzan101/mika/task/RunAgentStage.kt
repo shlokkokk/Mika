@@ -79,6 +79,15 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         }
     } else null
 
+    // 开局的小应用索引(设计稿 §10.2):用户在场的来源列全部、数据来源的 Run 只列它自己那个;绑定了小应用的对话后面接它的名片。
+    // 定时、条件检查不给(子任务的循环在 RunToolStage 里另建,也不给);读不出来就当没有,不挡任务
+    val miniAppIndex = if (com.wangzan101.mika.miniapp.MiniApps.indexWanted(provenance.origin, runSpec.miniappScope, conditionCheck)) {
+        withContext(Dispatchers.IO) {
+            runCatching { com.wangzan101.mika.miniapp.MiniApps.get(service).index(goal, conversationId, runSpec.miniappScope) }
+                .onFailure { Log.w(TAG, "could not build the mini app index", it) }.getOrNull()
+        }
+    } else null
+
     // 主模型及备援服务商都来自开局那一份快照；运行中改设置只影响下一次任务。
     val chainModels = m.mainFallbacks
     val chainProviderIds = m.mainProviderIds
@@ -116,6 +125,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         autonomous = runApproval.startedAutonomous,
         observed = observed,
         deskNote = brief,
+        miniapps = miniAppIndex,
         confirmTimeoutMs = TaskService.CONFIRM_TIMEOUT_MS,
         selfPackage = service.packageName,
         flags = speed,

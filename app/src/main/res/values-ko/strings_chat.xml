@@ -91,6 +91,9 @@
     <plurals name="drawer_delete_schedules">
         <item quantity="other">이 채팅의 예약 작업 %1$d개는 유지돼요.</item>
     </plurals>
+    <plurals name="drawer_delete_children">
+        <item quantity="other">이 채팅이 작업을 위해 연 채팅 %1$d개는 유지되며 삭제 후 사이드바에 표시됩니다.</item>
+    </plurals>
     <string name="drawer_select">선택</string>
     <string name="drawer_selected_count">%1$d개 선택됨</string>
     <string name="drawer_select_all">전체 선택</string>
@@ -104,6 +107,9 @@
     </plurals>
     <plurals name="drawer_delete_many_schedules">
         <item quantity="other">그 안의 예약 작업 %1$d개는 유지돼요.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_children">
+        <item quantity="other">이 채팅들이 작업을 위해 연 채팅 %1$d개는 유지되며 삭제 후 사이드바에 표시됩니다.</item>
     </plurals>
     <plurals name="drawer_delete_progress">
         <item quantity="other">채팅 %1$d개를 삭제하는 중…</item>

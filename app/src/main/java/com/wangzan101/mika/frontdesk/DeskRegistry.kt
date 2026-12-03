@@ -18,6 +18,7 @@ import com.wangzan101.mika.core.frontdesk.FrontDesk
 import com.wangzan101.mika.core.frontdesk.ReportPolicy
 import com.wangzan101.mika.core.frontdesk.deskBackground
 import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.miniapp.MiniApps
 import com.wangzan101.mika.task.SteerNote
 import com.wangzan101.mika.task.SteerState
 import com.wangzan101.mika.task.TaskRun
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.coroutines.CoroutineContext
 
@@ -49,6 +51,8 @@ class DeskRegistry(
     private val tasks: DeskTaskPort,
     private val sink: DeskSink,
     private val memory: suspend (String) -> String?,
+    /** 用户的小应用，每个一行名字和用处（按用户这句话排）；没有、总开关关着时为 null。 */
+    private val miniApps: suspend (String) -> String? = { null },
     private val clock: () -> Long = System::currentTimeMillis,
     context: CoroutineContext = Dispatchers.Default,
 ) {
@@ -73,6 +77,7 @@ class DeskRegistry(
             { app.memory.settings().switches.value.useMemory },
             { app.memory.store().let { it.reloadIfNeeded(); it.items.value } },
         )::recall,
+        miniApps = { said -> withContext(Dispatchers.IO) { MiniApps.get(app).deskIndex(said) } },
     )
 
     private val root = SupervisorJob()
@@ -98,9 +103,9 @@ class DeskRegistry(
         return DeskToolExecutor(tasks, entry.ledger, words, clock, conversationId) { entry.desk.track(it.taskId, it.title) }
     }
 
-    /** 每次调模型前给前台备的背景:这条会话的任务板和这句话的相关记忆。 */
+    /** 每次调模型前给前台备的背景:这条会话的任务板、这句话的相关记忆和用户的小应用。 */
     fun background(conversationId: String): DeskBackground =
-        deskBackground({ desk(conversationId).active.value }, memory)
+        deskBackground({ desk(conversationId).active.value }, memory, miniApps)
 
     /**
      * 运行 [runKey] 以 [end] 收尾时,是不是有一个前台此刻正跟着这次运行、会把这个结局说出来(页面开着在聊天里说,

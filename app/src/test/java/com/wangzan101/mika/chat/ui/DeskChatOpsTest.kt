@@ -29,6 +29,7 @@ import com.wangzan101.mika.core.frontdesk.FrontDesk
 import com.wangzan101.mika.core.frontdesk.LlmBrain
 import com.wangzan101.mika.core.frontdesk.ReplyContext
 import com.wangzan101.mika.core.frontdesk.ReportPolicy
+import com.wangzan101.mika.core.miniapp.MiniAppMark
 import com.wangzan101.mika.core.model.Capabilities
 import com.wangzan101.mika.core.model.Message
 import com.wangzan101.mika.core.model.ModelReply
@@ -409,6 +410,23 @@ class DeskChatOpsTest {
         runCurrent()
         assertTrue(brain.notices.isEmpty())
         assertEquals("child-2", h.sunk.single().second.event.taskId)
+    }
+
+    // 后台任务存了小应用、往小应用里写了一批:页面开着时那一行汇报也带上小应用卡片和「已记进…」(和在子对话里看到的一样)
+    @Test fun reportRowCarriesTheTasksMiniApps() = runTest {
+        val brain = ScriptBrain({ text, ctx -> ctx.callTool(DeskTools.DISPATCH, dispatch(text, "记账")) })
+        val h = harness(brain)
+        h.vm.pageShown(true)
+        h.vm.openConversation("c")
+        runCurrent()
+        assertTrue(h.vm.send("午饭 35", ok))
+        runCurrent()
+        val marks = listOf(MiniAppMark("ledger-3f9a", "账本"), MiniAppMark("ledger-3f9a", "账本", 3L))
+        h.store.append("child-1", Turn("午饭 35", "记好了", "succeeded", miniapps = marks))
+        h.port.states.getValue("child-1").value = TaskState.Succeeded("记好了")
+        runCurrent()
+        assertEquals(marks, h.vm.ui.value.exchanges.last().miniapps)
+        assertEquals(marks, h.store.turns("c").last().miniapps)
     }
 
     // 每条回答自动朗读:前台说完的那一句读一次,流式片段不读;后台结果写成的那一行、没办成时前台说的那一句也读

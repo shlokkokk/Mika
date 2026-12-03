@@ -49,7 +49,7 @@
     <string name="speech_doubao_provider">Volcengine · 음성 인식</string>
     <string name="speech_doubao_model">Doubao 스트리밍 음성 인식 2.0</string>
     <string name="speech_doubao_note">Volcengine · 전용 인증 정보</string>
-    <string name="speech_doubao_missing">설정 › 모델 › 음성 텍스트 변환에서 Doubao 음성 인증 정보를 설정해 주세요.</string>
+    <string name="speech_doubao_missing">설정 › 모델 › 음성 입력에서 Doubao 음성 인증 정보를 설정해 주세요.</string>
     <string name="speech_doubao_new">새 콘솔</string>
     <string name="speech_doubao_legacy">이전 콘솔</string>
     <string name="speech_doubao_enter_app">음성 앱 App ID</string>
@@ -85,7 +85,7 @@
     <string name="speech_bailian_model_label">모델</string>
     <string name="speech_bailian_other_model">기타</string>
     <string name="speech_bailian_privacy">저장할 때 이 키로 한 번 연결해 확인합니다(음성은 보내지 않음). 길게 눌러 말하는 동안 음성은 Alibaba Cloud로 전송되며 시간에 따라 요금이 부과됩니다. 키는 이 휴대폰에 암호화되어 저장됩니다.</string>
-    <string name="speech_bailian_missing">설정 › 모델 › 음성 텍스트 변환에서 Bailian API 키를 설정해 주세요.</string>
+    <string name="speech_bailian_missing">설정 › 모델 › 음성 입력에서 Bailian API 키를 설정해 주세요.</string>
     <string name="speech_bailian_remove">저장된 API 키 삭제</string>
     <string name="speech_live_save">연결하고 사용</string>
     <string name="speech_live_testing">연결 중…</string>

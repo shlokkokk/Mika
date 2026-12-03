@@ -108,8 +108,8 @@
     <string name="net_proxy_container_only">https:// のプロキシは「ファイルと計算環境」のコマンドだけに使われ、Mika 自身の接続は直接接続のままです。すべてに使うには http:// か socks5:// を指定してください。</string>
     <string name="net_proxy_browser_unsupported">このスマホの WebView はアプリ単位のプロキシに対応していないため、内蔵ブラウザは直接接続します。</string>
     <string name="net_proxy_browser_socks_auth">内蔵ブラウザはユーザー名とパスワードが必要な SOCKS プロキシを使えないため、直接接続します。</string>
-    <string name="net_proxy_unreachable">ネットワークプロキシに接続できないか、プロキシがリクエストを転送しませんでした。プロキシが動いているか、設定 › ネットワークプロキシ のアドレスが正しいか確認してください。</string>
-    <string name="net_proxy_auth_failed">ネットワークプロキシにユーザー名またはパスワードを拒否されました。設定 › ネットワークプロキシ で確認してください。</string>
+    <string name="net_proxy_unreachable">ネットワークプロキシに接続できないか、プロキシがリクエストを転送しませんでした。プロキシが動いているか、設定 › 詳細設定 › ネットワークプロキシ のアドレスが正しいか確認してください。</string>
+    <string name="net_proxy_auth_failed">ネットワークプロキシにユーザー名またはパスワードを拒否されました。設定 › 詳細設定 › ネットワークプロキシ で確認してください。</string>
     <string name="sandbox_usage">使用中の容量</string>
     <string name="sandbox_usage_total">合計</string>
     <string name="sandbox_usage_runtime">ランタイム</string>

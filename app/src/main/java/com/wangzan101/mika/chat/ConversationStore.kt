@@ -475,6 +475,19 @@ class ConversationStore(
     fun deskParent(id: String): String? =
         runCatching { deskParentFile(id).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()?.let(::safe)?.takeIf(String::isNotEmpty)
 
+    /**
+     * 前台对话 [parent] 派活开的子对话(存下来了、没删掉的)。删前台对话不连带删它们,它们回到对话列表里(见 [hiddenDeskChild]);
+     * 删除确认要照实写明会留下几个。
+     */
+    @Synchronized
+    fun deskChildren(parent: String): List<String> {
+        val p = safe(parent).ifEmpty { return emptyList() }
+        return dir.listFiles { f -> f.name.endsWith(DESK_PARENT_SUFFIX) }.orEmpty()
+            .filter { f -> runCatching { safe(f.readText().trim()) }.getOrNull() == p }
+            .map { it.name.removeSuffix(DESK_PARENT_SUFFIX) }
+            .filter { it !in deleted && file(it).isFile }
+    }
+
     /** 这个进程里派过活的前台对话:它的第一轮可能还没存下来,子对话照样藏在它下面。 */
     private val liveDeskParents = mutableSetOf<String>()
 
@@ -797,6 +810,7 @@ class ConversationStore(
                 audios = objects(o, "audios").mapNotNull(::audioOf),
                 photos = objects(o, "photos").mapNotNull(::photoOf),
                 videos = objects(o, "videos").mapNotNull(::videoOf),
+                miniapps = objects(o, "miniapps").mapNotNull(::miniAppOf),
                 verified = field("verified")?.toBooleanStrictOrNull(),
                 remoteTaskId = field("remoteTaskId"),
                 outcomeSystemType = field("outcomeSystemType"),
@@ -827,6 +841,11 @@ class ConversationStore(
     private fun photoOf(o: JsonObject): GeneratedPhoto? {
         val path = str(o, "path") ?: return null
         return GeneratedPhoto(path, str(o, "width")?.toIntOrNull() ?: 0, str(o, "height")?.toIntOrNull() ?: 0, str(o, "prompt"), str(o, "atMs")?.toLongOrNull())
+    }
+
+    private fun miniAppOf(o: JsonObject): com.wangzan101.mika.core.miniapp.MiniAppMark? {
+        val id = str(o, "id") ?: return null
+        return com.wangzan101.mika.core.miniapp.MiniAppMark(id, str(o, "name") ?: id, str(o, "batch")?.toLongOrNull())
     }
 
     private fun videoOf(o: JsonObject): com.wangzan101.mika.core.agent.GeneratedVideo? {
@@ -939,6 +958,9 @@ class ConversationStore(
                         v.prompt?.let { t -> put("prompt", t) }; v.atMs?.let { t -> put("atMs", t) }
                     }
                 }))
+                if (it.miniapps.isNotEmpty()) put("miniapps", JsonArray(it.miniapps.map { m ->
+                    buildJsonObject { put("id", m.id); put("name", m.name); m.batch?.let { b -> put("batch", b) } }
+                }))
                 if (it.skillNotes.isNotEmpty()) put("skillNotes", JsonArray(it.skillNotes.map { n ->
                     buildJsonObject { put("text", n.text); n.draftId?.let { d -> put("draftId", d) }; n.suspended?.let { x -> put("suspended", x) } }
                 }))
@@ -971,6 +993,7 @@ class ConversationStore(
         private const val MAX_PERSONA_HISTORY = 50
         /** 对话自己的运行设置；不是一轮对话，不进入列表、归档或导出。 */
         private const val SETTINGS_SUFFIX = ".settings.json"
+        private const val DESK_PARENT_SUFFIX = ".desk_parent"
     }
 
     // id 来自 newConversation 或外部传入,只留安全字符,免得拼出目录外的路径
@@ -983,7 +1006,7 @@ class ConversationStore(
     private fun restoreFile(id: String) = File(dir, "${safe(id)}.restored")
     private fun personaFile(id: String) = File(dir, "${safe(id)}.persona")
     private fun projectFile(id: String) = File(dir, "${safe(id)}.project")
-    private fun deskParentFile(id: String) = File(dir, "${safe(id)}.desk_parent")
+    private fun deskParentFile(id: String) = File(dir, "${safe(id)}$DESK_PARENT_SUFFIX")
     private fun settingsFile(id: String) = File(dir, "${safe(id)}$SETTINGS_SUFFIX")
 
     /** 用户此刻在哪个对话,见 [CurrentChat];不是 `.json`,不进 [list]。 */

@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 5011961c26fb -->
+<!-- translated-from: README.md @ b5cd66d16d9a -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -76,9 +76,10 @@ Bạn cũng có thể nói:
 - **Web**: "Xem mọi người nói gì về cặp tai nghe này và tóm tắt ưu điểm, nhược điểm", "Tải PDF của bài báo này và dịch sang tiếng Việt" <sub>(trình duyệt tích hợp đẳng cấp máy tính để bàn, giữ đăng nhập, tải xuống và tải lên)</sub>
 - **Tệp**: "Chép lại bản ghi âm này và biến nó thành biên bản cuộc họp", "Gộp các bảng trong những ảnh chụp màn hình này thành một bảng Excel" <sub>(mỗi cuộc trò chuyện có một sandbox Linux chạy Python, Node và shell)</sub>
 - **Sáng tạo**: gửi một tấm ảnh, "đổi phông nền thành bãi biển"; "làm một video 5 giây từ tấm ảnh này" <sub>(ảnh với OpenAI hoặc Gemini, video với Volcengine Ark Seedance, tất cả bằng khóa của riêng bạn)</sub>
-- **Cuộc gọi**: "Gọi cho thợ sửa và hỏi mai mấy giờ anh ấy qua sửa máy lạnh được"; sau cuộc gọi, soạn sẵn một tin nhắn tiếp nối <sub>(giọng nói thời gian thực với OpenAI Realtime hoặc Volcengine Ark Doubao)</sub>
+- **Cuộc gọi**: "Gọi cho thợ sửa và hỏi mai mấy giờ anh ấy qua sửa máy lạnh được"; sau cuộc gọi, soạn sẵn một tin nhắn tiếp nối <sub>(chế độ Tiêu chuẩn: nhận dạng giọng nói → mô hình chat của bạn → tổng hợp giọng nói, mô hình nào cũng được; hoặc Thời gian thực với OpenAI Realtime hoặc Volcengine Ark Doubao)</sub>
 - **Dữ liệu điện thoại**: "Dời cuộc họp ngày mai sang 4 giờ và nhắn tin cho mọi người được mời", "Mã xác minh vừa nãy là gì?", "Bật Không làm phiền và tắt nó lúc 7 giờ sáng mai" <sub>(hỏi bạn trước khi xóa hoặc nhắn tin)</sub>
 - **Tự động hóa**: "Điểm danh hằng ngày giúp tôi trong mấy ứng dụng mua sắm này, và từ giờ làm vào 8 giờ mỗi ngày", "Báo tôi khi món này giảm hơn 50 đô la"
+- **Ứng dụng mini**: "Làm cho tôi một app ghi lại lượng nước uống", "Tuần này tôi uống bao nhiêu nước rồi?" <sub>(công cụ nhỏ Mika làm ngay trong chat, mỗi cái có dữ liệu và giao diện riêng; tác vụ hẹn giờ và lời nhắc cũng ghi vào được)</sub>
 
 ## Gọi nó từ bất cứ đâu
 
@@ -143,7 +144,7 @@ Bạn cũng có thể bỏ qua khóa và đăng nhập bằng tài khoản ChatG
 
 ## Dùng được trên những điện thoại nào
 
-Trò chuyện, web và tệp chạy được từ Android 10; điều khiển ứng dụng cần Android 12, và **khuyến nghị Android 14+**. Không chắc điện thoại của bạn có đáp ứng được không? Chạy Settings › Recovery & repair › **Compatibility self-check** (Cài đặt › Khôi phục & sửa chữa › **Tự kiểm tra tương thích**): mất khoảng một phút, và bạn có thể [gửi kết quả cho chúng tôi](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml) chỉ với một chạm.
+Trò chuyện, web và tệp chạy được từ Android 10; điều khiển ứng dụng cần Android 12, và **khuyến nghị Android 14+**. Không chắc điện thoại của bạn có đáp ứng được không? Chạy Settings › Advanced › Recovery & repair › **Compatibility self-check** (Cài đặt › Khôi phục & sửa chữa › **Tự kiểm tra tương thích**): mất khoảng một phút, và bạn có thể [gửi kết quả cho chúng tôi](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml) chỉ với một chạm.
 
 <details>
 <summary>Yêu cầu chi tiết</summary>
@@ -159,7 +160,7 @@ Trò chuyện, web và tệp chạy được từ Android 10; điều khiển �
 
 ## Quyền riêng tư & an toàn
 
-- **Không có máy chủ Mika**: những gì bạn nói và những gì trên màn hình của bạn chỉ được gửi đến nhà cung cấp mô hình bạn đã thiết lập; khóa API và ký ức được lưu mã hóa trên điện thoại, các cuộc trò chuyện và bản ghi chạy tác vụ ở lại trên thiết bị, và việc kiểm tra cập nhật chỉ liên hệ GitHub.
+- **Không có máy chủ Mika**: những gì bạn nói và những gì trên màn hình của bạn chỉ được gửi đến nhà cung cấp mô hình bạn đã thiết lập; khóa API và ký ức được lưu mã hóa trên điện thoại, các cuộc trò chuyện và bản ghi chạy tác vụ ở lại trên thiết bị, và việc kiểm tra cập nhật chỉ liên hệ GitHub (và các máy chủ phản chiếu cập nhật liệt kê trong Giới thiệu; bật sẵn theo mặc định, bạn có thể sửa hoặc tắt).
 - Ký ức chỉ giữ những sở thích và cách làm việc mà bạn đã nói rõ, và bạn có thể xem, sửa hoặc xóa chúng; mật khẩu, mã xác minh và số thẻ không bao giờ được lưu.
 - Tự động điều khiển ứng dụng và trang web của bên thứ ba có thể vi phạm điều khoản dịch vụ của họ, vì vậy hãy tự cân nhắc. Với việc quan trọng, hãy dùng chế độ Ask và kiểm tra kết quả ([tuyên bố miễn trừ](../disclaimer.en.md)).
 
@@ -174,7 +175,7 @@ Trò chuyện, web và tệp chạy được từ Android 10; điều khiển �
 
 **Tôi có thể dùng mô hình chạy trên máy tính của mình không?** Có: chọn "Custom" làm nhà cung cấp và nhập địa chỉ của nó trong mạng nội bộ của bạn.
 
-**Ứng dụng có tiếng Việt không?** Có. Giao diện ứng dụng có tiếng Việt, tiếng Anh, tiếng Ả Rập, tiếng Ba Tư, tiếng Trung giản thể, tiếng Trung phồn thể, tiếng Nhật, tiếng Hàn, tiếng Tây Ban Nha, tiếng Bồ Đào Nha, tiếng Nga, tiếng Indonesia và tiếng Thổ Nhĩ Kỳ, đi theo ngôn ngữ hệ thống và đổi được trong Settings › Language (Cài đặt › Ngôn ngữ). Kiến thức tích hợp về ứng dụng và trang web được viết bằng tiếng Trung, nhưng điều đó không giới hạn bạn: mô hình đọc hiểu tốt, và bạn có thể nói chuyện với Mika bằng tiếng Việt.
+**Ứng dụng có tiếng Việt không?** Có. Giao diện ứng dụng có tiếng Việt, tiếng Anh, tiếng Ả Rập, tiếng Ba Tư, tiếng Trung giản thể, tiếng Trung phồn thể, tiếng Nhật, tiếng Hàn, tiếng Tây Ban Nha, tiếng Bồ Đào Nha, tiếng Nga, tiếng Indonesia và tiếng Thổ Nhĩ Kỳ, đi theo ngôn ngữ hệ thống và đổi được trong Settings › Language & appearance (Cài đặt › Ngôn ngữ & giao diện). Kiến thức tích hợp về ứng dụng và trang web được viết bằng tiếng Trung, nhưng điều đó không giới hạn bạn: mô hình đọc hiểu tốt, và bạn có thể nói chuyện với Mika bằng tiếng Việt.
 
 **Cập nhật đến từ đâu?** Chỉ từ [Releases](https://github.com/wangzan101/Mika/releases) của repo này; bạn cũng có thể nâng cấp trong ứng dụng từ About › Check for updates (Giới thiệu › Kiểm tra cập nhật).
 

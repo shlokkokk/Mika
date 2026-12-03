@@ -35,6 +35,7 @@ enum class Verb {
     AudioGenerate, AudioSave, AudioTranscribe, Speak,
     ImageGenerate, ImageEdit, ImageSave,
     VideoFrames, VideoInfo, VideoSave, VideoGenerate,
+    MiniAppOpen, MiniAppQuery, MiniAppRun, MiniAppUndo, MiniAppSave,
     RootCommand,
     CallState, CallDial, CallAnswer, CallHangup, CallTakeover,
     Wait, AskUser, RequestConfirmation, HandToUser, HandleObstacle, EndNotDone,

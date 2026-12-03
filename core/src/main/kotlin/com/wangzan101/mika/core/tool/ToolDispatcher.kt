@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.tool
 
 import com.wangzan101.mika.core.learn.knowledge.Link
+import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.core.learn.knowledge.KnowledgeEntry
 import com.wangzan101.mika.core.screen.observation.CORE_SOURCE
 import com.wangzan101.mika.core.screen.observation.ObsKind
@@ -101,8 +102,10 @@ class ToolDispatcher internal constructor(
      * 开局预先展开:上一轮用过的组([previous]),和能力按这次的话认为一定用得上的(带着工作区里的文件时的沙箱,见 [Capability.preload])。
      * 返回展开了的组。
      */
-    fun preload(task: String, previous: Collection<String>): List<String> =
-        capabilities.filter { it.folds && (it.id in previous || it.preload(task)) }.map { it.id }.filter(::expand)
+    fun preload(task: String, previous: Collection<String>): List<String> {
+        val words = PageValues.plain(task)
+        return capabilities.filter { it.folds && (it.id in previous || it.preload(words)) }.map { it.id }.filter(::expand)
+    }
 
     /** 用户这句话去掉各能力的说明(见 [Capability.userWords]);他这次打的字还要再去掉引用和附件行,见 [com.wangzan101.mika.core.agent.UserWords.typed]。 */
     fun userWords(text: String): String = capabilities.fold(text) { t, c -> c.userWords(t) }

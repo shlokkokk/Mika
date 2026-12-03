@@ -87,7 +87,7 @@ private val FIXED_RETRY = RetryPolicy(jitter = { 1.0 })
 class AgentLoopTest {
     /** 只有手机、展开了手机一组之后的系统提示词:几组的入口、交给用户的规矩、手机一段(去掉没提供的工具那几行)。 */
     private fun phoneOpenedPrompt(base: String) = listOf(
-        base, com.wangzan101.mika.core.capability.PromptEnv(setOf("phone_launch_app", "phone_set_alarm"), false).gate(SystemPrompt.read("groups")), SystemPrompt.read("handover"),
+        base, com.wangzan101.mika.core.capability.PromptEnv(setOf("phone_launch_app", "phone_set_alarm", "phone_system_command"), false).gate(SystemPrompt.read("groups")), SystemPrompt.read("handover"),
         SystemPrompt.read("phone").lines().filterNot { "<!-- needs: phone_open_link -->" in it || "<!-- needs: phone_find_visually -->" in it || "<!-- needs: phone_sms_login -->" in it }.joinToString("\n"),
     ).joinToString("\n\n")
 
@@ -120,6 +120,16 @@ class AgentLoopTest {
         assertTrue(main.offeredTools.last().isEmpty())
         assertTrue(events.none { it is RunEvent.ToolResult })
         assertTrue(events.filterIsInstance<RunEvent.State>().any { it.name == "intent_gate" && it.detail == "Discuss" })
+    }
+
+    // 判成讨论时提议的调用没有执行:重问时说清这一点,回答里不能说「我来记」「已经发了」这种没发生的事(真机上「午饭花了 32 块」只回了「我来把这笔记到…」)
+    @Test fun discussionReAskSaysTheProposedActionWasNotCarriedOut() = runTest {
+        val main = FakeModel(tools(call("phone_list_apps")), finish("要我记下来吗？"))
+        val judge = FakeModel(finish("DISCUSS"))
+        AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", intentJudge = judge).run("午饭花了 32 块")
+        val notice = com.wangzan101.mika.core.prompt.Feedback["conversation_intent"]
+        assertTrue("not carried out" in notice)
+        assertTrue(main.requests.last().flatMap { it.parts }.filterIsInstance<Part.Text>().any { notice in it.text })
     }
 
     @Test fun typedIntentDecisionUsesExistingDiscussionGateAndIsRecorded() = runTest {

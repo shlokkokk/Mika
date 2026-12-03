@@ -5,6 +5,7 @@ import com.wangzan101.mika.core.agent.QuoteMessage
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.agent.AttachedPage
 import com.wangzan101.mika.core.cap.web.WebUrlPolicy
+import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.core.screen.user.UserScreenMessage
 import com.wangzan101.mika.chat.ui.AttachmentMessage
 import com.wangzan101.mika.chat.ui.ChatCopy
@@ -146,7 +147,7 @@ class ConversationSearch(
      * 第一项是用户这次打的字,可能是空串。
      */
     private fun shown(text: String): List<String> {
-        val paged = AttachedPage.parse(text)
+        val paged = AttachedPage.parse(PageValues.plain(text))
         val quoted = QuoteMessage.parse(paged.words)
         val attached = AttachmentLines.parse(quoted.words)
         val words = UserScreenMessage.parse(attached.words).words
