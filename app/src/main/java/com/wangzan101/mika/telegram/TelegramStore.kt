@@ -12,15 +12,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.UUID
 
-@Serializable
-data class PendingTelegramMessage(
-    val messageId: String,
-    val peer: ChannelPeer,
-    val text: String,
-    val replyToAskId: String? = null,
-    val imageFailure: Boolean = false,
-    val requireMatchingAsk: Boolean? = null,
-)
+typealias PendingTelegramMessage = com.wangzan101.mika.channel.PendingChannelMessage
 
 @Serializable
 data class SavedTelegramImage(val path: String, val bytes: Long, val sha256: String) : TelegramImageSource

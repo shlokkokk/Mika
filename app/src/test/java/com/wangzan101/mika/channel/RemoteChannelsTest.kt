@@ -37,6 +37,8 @@ class RemoteChannelsTest {
         override fun canUnlock(peer: ChannelPeer): Boolean { unlockAsks += peer; return allow }
         override fun ensureRunning() { starts++; if (failStart) error("background start refused") }
         override fun stop() { stops++; if (failStop) error("stop failed") }
+        override fun sync() = true
+        override fun setEnabled(enabled: Boolean) = Unit
     }
 
     private val a = FakeRuntime("a", WechatService::class.java, remoteUnlock = true, failStop = true, failStart = true)

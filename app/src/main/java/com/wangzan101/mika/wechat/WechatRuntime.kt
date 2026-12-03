@@ -9,15 +9,13 @@ import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.channel.ChannelRuntime
+import com.wangzan101.mika.channel.channelTaskGateway
 import com.wangzan101.mika.channel.startChannelService
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.core.action.ConfirmChoice
 import com.wangzan101.mika.core.net.NetProxy
-import com.wangzan101.mika.core.run.ChannelGateway
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.MemoryOwnerIdentity
-import com.wangzan101.mika.core.run.RunId
 import com.wangzan101.mika.core.cap.wechat.WechatAccount
 import com.wangzan101.mika.core.cap.wechat.WechatApi
 import com.wangzan101.mika.core.cap.wechat.WechatHttpException
@@ -62,28 +60,7 @@ class WechatRuntime(
     private val api = WechatApi(http, BuildConfig.VERSION_NAME)
     private val owners = MemoryOwnerIdentity()
     private val app get() = context.applicationContext as MikaApp
-    private val gateway = ChannelGateway(owners,
-        { threadId -> app.taskState.run(threadId)?.activeAsk },
-        object : ChannelGateway.Route {
-            override suspend fun newTask(peer: ChannelPeer, messageId: String, text: String) =
-                TaskService.startChannel(context, peer, messageId, text)
-
-            override suspend fun paused(peer: ChannelPeer, messageId: String) =
-                com.wangzan101.mika.task.replyPaused(app.outbox, channel, peer, messageId)
-
-            override suspend fun answer(threadId: String, askId: String, text: String): Boolean =
-                app.taskState.run(threadId)?.answerFromChannel(text, askId) == true
-
-            override suspend fun confirm(threadId: String, askId: String, choice: ConfirmChoice) = false
-            override suspend fun stop(runId: RunId) = TaskService.cancel(context, runId.value)
-            override suspend fun stopThread(peer: ChannelPeer, messageId: String, text: String) =
-                com.wangzan101.mika.task.replyStopped(app.outbox, channel, peer, messageId,
-                    TaskService.stopChannelThread(context, peer))
-            override suspend fun cancelAsk(threadId: String) {
-                val run = app.taskState.run(threadId) ?: return
-                run.activeAsk?.askId?.let(run::cancelAsk)
-            }
-        }, com.wangzan101.mika.settings.MikaPause.get(context))
+    private val gateway = channelTaskGateway(context, owners) { channel }
 
     override val channel = WechatChannel(store, api,
         activeAsk = { threadId -> app.taskState.run(threadId)?.activeAsk },
@@ -107,7 +84,7 @@ class WechatRuntime(
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
     fun acknowledge(messageId: String) = store.acknowledge(messageId)
 
-    @Synchronized fun sync(): Boolean {
+    @Synchronized override fun sync(): Boolean {
         if (FeatureFlags.get(context).quitRequested()) return false
         val account = store.account()
         if (!store.enabled() || account == null) {
@@ -143,7 +120,7 @@ class WechatRuntime(
         context.startChannelService(service) { _state.value = WechatConnectionState.Failed(it.message ?: it::class.simpleName.orEmpty()) }
     }
 
-    fun setEnabled(enabled: Boolean) {
+    override fun setEnabled(enabled: Boolean) {
         if (enabled) check(store.account() != null) { "Bind WeChat before enabling it" }
         store.setEnabled(enabled)
         if (enabled) ensureRunning() else {

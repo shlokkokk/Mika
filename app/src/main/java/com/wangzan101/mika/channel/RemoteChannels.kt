@@ -20,6 +20,10 @@ interface ChannelRuntime {
     fun canUnlock(peer: ChannelPeer): Boolean = false
     /** 已绑定并打开时拉起保活服务;完全退出期间什么也不做。 */
     fun ensureRunning()
+    /** 保活服务每次启动时调:已绑定、打开且没在退出就开始(或继续)监听并返回 true,否则返回 false 让服务停下。 */
+    fun sync(): Boolean
+    /** 用户的接收开关(设置页、通知上的「关闭」)。关掉时停监听、停服务。 */
+    fun setEnabled(enabled: Boolean)
     /** 停下监听、拆掉网关登记;不改用户的绑定与开关。 */
     fun stop()
 }
@@ -37,6 +41,8 @@ class RemoteChannels(val all: List<RemoteChannel>) {
     private fun find(id: String) = all.firstOrNull { it.id == id }
 
     fun channelFor(id: String): Channel? = find(id)?.runtime?.channel
+
+    fun runtimeFor(id: String): ChannelRuntime? = find(id)?.runtime
 
     /**
      * 这个渠道能远程解锁时,返回按它复核某个 peer 授权的判定;不支持解锁或不认识的渠道返回 null,

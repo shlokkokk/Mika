@@ -1,6 +1,7 @@
 package com.wangzan101.mika.telegram
 
 import android.util.Log
+import com.wangzan101.mika.channel.ChannelInbox
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
@@ -8,8 +9,6 @@ import com.wangzan101.mika.core.cap.telegram.TelegramApiException
 import com.wangzan101.mika.core.cap.telegram.TelegramMessage
 import com.wangzan101.mika.core.cap.telegram.TelegramUpdate
 import com.wangzan101.mika.core.run.Channel
-import com.wangzan101.mika.core.run.ChannelCommands
-import com.wangzan101.mika.core.run.ChannelInput
 import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
@@ -40,6 +39,9 @@ class TelegramChannel(
     override val supportsImages = true
     @Volatile private var sink: ChannelInputSink? = null
     private val pollLock = Mutex()
+    private val inbox = ChannelInbox(ID, activeAsk) { peer, notice ->
+        reportImageFailure?.invoke(peer, notice) ?: send(peer, notice)
+    }
 
     override fun isAlive(peer: ChannelPeer): Boolean = store.accepts(peer)
 
@@ -130,14 +132,14 @@ class TelegramChannel(
             if (store.account() != account || sink !== input || !store.enabled()) return@withLock null
 
             val rawText = composePromptText(message)
-            val askId = activeInputAskId(peer.threadId)
+            val askId = inbox.inputAskId(peer.threadId)
             val images = resolveImages(message, peer, account)
 
             if (images.isEmpty()) {
                 if (rawText.isBlank()) continue
                 // Skip bare `/start` pairing echoes once already paired.
                 if (TelegramApi.extractStartPayload(rawText) != null || rawText == "/start") continue
-                val replyTo = askId.takeUnless { message.replyToMessage == null && ChannelCommands.isStop(rawText) }
+                val replyTo = inbox.textReplyTo(askId, rawText, quotesMessage = message.replyToMessage != null)
                 store.journal(
                     messageId, peer, rawText, replyTo,
                     expectedAccount = account,
@@ -149,7 +151,7 @@ class TelegramChannel(
                     val files = imageFiles ?: throw IOException("Image storage unavailable")
                     files.receive(account.botToken, peer, images) { stored ->
                         if (!current(account, input)) return@receive false
-                        if (askId != null && activeInputAskId(peer.threadId) != askId) {
+                        if (askId != null && inbox.inputAskId(peer.threadId) != askId) {
                             store.acknowledge(messageId, account)
                             return@receive false
                         }
@@ -208,20 +210,9 @@ class TelegramChannel(
     private fun current(account: TelegramAccount, input: ChannelInputSink) =
         store.account() == account && sink === input && store.enabled()
 
-    private fun activeInputAskId(threadId: String): String? =
-        activeAsk(threadId)?.takeIf { it.kind == Delivery.Ask.Kind.Input }?.askId
-
     private suspend fun dispatchPending(pending: PendingTelegramMessage, account: TelegramAccount, input: ChannelInputSink) {
         if (!current(account, input) || !store.accepts(pending.peer, account)) return
-        if (pending.imageFailure) {
-            val notice = Delivery.Notice("telegram:image-failed:${pending.peer.threadId}:${pending.messageId}",
-                pending.peer.threadId, pending.text)
-            if (reportImageFailure != null) reportImageFailure.invoke(pending.peer, notice) else send(pending.peer, notice)
-            if (current(account, input)) store.acknowledge(pending.messageId, account)
-        } else {
-            val requireMatchingAsk = pending.requireMatchingAsk ?: false
-            input.receive(ChannelInput.Text(pending.peer, pending.messageId, pending.text, pending.replyToAskId, requireMatchingAsk))
-        }
+        inbox.dispatch(pending, input, acknowledge = { if (current(account, input)) store.acknowledge(pending.messageId, account) })
     }
 
     companion object {

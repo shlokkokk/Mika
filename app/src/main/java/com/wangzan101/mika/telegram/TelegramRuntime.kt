@@ -2,25 +2,22 @@ package com.wangzan101.mika.telegram
 
 import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.net.Network
 import android.util.Log
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.channel.ChannelNetworkWatch
 import com.wangzan101.mika.channel.ChannelRuntime
+import com.wangzan101.mika.channel.channelTaskGateway
 import com.wangzan101.mika.channel.startChannelService
-import com.wangzan101.mika.core.action.ConfirmChoice
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
 import com.wangzan101.mika.core.cap.telegram.TelegramApiException
 import com.wangzan101.mika.core.cap.telegram.TelegramBotInfo
 import com.wangzan101.mika.core.cap.telegram.isRevokedToken
 import com.wangzan101.mika.core.net.NetProxy
-import com.wangzan101.mika.core.run.ChannelGateway
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.MemoryOwnerIdentity
-import com.wangzan101.mika.core.run.RunId
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.task.TaskService
@@ -69,34 +66,7 @@ class TelegramRuntime(
     private val api = TelegramApi(http)
     private val owners = MemoryOwnerIdentity()
     private val app get() = context.applicationContext as MikaApp
-    private val gateway = ChannelGateway(
-        owners,
-        { threadId -> app.taskState.run(threadId)?.activeAsk },
-        object : ChannelGateway.Route {
-            override suspend fun newTask(peer: ChannelPeer, messageId: String, text: String) =
-                TaskService.startChannel(context, peer, messageId, text)
-
-            override suspend fun paused(peer: ChannelPeer, messageId: String) =
-                com.wangzan101.mika.task.replyPaused(app.outbox, channel, peer, messageId)
-
-            override suspend fun answer(threadId: String, askId: String, text: String): Boolean =
-                app.taskState.run(threadId)?.answerFromChannel(text, askId) == true
-
-            override suspend fun confirm(threadId: String, askId: String, choice: ConfirmChoice) = false
-            override suspend fun stop(runId: RunId) = TaskService.cancel(context, runId.value)
-            override suspend fun stopThread(peer: ChannelPeer, messageId: String, text: String) =
-                com.wangzan101.mika.task.replyStopped(
-                    app.outbox, channel, peer, messageId,
-                    TaskService.stopChannelThread(context, peer),
-                )
-
-            override suspend fun cancelAsk(threadId: String) {
-                val run = app.taskState.run(threadId) ?: return
-                run.activeAsk?.askId?.let(run::cancelAsk)
-            }
-        },
-        com.wangzan101.mika.settings.MikaPause.get(context),
-    )
+    private val gateway = channelTaskGateway(context, owners) { channel }
 
     override val channel = TelegramChannel(
         store,
@@ -113,7 +83,7 @@ class TelegramRuntime(
 
     private var registration: AutoCloseable? = null
     private var monitor: Job? = null
-    private val network = TelegramNetwork(context) { restartMonitor() }
+    private val network = ChannelNetworkWatch(context) { restartMonitor() }
     private val _state = MutableStateFlow<TelegramConnectionState>(
         if (store.account() == null) TelegramConnectionState.NeedsBinding else TelegramConnectionState.Off,
     )
@@ -125,7 +95,7 @@ class TelegramRuntime(
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
     fun acknowledge(messageId: String) = store.acknowledge(messageId)
 
-    @Synchronized fun sync(): Boolean {
+    @Synchronized override fun sync(): Boolean {
         if (FeatureFlags.get(context).quitRequested()) return false
         val account = store.account()
         if (!store.enabled() || account == null) {
@@ -164,7 +134,7 @@ class TelegramRuntime(
         }
     }
 
-    fun setEnabled(enabled: Boolean) {
+    override fun setEnabled(enabled: Boolean) {
         store.setEnabled(enabled)
         if (!enabled) {
             stop()
@@ -284,29 +254,5 @@ class TelegramRuntime(
 
     companion object {
         private const val TAG = "MikaTelegram"
-    }
-}
-
-private class TelegramNetwork(context: Context, private val onAvailable: () -> Unit) {
-    private val manager = context.getSystemService(ConnectivityManager::class.java)
-    private var active = false
-    private var seen = false
-    private val callback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
-            if (seen) onAvailable()
-            seen = true
-        }
-    }
-
-    fun start() {
-        if (active || manager == null) return
-        seen = false
-        active = runCatching { manager.registerDefaultNetworkCallback(callback); true }.getOrDefault(false)
-    }
-
-    fun stop() {
-        if (!active || manager == null) return
-        active = false
-        runCatching { manager.unregisterNetworkCallback(callback) }
     }
 }
