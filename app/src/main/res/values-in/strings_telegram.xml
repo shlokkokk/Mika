@@ -1,6 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="telegram_title">Telegram</string>
-    <string name="telegram_intro">Kirim tugas ke Mika lewat chat pribadi Telegram menggunakan bot pribadimu sendiri, tanpa server perantara.</string>
+    <string name="telegram_intro">Ngobrol dengan Mika dari Telegram di perangkat mana saja pakai bot pribadi Anda. Tidak ada yang melewati server bersama.</string>
 
     <string name="telegram_status_connected">Terhubung</string>
     <string name="telegram_status_connecting">Menghubungkan</string>
@@ -21,22 +22,22 @@
     <string name="telegram_setup_guide_label">Pengaturan cepat</string>
     <string name="telegram_setup_guide_note">Setiap pengguna menjalankan bot pribadinya sendiri sehingga pesan tidak pernah melewati server bersama.</string>
     <string name="telegram_step1_title">1. Buat bot dengan @BotFather</string>
-    <string name="telegram_step1_sub">Buka @BotFather di Telegram, kirim /newbot, dan ikuti dua langkahnya</string>
+    <string name="telegram_step1_sub">Ketuk Buka (otomatis menyalin /newbot), kirim ke @BotFather, pilih nama tampilan, lalu pilih username unik berakhiran _bot (misalnya my_mika_bot).</string>
     <string name="telegram_open_botfather">Buka</string>
     <string name="telegram_step2_title">2. Salin token HTTP API</string>
-    <string name="telegram_step2_sub">Tempel di bawah lalu ketuk Verifikasi &amp; tautkan lewat satu ketukan atau QR</string>
+    <string name="telegram_step2_sub">Salin token API dari @BotFather, tempel di bawah, lalu ketuk Verifikasi &amp; pasangkan.</string>
 
     <string name="telegram_token_label">Token bot</string>
     <string name="telegram_bot_token">Token API</string>
     <string name="telegram_paste">Tempel</string>
-    <string name="telegram_token_privacy_note">Token bot dienkripsi di perangkat dengan Android Keystore dan hanya dikirim langsung ke api.telegram.org.</string>
+    <string name="telegram_token_privacy_note">Disimpan aman di ponsel Anda dan hanya dikirim langsung ke Telegram.</string>
     <string name="telegram_verify_and_pair">Verifikasi &amp; tautkan</string>
     <string name="telegram_verifying">Memverifikasi bot…</string>
     <string name="telegram_token_invalid">Bentuk token bot Telegram tidak valid (format: 123456789:ABC…)</string>
     <string name="telegram_verify_failed">Tidak dapat memverifikasi token bot. Periksa jaringan dan token.</string>
 
     <string name="telegram_pair_step2_label">Tautkan akun Telegram</string>
-    <string name="telegram_pair_qr_hint">Ketuk Buka di Telegram di bawah (atau pindai QR dari perangkat lain) dan tekan Start untuk mengunci bot ke akunmu.</string>
+    <string name="telegram_pair_qr_hint">Ketuk Buka di Telegram di bawah (atau pindai QR ini dari perangkat lain) lalu tekan Start agar hanya akun Anda yang bisa memakai bot ini.</string>
     <string name="telegram_open_in_telegram">Buka di Telegram</string>
     <string name="telegram_copy_pair_link">Salin tautan</string>
     <string name="telegram_pair_failed">Penautan gagal atau habis waktu. Coba lagi.</string>
@@ -45,7 +46,7 @@
     <string name="telegram_connection">Koneksi</string>
     <string name="telegram_receive">Terima pesan Telegram</string>
     <string name="telegram_allow_unlock">Izinkan buka kunci jarak jauh</string>
-    <string name="telegram_allow_unlock_sub">Nonaktif secara default. Mengizinkan tugas dari chat Telegram tertaut untuk menyalakan dan membuka kunci layar.</string>
+    <string name="telegram_allow_unlock_sub">Mati secara default. Jika ponsel terkunci saat Anda mengirim pesan di Telegram, izinkan Mika membangunkan dan membuka layar dengan PIN atau sandi tersimpan.</string>
     <string name="telegram_allow_unlock_foot">Simpan PIN atau kata sandi layar kunci di %1$s › %2$s › %3$s sebelum mengaktifkan buka kunci jarak jauh.</string>
     <string name="telegram_bot_label">Bot</string>
     <string name="telegram_owner_label">Pemilik tertaut</string>
@@ -63,7 +64,7 @@
     <string name="telegram_cap_images">Kirim &amp; terima gambar</string>
     <string name="telegram_cap_long_replies">Pisahkan balasan panjang otomatis (4096+ karakter)</string>
     <string name="telegram_cap_phone">Otomatisasi ponsel &amp; buka kunci jarak jauh</string>
-    <string name="telegram_footer">Hanya pesan pribadi 1-lawan-1 dari ID pengguna Telegram tertaut yang diterima; grup dan pengguna lain diabaikan.</string>
+    <string name="telegram_footer">Hanya obrolan pribadi 1-lawan-1: hanya akun Telegram Anda yang terpasang yang dapat menghubungi Mika; grup dan orang lain diabaikan.</string>
 
     <string name="telegram_notif_title">Mika Telegram aktif</string>
     <string name="telegram_notif_body">Mendengarkan perintah pribadi dari akun Telegram tertaut</string>
