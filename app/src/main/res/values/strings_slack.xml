@@ -2,7 +2,7 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Control Mika via private Slack DMs using Socket Mode</string>
-    <string name="slack_intro">Connect your personal Slack app via Socket Mode so you can send tasks and images in a private DM, with zero public server required.</string>
+    <string name="slack_intro">Chat with Mika in a private Slack DM using your own Slack app. No public server needed.</string>
     <string name="slack_entry_unbound">Not connected</string>
     <string name="slack_entry_paused">Paused</string>
     <string name="slack_entry_connected">Connected</string>
@@ -36,16 +36,16 @@
     <string name="slack_status_auth_failed">Invalid Slack tokens</string>
     <string name="slack_status_socket_disabled">Socket Mode disabled</string>
     <string name="slack_status_network_error">Network unavailable</string>
-    <string name="slack_status_network_error_detail">Waiting for internet connection to reconnect to Slack Socket Mode.</string>
+    <string name="slack_status_network_error_detail">Waiting for internet to reconnect to Slack.</string>
     <string name="slack_status_connecting">Connecting…</string>
-    <string name="slack_status_connecting_detail">Connecting to Slack Socket Mode…</string>
+    <string name="slack_status_connecting_detail">Connecting to Slack…</string>
     <string name="slack_account_section">Workspace &amp; Permissions</string>
     <string name="slack_workspace_label">Workspace</string>
     <string name="slack_owner_label">Paired owner</string>
     <string name="slack_receive_title">Receive Slack messages</string>
-    <string name="slack_receive_subtitle">Keep Slack Socket Mode connected in the background</string>
+    <string name="slack_receive_subtitle">Keep Slack connected in the background so Mika can hear your DMs</string>
     <string name="slack_unlock_title">Remote screen-unlock</string>
-    <string name="slack_unlock_subtitle">Allow tasks triggered from your paired Slack DM to wake and unlock this device</string>
+    <string name="slack_unlock_subtitle">Off by default. If your phone is locked when you DM Mika in Slack, let Mika unlock your screen with your saved PIN or password.</string>
     <string name="slack_actions_section">Actions</string>
     <string name="slack_send_test">Send test message</string>
     <string name="slack_sending_test">Sending test…</string>
@@ -66,12 +66,12 @@
     <string name="slack_notif_body">Listening for your private Slack DMs</string>
     <string name="slack_notif_turn_off">Turn off</string>
     <string name="slack_open_short">Open</string>
-    <string name="slack_step1_item1_title">1. Copy App Manifest</string>
-    <string name="slack_step1_item1_sub">Pre-configured Socket Mode manifest JSON</string>
+    <string name="slack_step1_item1_title">1. Copy setup config</string>
+    <string name="slack_step1_item1_sub">Copies the ready-made Slack app setup so you don’t have to configure permissions by hand.</string>
     <string name="slack_step1_item2_title">2. Create &amp; install Slack app</string>
-    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
-    <string name="slack_step1_item3_title">3. Copy App &amp; Bot tokens</string>
-    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) and Bot Token (xoxb-)</string>
+    <string name="slack_step1_item2_sub">Tap Open → Create New App → From a manifest, pick your workspace, paste the config, and click Install to Workspace.</string>
+    <string name="slack_step1_item3_title">3. Paste your two tokens</string>
+    <string name="slack_step1_item3_sub">Under Basic Information → App-Level Tokens, create an xapp- token with connections:write. Under OAuth &amp; Permissions, copy the xoxb- Bot Token.</string>
     <string name="slack_tokens_label">App &amp; Bot Tokens</string>
     <string name="slack_pair_step1_title">1. Copy pairing code</string>
     <string name="slack_pair_step2_title">2. Open Slack DM &amp; send</string>
@@ -82,5 +82,5 @@
     <string name="slack_cap_long_replies">Long replies (auto-split)</string>
     <string name="slack_cap_phone">Remote phone tasks</string>
     <string name="slack_supported">Supported</string>
-    <string name="slack_footer">Strictly private: only DMs from your paired Slack user ID are accepted; channels and other users are ignored. Tokens are encrypted with Android Keystore and excluded from backups.</string>
+    <string name="slack_footer">Private DMs only: only your paired Slack account can talk to Mika here; workspace channels and other people are ignored. Your tokens are saved safely on your phone.</string>
 </resources>

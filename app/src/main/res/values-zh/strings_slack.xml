@@ -2,7 +2,7 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">通过 Socket Mode 在 Slack 私聊中指挥 Mika</string>
-    <string name="slack_intro">通过 Slack Socket Mode 绑定你自己的 Slack 应用，无需公网服务器即可在私聊里给 Mika 发任务和图片。</string>
+    <string name="slack_intro">使用你自己的 Slack 应用在私聊中和 Mika 对话。不需要任何公网服务器。</string>
     <string name="slack_entry_unbound">未连接</string>
     <string name="slack_entry_paused">已暂停</string>
     <string name="slack_entry_connected">已连接</string>
@@ -36,16 +36,16 @@
     <string name="slack_status_auth_failed">Slack 令牌无效</string>
     <string name="slack_status_socket_disabled">未开启 Socket Mode</string>
     <string name="slack_status_network_error">网络不可用</string>
-    <string name="slack_status_network_error_detail">正在等待网络恢复后重新连接 Slack Socket Mode。</string>
+    <string name="slack_status_network_error_detail">正在等待网络恢复以重新连接 Slack。</string>
     <string name="slack_status_connecting">正在连接…</string>
-    <string name="slack_status_connecting_detail">正在连接 Slack Socket Mode…</string>
+    <string name="slack_status_connecting_detail">正在连接 Slack…</string>
     <string name="slack_account_section">工作区与权限</string>
     <string name="slack_workspace_label">工作区</string>
     <string name="slack_owner_label">已绑定主人</string>
     <string name="slack_receive_title">接收 Slack 消息</string>
-    <string name="slack_receive_subtitle">在后台保持 Slack Socket Mode 在线</string>
+    <string name="slack_receive_subtitle">在后台保持 Slack 连接以接收你的私聊消息</string>
     <string name="slack_unlock_title">远程亮屏与解锁</string>
-    <string name="slack_unlock_subtitle">允许从已配对的 Slack 私聊发来的任务自动亮屏并解锁手机</string>
+    <string name="slack_unlock_subtitle">默认关闭。开启后，当你在 Slack 私聊发消息且手机锁屏时，允许 Mika 用已保存的密码解锁屏幕。</string>
     <string name="slack_actions_section">操作</string>
     <string name="slack_send_test">发送测试消息</string>
     <string name="slack_sending_test">正在发送…</string>
@@ -66,12 +66,12 @@
     <string name="slack_notif_body">正在后台接收你的 Slack 私聊消息</string>
     <string name="slack_notif_turn_off">关闭</string>
     <string name="slack_open_short">打开</string>
-    <string name="slack_step1_item1_title">1. 复制应用清单 (Manifest)</string>
-    <string name="slack_step1_item1_sub">已预设 Socket Mode 权限的 JSON 清单</string>
+    <string name="slack_step1_item1_title">1. 复制应用配置</string>
+    <string name="slack_step1_item1_sub">一键复制预设好的 Slack 应用配置，无需手动勾选各项权限。</string>
     <string name="slack_step1_item2_title">2. 创建并安装 Slack 应用</string>
-    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
-    <string name="slack_step1_item3_title">3. 复制 App 与 Bot 令牌</string>
-    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) 与 Bot Token (xoxb-)</string>
+    <string name="slack_step1_item2_sub">点击打开 → Create New App → From a manifest，选择工作区、粘贴配置并点 Install to Workspace。</string>
+    <string name="slack_step1_item3_title">3. 粘贴两个令牌</string>
+    <string name="slack_step1_item3_sub">在 Basic Information → App-Level Tokens 生成带 connections:write 权限的 xapp- 令牌；在 OAuth &amp; Permissions 复制 xoxb- 令牌。</string>
     <string name="slack_tokens_label">应用与机器人令牌</string>
     <string name="slack_pair_step1_title">1. 复制配对指令</string>
     <string name="slack_pair_step2_title">2. 打开 Slack 私聊并发送</string>
@@ -82,5 +82,5 @@
     <string name="slack_cap_long_replies">长回复自动分段</string>
     <string name="slack_cap_phone">远程控制手机任务</string>
     <string name="slack_supported">已支持</string>
-    <string name="slack_footer">严格私密：仅处理已配对主人账号的私聊消息，忽略所有频道与他人消息。令牌使用 Android Keystore 加密存储，不包含在备份中。</string>
+    <string name="slack_footer">仅限私聊：只有你配对的 Slack 账号能和 Mika 对话，工作区频道与其他人都会被忽略。令牌安全保存在本地。</string>
 </resources>

@@ -2,7 +2,7 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Socket Mode ile özel Slack DM üzerinden Mika’yı yönetin</string>
-    <string name="slack_intro">Herkese açık sunucu olmadan özel DM üzerinden görev ve görsel göndermek için kişisel Slack uygulamanızı Socket Mode ile bağlayın.</string>
+    <string name="slack_intro">Kendi Slack uygulamanızla özel Slack DM’i üzerinden Mika ile sohbet edin. Herkese açık sunucu gerekmez.</string>
     <string name="slack_entry_unbound">Bağlı değil</string>
     <string name="slack_entry_paused">Duraklatıldı</string>
     <string name="slack_entry_connected">Bağlı</string>
@@ -36,16 +36,16 @@
     <string name="slack_status_auth_failed">Geçersiz Slack token’ları</string>
     <string name="slack_status_socket_disabled">Socket Mode devre dışı</string>
     <string name="slack_status_network_error">Ağ kullanılamıyor</string>
-    <string name="slack_status_network_error_detail">Slack Socket Mode’a yeniden bağlanmak için internet bekleniyor.</string>
+    <string name="slack_status_network_error_detail">Slack’e yeniden bağlanmak için internet bekleniyor.</string>
     <string name="slack_status_connecting">Bağlanıyor…</string>
-    <string name="slack_status_connecting_detail">Slack Socket Mode’a bağlanılıyor…</string>
+    <string name="slack_status_connecting_detail">Slack’e bağlanılıyor…</string>
     <string name="slack_account_section">Çalışma Alanı ve İzinler</string>
     <string name="slack_workspace_label">Çalışma Alanı</string>
     <string name="slack_owner_label">Eşleştirilen sahip</string>
     <string name="slack_receive_title">Slack mesajlarını al</string>
-    <string name="slack_receive_subtitle">Arka planda Slack Socket Mode bağlantısını açık tut</string>
+    <string name="slack_receive_subtitle">Mika’nın DM’lerinizi alabilmesi için Slack’i arka planda bağlı tutun</string>
     <string name="slack_unlock_title">Uzaktan ekran kilidi açma</string>
-    <string name="slack_unlock_subtitle">Eşleştirilmiş Slack DM görevlerinin bu cihazın kilidini açmasına izin ver</string>
+    <string name="slack_unlock_subtitle">Varsayılan olarak kapalıdır. Slack’te Mika’ya DM attığınızda telefonunuz kilitliyse, kayıtlı PIN veya şifrenizle ekranı açmasına izin verir.</string>
     <string name="slack_actions_section">İşlemler</string>
     <string name="slack_send_test">Test mesajı gönder</string>
     <string name="slack_sending_test">Gönderiliyor…</string>
@@ -66,12 +66,12 @@
     <string name="slack_notif_body">Özel Slack DM’leriniz dinleniyor</string>
     <string name="slack_notif_turn_off">Kapat</string>
     <string name="slack_open_short">Aç</string>
-    <string name="slack_step1_item1_title">1. App Manifest’i kopyalayın</string>
-    <string name="slack_step1_item1_sub">Socket Mode için hazır JSON manifesti</string>
+    <string name="slack_step1_item1_title">1. Hazır ayarları kopyalayın</string>
+    <string name="slack_step1_item1_sub">İzinleri tek tek seçmemeniz için hazır Slack uygulama kurulumunu kopyalar.</string>
     <string name="slack_step1_item2_title">2. Slack uygulamasını oluşturup kurun</string>
-    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
-    <string name="slack_step1_item3_title">3. App ve Bot token’larını kopyalayın</string>
-    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) ve Bot Token (xoxb-)</string>
+    <string name="slack_step1_item2_sub">Aç → Create New App → From a manifest’e dokunun, çalışma alanını seçin, ayarları yapıştırın ve Install to Workspace’e tıklayın.</string>
+    <string name="slack_step1_item3_title">3. İki token’ı yapıştırın</string>
+    <string name="slack_step1_item3_sub">Basic Information → App-Level Tokens altından connections:write yetkili xapp- token’ı oluşturun. OAuth &amp; Permissions’tan xoxb- token’ını kopyalayın.</string>
     <string name="slack_tokens_label">App ve Bot Token’ları</string>
     <string name="slack_pair_step1_title">1. Eşleştirme kodunu kopyalayın</string>
     <string name="slack_pair_step2_title">2. Slack DM’ini açıp gönderin</string>
@@ -82,5 +82,5 @@
     <string name="slack_cap_long_replies">Uzun yanıtlar (otomatik bölme)</string>
     <string name="slack_cap_phone">Uzaktan telefon görevleri</string>
     <string name="slack_supported">Destekleniyor</string>
-    <string name="slack_footer">Tam gizlilik: yalnızca eşleştirilen Slack kullanıcı kimliğinizden gelen DM’ler kabul edilir; kanallar ve diğer kişiler yok sayılır. Token’lar Android Keystore ile şifrelenir ve yedeklere dahil edilmez.</string>
+    <string name="slack_footer">Yalnızca özel DM’ler: Mika ile sadece eşleştirilmiş Slack hesabınız konuşabilir; kanallar ve diğer kişiler yok sayılır. Token’larınız telefonunuzda güvenle saklanır.</string>
 </resources>
