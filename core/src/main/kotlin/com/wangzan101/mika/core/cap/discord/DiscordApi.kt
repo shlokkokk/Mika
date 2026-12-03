@@ -16,7 +16,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 @Serializable
 data class DiscordUser(
@@ -97,16 +96,14 @@ class DiscordApiException(
 
 class DiscordAuthException(message: String) : IOException(message)
 
-class DiscordDisallowedIntentException(message: String) : IOException(message)
-
 data class DiscordBotIdentity(
     val user: DiscordUser,
     val application: DiscordApplication,
 )
 
 class DiscordApi(
+    private val http: OkHttpClient,
     private val baseUrl: String = DEFAULT_BASE_URL,
-    private val http: OkHttpClient = defaultHttpClient(),
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
@@ -318,12 +315,6 @@ class DiscordApi(
         const val MAX_DOWNLOAD_BYTES = 20L * 1024L * 1024L
         private const val USER_AGENT = "DiscordBot (https://github.com/wangzan101/Mika, 1.0)"
         private val TOKEN_PATTERN = Regex("^[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{4,}\\.[A-Za-z0-9_-]{20,}$")
-
-        fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .build()
 
         fun sanitizeToken(raw: String): String {
             val trimmed = raw.trim().trim('"', '\'')

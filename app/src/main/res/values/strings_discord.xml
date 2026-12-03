@@ -7,7 +7,6 @@
     <string name="discord_entry_paused">Paused</string>
     <string name="discord_entry_connected">Connected</string>
     <string name="discord_entry_auth_failed">Invalid token</string>
-    <string name="discord_entry_missing_intent">Intent needed</string>
     <string name="discord_entry_network_error">No network</string>
     <string name="discord_entry_reconnecting">Reconnecting…</string>
     <string name="discord_step1_title">Step 1 · Create &amp; verify bot</string>
@@ -31,7 +30,6 @@
     <string name="discord_status_paused">Paused</string>
     <string name="discord_status_paused_detail">Discord message reception is turned off.</string>
     <string name="discord_status_auth_failed">Invalid bot token</string>
-    <string name="discord_status_missing_intent">Message Content Intent disabled</string>
     <string name="discord_status_network_error">Network unavailable</string>
     <string name="discord_status_network_error_detail">Waiting for internet connection to reconnect to Discord Gateway.</string>
     <string name="discord_status_connecting">Connecting…</string>
@@ -54,20 +52,16 @@
     <string name="discord_capabilities_title">Capabilities &amp; Security</string>
     <string name="discord_error_token_format">That doesn’t look like a valid Discord bot token.</string>
     <string name="discord_error_invalid_token">Discord rejected this bot token. Check or regenerate it in the Developer Portal.</string>
-    <string name="discord_error_missing_intent">Enable “Message Content Intent” under Bot → Privileged Gateway Intents in the Discord Developer Portal.</string>
     <string name="discord_error_verify_failed">Could not verify the bot token. Check your connection.</string>
     <string name="discord_error_pairing_failed">Pairing failed. Make sure the bot is online and try again.</string>
     <string name="discord_open_link_failed">Could not open link on this device.</string>
     <string name="discord_image_download_failed">Could not download the image from Discord.</string>
-    <string name="discord_notif_channel">Discord Channel</string>
     <string name="discord_notif_body">Listening for your private Discord DMs</string>
     <string name="discord_notif_turn_off">Turn off</string>
     <string name="discord_open_short">Open</string>
     <string name="discord_step1_item1_title">1. Create a Discord app &amp; bot</string>
     <string name="discord_step1_item1_sub">Developer Portal → New Application → Bot → Reset Token</string>
-    <string name="discord_step1_item2_title">2. Enable Message Content Intent</string>
-    <string name="discord_step1_item2_sub">Under Bot → Privileged Gateway Intents, turn on Message Content Intent</string>
-    <string name="discord_step1_item3_title">3. Paste your Bot Token</string>
+    <string name="discord_step1_item3_title">2. Paste your Bot Token</string>
     <string name="discord_step1_item3_sub">Paste it below and tap Verify Bot Token (server permissions aren’t needed for DMs)</string>
     <string name="discord_pair_step1_title">1. Add bot to a server first</string>
     <string name="discord_pair_step1_sub">Discord blocks DMs until you share a server or authorize the app. Tap Add bot, or Add App → Authorize in Discord.</string>

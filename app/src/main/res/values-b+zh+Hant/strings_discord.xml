@@ -7,7 +7,6 @@
     <string name="discord_entry_paused">已暫停</string>
     <string name="discord_entry_connected">已連線</string>
     <string name="discord_entry_auth_failed">權杖無效</string>
-    <string name="discord_entry_missing_intent">需開啟權限</string>
     <string name="discord_entry_network_error">無網路</string>
     <string name="discord_entry_reconnecting">重新連線中…</string>
     <string name="discord_step1_title">第 1 步 · 建立並驗證機器人</string>
@@ -31,7 +30,6 @@
     <string name="discord_status_paused">已暫停</string>
     <string name="discord_status_paused_detail">已關閉 Discord 訊息接收。</string>
     <string name="discord_status_auth_failed">Bot Token 無效</string>
-    <string name="discord_status_missing_intent">未開啟 Message Content Intent</string>
     <string name="discord_status_network_error">網路無法使用</string>
     <string name="discord_status_network_error_detail">正在等待網路恢復以重新連線至 Discord Gateway。</string>
     <string name="discord_status_connecting">連線中…</string>
@@ -54,20 +52,16 @@
     <string name="discord_capabilities_title">能力與安全性</string>
     <string name="discord_error_token_format">這看起來不像有效的 Discord Bot Token。</string>
     <string name="discord_error_invalid_token">Discord 拒絕了此權杖，請在開發者後台檢查或重新產生。</string>
-    <string name="discord_error_missing_intent">請在 Discord 開發者後台的 Bot → Privileged Gateway Intents 開啟 Message Content Intent。</string>
     <string name="discord_error_verify_failed">無法驗證權杖，請檢查網路連線。</string>
     <string name="discord_error_pairing_failed">配對失敗，請再試一次。</string>
     <string name="discord_open_link_failed">無法在此裝置開啟連結。</string>
     <string name="discord_image_download_failed">無法從 Discord 下載圖片。</string>
-    <string name="discord_notif_channel">Discord 管道</string>
     <string name="discord_notif_body">正在接收你的 Discord 私訊</string>
     <string name="discord_notif_turn_off">關閉</string>
     <string name="discord_open_short">開啟</string>
     <string name="discord_step1_item1_title">1. 建立 Discord 應用與機器人</string>
     <string name="discord_step1_item1_sub">開發者後台 → New Application → Bot → Reset Token</string>
-    <string name="discord_step1_item2_title">2. 開啟 Message Content Intent</string>
-    <string name="discord_step1_item2_sub">在 Bot → Privileged Gateway Intents 中開啟 Message Content Intent</string>
-    <string name="discord_step1_item3_title">3. 貼上機器人權杖</string>
+    <string name="discord_step1_item3_title">2. 貼上機器人權杖</string>
     <string name="discord_step1_item3_sub">貼到下方並點擊驗證權杖（僅私訊無需伺服器權限）</string>
     <string name="discord_pair_step1_title">1. 先將機器人加入伺服器</string>
     <string name="discord_pair_step1_sub">Discord 需共處伺服器或先授權應用才允許私訊。點擊加入，或在 Discord 中點 Add App → Authorize。</string>

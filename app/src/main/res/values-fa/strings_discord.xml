@@ -7,7 +7,6 @@
     <string name="discord_entry_paused">متوقف شده</string>
     <string name="discord_entry_connected">متصل</string>
     <string name="discord_entry_auth_failed">توکن نامعتبر</string>
-    <string name="discord_entry_missing_intent">نیاز به Intent</string>
     <string name="discord_entry_network_error">بدون شبکه</string>
     <string name="discord_entry_reconnecting">در حال اتصال مجدد…</string>
     <string name="discord_step1_title">مرحله ۱ · ساخت و تأیید ربات</string>
@@ -31,7 +30,6 @@
     <string name="discord_status_paused">متوقف شده</string>
     <string name="discord_status_paused_detail">دریافت پیام‌های Discord خاموش است.</string>
     <string name="discord_status_auth_failed">توکن ربات نامعتبر است</string>
-    <string name="discord_status_missing_intent">Message Content Intent غیرفعال است</string>
     <string name="discord_status_network_error">شبکه در دسترس نیست</string>
     <string name="discord_status_network_error_detail">در انتظار اینترنت برای اتصال دوباره به Discord Gateway.</string>
     <string name="discord_status_connecting">در حال اتصال…</string>
@@ -54,20 +52,16 @@
     <string name="discord_capabilities_title">قابلیت‌ها و امنیت</string>
     <string name="discord_error_token_format">این شبیه یک توکن معتبر ربات Discord نیست.</string>
     <string name="discord_error_invalid_token">Discord این توکن را رد کرد. در پورتال توسعه‌دهندگان بررسی یا بازسازی کنید.</string>
-    <string name="discord_error_missing_intent">گزینه «Message Content Intent» را در Bot → Privileged Gateway Intents فعال کنید.</string>
     <string name="discord_error_verify_failed">تأیید توکن ناموفق بود. اتصال خود را بررسی کنید.</string>
     <string name="discord_error_pairing_failed">جفت‌سازی ناموفق بود. دوباره تلاش کنید.</string>
     <string name="discord_open_link_failed">باز کردن پیوند در این دستگاه ممکن نشد.</string>
     <string name="discord_image_download_failed">دانلود تصویر از Discord ناموفق بود.</string>
-    <string name="discord_notif_channel">کانال Discord</string>
     <string name="discord_notif_body">در حال گوش دادن به پیام‌های خصوصی Discord</string>
     <string name="discord_notif_turn_off">خاموش کردن</string>
     <string name="discord_open_short">باز کردن</string>
     <string name="discord_step1_item1_title">۱. یک برنامه و ربات Discord بسازید</string>
     <string name="discord_step1_item1_sub">Developer Portal ← New Application ← Bot ← Reset Token</string>
-    <string name="discord_step1_item2_title">۲. Message Content Intent را روشن کنید</string>
-    <string name="discord_step1_item2_sub">در Bot ← Privileged Gateway Intents گزینه Message Content Intent را فعال کنید</string>
-    <string name="discord_step1_item3_title">۳. توکن ربات را جای‌گذاری کنید</string>
+    <string name="discord_step1_item3_title">۲. توکن ربات را جای‌گذاری کنید</string>
     <string name="discord_step1_item3_sub">پایین جای‌گذاری و تأیید کنید (پیام خصوصی نیازی به مجوز سرور ندارد)</string>
     <string name="discord_pair_step1_title">۱. ابتدا ربات را به یک سرور اضافه کنید</string>
     <string name="discord_pair_step1_sub">Discord تا زمانی که سرور مشترک یا مجوز برنامه نباشد پیام خصوصی را مسدود می‌کند. افزودن یا Add App ← Authorize را بزنید.</string>

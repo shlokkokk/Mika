@@ -674,6 +674,7 @@ internal fun SettingsContent(
             ListRow(MikaIcons.Message, stringResource(R.string.telegram_title), onClick = onOpenTelegram) {
                 TelegramEntryStatus(telegramState, telegramBound)
                 RowChevron()
+            }
             if (discord != null) {
                 ListRow(MikaIcons.Message, stringResource(R.string.discord_title), onClick = onOpenDiscord) {
                     Text(

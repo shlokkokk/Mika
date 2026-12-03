@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.cap.discord
 
 import kotlinx.coroutines.test.runTest
+import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
@@ -52,7 +53,7 @@ class DiscordApiTest {
             server.enqueue(MockResponse().setResponseCode(429).setBody("""{"retry_after":0.05}"""))
             server.enqueue(MockResponse().setBody("""{"id":"msg1"}"""))
 
-            val api = DiscordApi(baseUrl = server.url("/api/v10").toString().trimEnd('/'))
+            val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
             val identity = api.verifyBot("Bot $sampleToken")
             assertEquals("111", identity.user.id)
             assertEquals("222", identity.application.id)
@@ -70,7 +71,7 @@ class DiscordApiTest {
         server.start()
         try {
             server.enqueue(MockResponse().setResponseCode(401).setBody("""{"message":"401: Unauthorized"}"""))
-            val api = DiscordApi(baseUrl = server.url("/api/v10").toString().trimEnd('/'))
+            val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
             api.getCurrentUser("bad")
         } finally {
             server.shutdown()
@@ -80,6 +81,7 @@ class DiscordApiTest {
     @Test fun gatewayDispatchesReadyAndDmMessagesOnly() = runTest {
         val server = MockWebServer()
         server.start()
+        var identify = ""
         try {
             server.enqueue(
                 MockResponse().withWebSocketUpgrade(
@@ -90,6 +92,7 @@ class DiscordApiTest {
 
                         override fun onMessage(webSocket: WebSocket, text: String) {
                             if (text.contains("\"op\":2")) {
+                                identify = text
                                 webSocket.send("""{"op":0,"s":1,"t":"READY","d":{"session_id":"sess1","resume_gateway_url":"${server.url("/")}"}}""")
                                 // Guild message should be ignored by DM filter
                                 webSocket.send("""{"op":0,"s":2,"t":"MESSAGE_CREATE","d":{"id":"m_guild","channel_id":"c1","guild_id":"g1","author":{"id":"u1","username":"alice"},"content":"guild"}}""")
@@ -103,7 +106,7 @@ class DiscordApiTest {
                     },
                 ),
             )
-            val gateway = DiscordGateway()
+            val gateway = DiscordGateway(OkHttpClient())
             val events = mutableListOf<DiscordGateway.Event>()
             val wsUrl = server.url("/").toString().replace("http://", "ws://")
             gateway.runSession(wsUrl, "token") { events += it }
@@ -113,6 +116,8 @@ class DiscordApiTest {
             assertEquals(1, msgs.size)
             assertEquals("m_dm", msgs.single().message.id)
             assertEquals("hello mika", msgs.single().message.content)
+            // 私信正文不需要 MESSAGE_CONTENT 特权 intent:只申请 DIRECT_MESSAGES,用户不用去后台开权限
+            assertTrue(identify, identify.contains("\"intents\":4096"))
         } finally {
             server.shutdown()
         }

@@ -7,7 +7,6 @@
     <string name="discord_entry_paused">일시 중지됨</string>
     <string name="discord_entry_connected">연결됨</string>
     <string name="discord_entry_auth_failed">토큰 오류</string>
-    <string name="discord_entry_missing_intent">권한 필요</string>
     <string name="discord_entry_network_error">네트워크 없음</string>
     <string name="discord_entry_reconnecting">다시 연결 중…</string>
     <string name="discord_step1_title">1단계 · 봇 생성 및 확인</string>
@@ -31,7 +30,6 @@
     <string name="discord_status_paused">일시 중지됨</string>
     <string name="discord_status_paused_detail">Discord 메시지 수신이 꺼져 있습니다.</string>
     <string name="discord_status_auth_failed">잘못된 봇 토큰</string>
-    <string name="discord_status_missing_intent">Message Content Intent 비활성화됨</string>
     <string name="discord_status_network_error">네트워크 사용 불가</string>
     <string name="discord_status_network_error_detail">Discord Gateway에 다시 연결하기 위해 인터넷 연결을 기다리는 중입니다.</string>
     <string name="discord_status_connecting">연결 중…</string>
@@ -54,20 +52,16 @@
     <string name="discord_capabilities_title">기능 및 보안</string>
     <string name="discord_error_token_format">올바른 Discord 봇 토큰 형식이 아닙니다.</string>
     <string name="discord_error_invalid_token">Discord가 이 토큰을 거부했습니다. Developer Portal에서 확인하거나 재발급하세요.</string>
-    <string name="discord_error_missing_intent">Discord Developer Portal의 Bot → Privileged Gateway Intents에서 “Message Content Intent”를 활성화하세요.</string>
     <string name="discord_error_verify_failed">봇 토큰을 확인할 수 없습니다. 연결 상태를 확인하세요.</string>
     <string name="discord_error_pairing_failed">페어링에 실패했습니다. 다시 시도해 주세요.</string>
     <string name="discord_open_link_failed">이 기기에서 링크를 열 수 없습니다.</string>
     <string name="discord_image_download_failed">Discord에서 이미지를 다운로드할 수 없습니다.</string>
-    <string name="discord_notif_channel">Discord 채널</string>
     <string name="discord_notif_body">비공개 Discord DM 대기 중</string>
     <string name="discord_notif_turn_off">끄기</string>
     <string name="discord_open_short">열기</string>
     <string name="discord_step1_item1_title">1. Discord 앱 및 봇 만들기</string>
     <string name="discord_step1_item1_sub">Developer Portal → New Application → Bot → Reset Token</string>
-    <string name="discord_step1_item2_title">2. Message Content Intent 켜기</string>
-    <string name="discord_step1_item2_sub">Bot → Privileged Gateway Intents에서 Message Content Intent 활성화</string>
-    <string name="discord_step1_item3_title">3. 봇 토큰 붙여넣기</string>
+    <string name="discord_step1_item3_title">2. 봇 토큰 붙여넣기</string>
     <string name="discord_step1_item3_sub">아래에 붙여넣고 토큰 확인을 누르세요 (DM 전용은 서버 권한 불필요)</string>
     <string name="discord_pair_step1_title">1. 먼저 봇을 서버에 추가</string>
     <string name="discord_pair_step1_sub">서버를 공유하거나 앱을 승인해야 DM이 차단되지 않습니다. 봇 추가 또는 Discord에서 Add App → Authorize를 누르세요.</string>

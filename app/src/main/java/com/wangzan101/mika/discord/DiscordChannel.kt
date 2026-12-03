@@ -1,12 +1,12 @@
 package com.wangzan101.mika.discord
 
 import android.util.Log
+import com.wangzan101.mika.channel.ChannelInbox
+import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.discord.DiscordApi
 import com.wangzan101.mika.core.cap.discord.DiscordMessage
 import com.wangzan101.mika.core.run.Channel
-import com.wangzan101.mika.core.run.ChannelCommands
-import com.wangzan101.mika.core.run.ChannelInput
 import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
@@ -14,30 +14,42 @@ import com.wangzan101.mika.core.run.SendOutcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
+/**
+ * Discord 机器人私信渠道:只收主人在私信里发的消息。收件规则(提问编号、停止、图片收不下来)
+ * 走共用的 [ChannelInbox],和微信、Telegram 一致。
+ */
 class DiscordChannel(
     private val api: DiscordApi,
     private val store: DiscordStore,
     private val images: DiscordImages,
     private val imageDownloadLimit: () -> Long,
     private val imageFailureText: () -> String,
-    private val onStart: (ChannelInputSink) -> AutoCloseable = { AutoCloseable { } },
+    activeAsk: (String) -> Delivery.Ask? = { null },
+    reportImageFailure: (suspend (ChannelPeer, Delivery.Notice) -> Unit)? = null,
 ) : Channel {
 
     override val id: String = ID
     override val supportsImages: Boolean = true
     override val confirms: Boolean = false
-
-    override fun start(sink: ChannelInputSink): AutoCloseable = onStart(sink)
-
-    override fun acknowledge(messageId: String) {
-        store.acknowledge(messageId)
+    @Volatile private var sink: ChannelInputSink? = null
+    private val inbox = ChannelInbox(ID, activeAsk) { peer, notice ->
+        reportImageFailure?.invoke(peer, notice) ?: send(peer, notice)
     }
 
+    override fun isAlive(peer: ChannelPeer): Boolean = store.accepts(peer)
+
+    override fun start(sink: ChannelInputSink): AutoCloseable {
+        this.sink = sink
+        return AutoCloseable { if (this.sink === sink) this.sink = null }
+    }
+
+    override fun acknowledge(messageId: String) = store.acknowledge(messageId)
+
     override suspend fun send(peer: ChannelPeer, delivery: Delivery): SendOutcome {
+        if (!store.accepts(peer)) return SendOutcome.Failed
         val account = store.current() ?: return SendOutcome.Failed
-        if (!account.enabled) return SendOutcome.Failed
-        if (!store.isOwner(peer.peerId, peer.threadId)) return SendOutcome.Failed
 
         return withContext(Dispatchers.IO) {
             try {
@@ -51,42 +63,18 @@ class DiscordChannel(
                         val bytes = images.read(peer, delivery)
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
                         api.sendPhoto(account.botToken, peer.threadId, bytes, fileName)
-                        SendOutcome.Delivered
-                    }
-
-                    is Delivery.Result -> {
-                        val body = delivery.text.trim()
-                        if (body.isNotEmpty()) {
-                            api.sendMessage(account.botToken, peer.threadId, body, replyTo)
-                        }
-                        SendOutcome.Delivered
-                    }
-
-                    is Delivery.Ask -> {
-                        val body = delivery.text.trim()
-                        if (body.isNotEmpty()) {
-                            api.sendMessage(account.botToken, peer.threadId, body, replyTo)
-                        }
-                        SendOutcome.Delivered
                     }
 
                     is Delivery.Progress -> {
                         runCatching { api.sendTyping(account.botToken, peer.threadId) }
-                        val body = delivery.text.trim()
-                        if (body.isNotEmpty()) {
-                            api.sendMessage(account.botToken, peer.threadId, body, replyTo)
-                        }
-                        SendOutcome.Delivered
+                        sendText(account, peer, delivery.text, replyTo)
                     }
 
-                    is Delivery.Notice -> {
-                        val body = delivery.text.trim()
-                        if (body.isNotEmpty()) {
-                            api.sendMessage(account.botToken, peer.threadId, body, replyTo)
-                        }
-                        SendOutcome.Delivered
-                    }
+                    is Delivery.Result -> sendText(account, peer, delivery.text, replyTo)
+                    is Delivery.Ask -> sendText(account, peer, delivery.text, replyTo)
+                    is Delivery.Notice -> sendText(account, peer, delivery.text, replyTo)
                 }
+                SendOutcome.Delivered
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -96,67 +84,72 @@ class DiscordChannel(
         }
     }
 
-    suspend fun handleIncoming(message: DiscordMessage, sink: ChannelInputSink) {
-        val account = store.current() ?: return
-        if (!account.enabled) return
-        if (message.author.bot) return
-        if (message.guildId != null) return
+    private suspend fun sendText(account: DiscordAccount, peer: ChannelPeer, text: String, replyTo: String?) {
+        val body = text.trim()
+        if (body.isNotEmpty()) api.sendMessage(account.botToken, peer.threadId, body, replyTo)
+    }
+
+    /** 网关收到的一条私信。没开始接收(还没登记到网关)时不处理,也不标记,留给重连后的补发。 */
+    suspend fun handleIncoming(message: DiscordMessage) {
+        val input = sink ?: return
+        if (message.author.bot || message.guildId != null) return
         if (!store.isOwner(message.author.id, message.channelId)) return
-        if (store.isProcessed(message.id)) return
-        store.markProcessed(message.id)
-
         val peer = ChannelPeer(ID, message.author.id, message.channelId)
-        val rawBody = message.content.trim()
+        if (!store.accepts(peer) || store.hasMessage(message.id)) return
 
-        if (isPairingCommand(rawBody)) return
-
-        if (ChannelCommands.isStop(rawBody)) {
-            sink.receive(ChannelInput.Text(peer, message.id, rawBody))
+        val body = message.content.trim()
+        val text = composePromptText(message)
+        val hasImages = message.attachments.any { it.isImage() }
+        if (isPairingCommand(body) || (text.isBlank() && !hasImages)) {
+            store.acknowledge(message.id)
             return
         }
-
-        val promptText = composePromptText(message)
-        val hasImages = message.attachments.any { it.isImage() }
-        if (promptText.isBlank() && !hasImages) return
-
         store.rememberSource(peer, message.id)
 
-        val finalPrompt = if (hasImages) {
+        val askId = inbox.inputAskId(peer.threadId)
+        val pending = if (!hasImages) {
+            store.journal(
+                message.id, peer, text,
+                replyToAskId = inbox.textReplyTo(askId, text, quotesMessage = message.referencedMessage != null),
+                requireMatchingAsk = false,
+            )
+        } else {
             try {
                 val saved = images.saveIncoming(message, peer, imageDownloadLimit())
-                if (saved.isEmpty()) {
-                    promptText.ifBlank { imageFailureText() }
-                } else {
-                    val pairs = saved.map { it.workspacePath to it.bytes }
-                    AttachmentLines.composeBytes(promptText, pairs)
+                if (saved.isEmpty()) throw IOException("No Discord image could be saved")
+                if (askId != null && inbox.inputAskId(peer.threadId) != askId) {
+                    // 收图期间提问换了:这条不再是那个提问的回答,只确认收下
+                    store.acknowledge(message.id)
+                    return
                 }
+                store.journal(
+                    message.id, peer, AttachmentLines.composeBytes(text, saved.map { it.workspacePath to it.bytes }),
+                    replyToAskId = askId,
+                    requireMatchingAsk = askId != null,
+                )
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed to download inbound Discord image", e)
-                val fallback = if (promptText.isBlank()) imageFailureText() else "$promptText\n\n${imageFailureText()}"
-                store.journal(message.id, peer, fallback, imageFailure = true, expectedAccount = account)
-                sink.receive(ChannelInput.Text(peer, message.id, fallback))
-                return
+            } catch (_: Exception) {
+                store.journal(message.id, peer, imageFailureText(), imageFailure = true)
             }
-        } else {
-            promptText
-        }
-
-        store.journal(message.id, peer, finalPrompt, expectedAccount = account)
-        sink.receive(ChannelInput.Text(peer, message.id, finalPrompt))
+        } ?: return
+        dispatch(pending, input)
     }
 
-    suspend fun replayPending(sink: ChannelInputSink) {
-        val pending = store.pendingMessages()
-        for (item in pending) {
-            if (!store.isOwner(item.peer.peerId, item.peer.threadId)) {
-                store.acknowledge(item.messageId)
+    /** 连上(或续上)网关后,把上次没确认的消息再交一遍。 */
+    suspend fun replayPending() {
+        val input = sink ?: return
+        for (pending in store.pending()) {
+            if (!store.accepts(pending.peer)) {
+                store.acknowledge(pending.messageId)
                 continue
             }
-            sink.receive(ChannelInput.Text(item.peer, item.messageId, item.text))
+            dispatch(pending, input)
         }
     }
+
+    private suspend fun dispatch(pending: PendingChannelMessage, input: ChannelInputSink) =
+        inbox.dispatch(pending, input, acknowledge = { store.acknowledge(pending.messageId) })
 
     private fun composePromptText(message: DiscordMessage): String {
         val body = message.content.trim()

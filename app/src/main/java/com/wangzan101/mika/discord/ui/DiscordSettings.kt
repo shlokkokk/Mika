@@ -39,8 +39,7 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.core.cap.discord.DiscordApi
 import com.wangzan101.mika.core.cap.discord.DiscordAuthException
 import com.wangzan101.mika.core.cap.discord.DiscordBotIdentity
-import com.wangzan101.mika.core.cap.discord.DiscordDisallowedIntentException
-import com.wangzan101.mika.discord.DiscordConnectionState
+import com.wangzan101.mika.channel.ChannelConnectionState
 import com.wangzan101.mika.discord.DiscordPairingSession
 import com.wangzan101.mika.discord.DiscordRuntime
 import com.wangzan101.mika.ui.QrCodeImage
@@ -72,11 +71,10 @@ fun DiscordEntryStatus(runtime: DiscordRuntime): String {
     val state by runtime.state.collectAsState()
     return when {
         account == null -> stringResource(R.string.discord_entry_unbound)
+        state is ChannelConnectionState.NeedsBinding -> stringResource(R.string.discord_entry_auth_failed)
         !account!!.enabled -> stringResource(R.string.discord_entry_paused)
-        state is DiscordConnectionState.Connected -> stringResource(R.string.discord_entry_connected)
-        state is DiscordConnectionState.AuthFailed -> stringResource(R.string.discord_entry_auth_failed)
-        state is DiscordConnectionState.MissingIntent -> stringResource(R.string.discord_entry_missing_intent)
-        state is DiscordConnectionState.NetworkError -> stringResource(R.string.discord_entry_network_error)
+        state is ChannelConnectionState.Connected -> stringResource(R.string.discord_entry_connected)
+        state is ChannelConnectionState.Failed -> stringResource(R.string.discord_entry_network_error)
         else -> stringResource(R.string.discord_entry_reconnecting)
     }
 }
@@ -122,9 +120,6 @@ fun DiscordSettingsScreen(
         } catch (_: DiscordAuthException) {
             pairing = null
             pairingError = context.getString(R.string.discord_error_invalid_token)
-        } catch (_: DiscordDisallowedIntentException) {
-            pairing = null
-            pairingError = context.getString(R.string.discord_error_missing_intent)
         } catch (e: Exception) {
             pairing = null
             pairingError = e.message ?: context.getString(R.string.discord_error_pairing_failed)
@@ -175,11 +170,6 @@ fun DiscordSettingsScreen(
                             size = ButtonSize.Small,
                         )
                     }
-                    ListRow(
-                        icon = MikaIcons.Shield,
-                        title = stringResource(R.string.discord_step1_item2_title),
-                        subtitle = stringResource(R.string.discord_step1_item2_sub),
-                    )
                     ListRow(
                         icon = MikaIcons.Key,
                         title = stringResource(R.string.discord_step1_item3_title),
@@ -363,27 +353,22 @@ fun DiscordSettingsScreen(
             }
         } else {
             val (statusTitle, statusBody, statusTone) = when (state) {
-                is DiscordConnectionState.Connected -> Triple(
+                is ChannelConnectionState.Connected -> Triple(
                     stringResource(R.string.discord_status_connected),
                     stringResource(R.string.discord_status_connected_detail, bound.botDisplayName.ifBlank { "@${bound.botUsername}" }),
                     TileTone.Ok,
                 )
-                is DiscordConnectionState.Paused -> Triple(
-                    stringResource(R.string.discord_status_paused),
-                    stringResource(R.string.discord_status_paused_detail),
-                    TileTone.Neutral,
-                )
-                is DiscordConnectionState.AuthFailed -> Triple(
+                is ChannelConnectionState.NeedsBinding -> Triple(
                     stringResource(R.string.discord_status_auth_failed),
                     stringResource(R.string.discord_error_invalid_token),
                     TileTone.Bad,
                 )
-                is DiscordConnectionState.MissingIntent -> Triple(
-                    stringResource(R.string.discord_status_missing_intent),
-                    stringResource(R.string.discord_error_missing_intent),
-                    TileTone.Bad,
+                is ChannelConnectionState.Off -> Triple(
+                    stringResource(R.string.discord_status_paused),
+                    stringResource(R.string.discord_status_paused_detail),
+                    TileTone.Neutral,
                 )
-                is DiscordConnectionState.NetworkError -> Triple(
+                is ChannelConnectionState.Failed -> Triple(
                     stringResource(R.string.discord_status_network_error),
                     stringResource(R.string.discord_status_network_error_detail),
                     TileTone.Warn,
@@ -396,13 +381,13 @@ fun DiscordSettingsScreen(
             }
 
             StateCard(
-                icon = if (state is DiscordConnectionState.Connected) MikaIcons.Check else MikaIcons.Exclaim,
+                icon = if (state is ChannelConnectionState.Connected) MikaIcons.Check else MikaIcons.Exclaim,
                 title = statusTitle,
                 subtitle = statusBody,
                 tone = statusTone,
             )
 
-            if (state is DiscordConnectionState.MissingIntent || state is DiscordConnectionState.AuthFailed) {
+            if (state is ChannelConnectionState.NeedsBinding) {
                 OutlinedButton(
                     onClick = { openUrl(DiscordApi.DEVELOPER_PORTAL_URL) },
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
