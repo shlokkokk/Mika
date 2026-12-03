@@ -77,4 +77,16 @@ class TelegramApiTest {
         api.sendMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, big)
         assertEquals(2, server.requestCount)
     }
+
+    /** token 被拒(401/404)不管错误体能不能解析都算失效;别的错误码和网络错误不算。 */
+    @Test
+    fun `revoked token is recognized from both error shapes`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"ok":false,"error_code":401,"description":"Unauthorized"}"""))
+        server.enqueue(MockResponse().setResponseCode(404).setBody("not json"))
+        server.enqueue(MockResponse().setResponseCode(409).setBody("""{"ok":false,"error_code":409,"description":"Conflict"}"""))
+        server.enqueue(MockResponse().setResponseCode(502).setBody("bad gateway"))
+        val errors = List(4) { runCatching { api.getUpdatesCancellable("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 0) }.exceptionOrNull()!! }
+        assertEquals(listOf(true, true, false, false), errors.map { it.isRevokedToken() })
+        assertEquals(false, java.io.IOException("offline").isRevokedToken())
+    }
 }

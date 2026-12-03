@@ -144,6 +144,16 @@ class TelegramApiException(val code: Int, message: String) : IOException(message
 class TelegramHttpException(val httpCode: Int) : IOException("Telegram HTTP $httpCode")
 
 /**
+ * Bot API 拒绝了这个 token(401 撤销、404 作废):重试不会好,要用户重新绑定。
+ * 错误体能解析时是 [TelegramApiException],解析不了时是 [TelegramHttpException],两种都算。
+ */
+fun Throwable.isRevokedToken(): Boolean = when (this) {
+    is TelegramApiException -> code == 401 || code == 404
+    is TelegramHttpException -> httpCode == 401 || httpCode == 404
+    else -> false
+}
+
+/**
  * Pure Kotlin client for the Telegram Bot API (`getMe`, `deleteWebhook`, `getUpdates`,
  * `sendMessage`, `sendPhoto`, `sendChatAction`, `getFile`). Never includes raw tokens in errors.
  */
