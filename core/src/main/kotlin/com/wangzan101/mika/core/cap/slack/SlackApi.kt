@@ -21,7 +21,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 @Serializable
 data class SlackBotIdentity(
@@ -76,9 +75,10 @@ class SlackAuthException(
 
 class SlackSocketDisabledException(message: String) : IOException(message)
 
+/** Slack Web API。[http] 由调用方按代理设置构造(见 SlackRuntime),这里不自己建客户端。 */
 class SlackApi(
+    private val http: OkHttpClient,
     private val baseUrl: String = DEFAULT_BASE_URL,
-    private val http: OkHttpClient = defaultHttpClient(),
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
@@ -239,13 +239,11 @@ class SlackApi(
         const val APPS_PORTAL_URL = "https://api.slack.com/apps"
         const val MAX_MESSAGE_CHARS = 3900
         const val MAX_DOWNLOAD_BYTES = 20L * 1024L * 1024L
-        private val AUTH_ERRORS = setOf("invalid_auth", "not_authed", "token_revoked", "account_inactive")
-
-        fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .build()
+        /** token 被拒、被撤销、过期,或账号/工作区被停用:重试不会好,要重新绑定。 */
+        val AUTH_ERRORS = setOf(
+            "invalid_auth", "not_authed", "token_revoked", "token_expired", "account_inactive",
+            "team_disabled",
+        )
 
         fun sanitizeToken(raw: String): String {
             val trimmed = raw.trim().trim('"', '\'')
@@ -284,6 +282,11 @@ class SlackApi(
                 "name": "Mika"
               },
               "features": {
+                "app_home": {
+                  "home_tab_enabled": false,
+                  "messages_tab_enabled": true,
+                  "messages_tab_read_only_enabled": false
+                },
                 "bot_user": {
                   "display_name": "Mika",
                   "always_online": true
@@ -294,8 +297,6 @@ class SlackApi(
                   "bot": [
                     "chat:write",
                     "im:history",
-                    "im:read",
-                    "im:write",
                     "files:read",
                     "files:write"
                   ]

@@ -40,7 +40,7 @@ import com.wangzan101.mika.core.cap.slack.SlackApi
 import com.wangzan101.mika.core.cap.slack.SlackAuthException
 import com.wangzan101.mika.core.cap.slack.SlackBotIdentity
 import com.wangzan101.mika.core.cap.slack.SlackSocketDisabledException
-import com.wangzan101.mika.slack.SlackConnectionState
+import com.wangzan101.mika.channel.ChannelConnectionState
 import com.wangzan101.mika.slack.SlackPairingSession
 import com.wangzan101.mika.slack.SlackRuntime
 import com.wangzan101.mika.ui.QrCodeImage
@@ -70,13 +70,15 @@ import kotlinx.coroutines.withContext
 fun SlackEntryStatus(runtime: SlackRuntime): String {
     val account by runtime.account.collectAsState()
     val state by runtime.state.collectAsState()
+    val current = state
     return when {
         account == null -> stringResource(R.string.slack_entry_unbound)
+        current is ChannelConnectionState.NeedsBinding -> stringResource(R.string.slack_entry_auth_failed)
         !account!!.enabled -> stringResource(R.string.slack_entry_paused)
-        state is SlackConnectionState.Connected -> stringResource(R.string.slack_entry_connected)
-        state is SlackConnectionState.AuthFailed -> stringResource(R.string.slack_entry_auth_failed)
-        state is SlackConnectionState.SocketDisabled -> stringResource(R.string.slack_entry_socket_disabled)
-        state is SlackConnectionState.NetworkError -> stringResource(R.string.slack_entry_network_error)
+        current is ChannelConnectionState.Connected -> stringResource(R.string.slack_entry_connected)
+        current is ChannelConnectionState.Failed && current.message == SlackRuntime.SOCKET_DISABLED ->
+            stringResource(R.string.slack_entry_socket_disabled)
+        current is ChannelConnectionState.Failed -> stringResource(R.string.slack_entry_network_error)
         else -> stringResource(R.string.slack_entry_reconnecting)
     }
 }
@@ -392,28 +394,30 @@ fun SlackSettingsScreen(
                 }
             }
         } else {
-            val (statusTitle, statusBody, statusTone) = when (state) {
-                is SlackConnectionState.Connected -> Triple(
+            val current = state
+            val socketDisabled = current is ChannelConnectionState.Failed && current.message == SlackRuntime.SOCKET_DISABLED
+            val (statusTitle, statusBody, statusTone) = when {
+                current is ChannelConnectionState.Connected -> Triple(
                     stringResource(R.string.slack_status_connected),
                     stringResource(R.string.slack_status_connected_detail, bound.teamName.ifBlank { bound.teamId }),
                     TileTone.Ok,
                 )
-                is SlackConnectionState.Paused -> Triple(
-                    stringResource(R.string.slack_status_paused),
-                    stringResource(R.string.slack_status_paused_detail),
-                    TileTone.Neutral,
-                )
-                is SlackConnectionState.AuthFailed -> Triple(
+                current is ChannelConnectionState.NeedsBinding -> Triple(
                     stringResource(R.string.slack_status_auth_failed),
                     stringResource(R.string.slack_error_invalid_tokens),
                     TileTone.Bad,
                 )
-                is SlackConnectionState.SocketDisabled -> Triple(
+                current is ChannelConnectionState.Off -> Triple(
+                    stringResource(R.string.slack_status_paused),
+                    stringResource(R.string.slack_status_paused_detail),
+                    TileTone.Neutral,
+                )
+                socketDisabled -> Triple(
                     stringResource(R.string.slack_status_socket_disabled),
                     stringResource(R.string.slack_error_socket_disabled),
                     TileTone.Bad,
                 )
-                is SlackConnectionState.NetworkError -> Triple(
+                current is ChannelConnectionState.Failed -> Triple(
                     stringResource(R.string.slack_status_network_error),
                     stringResource(R.string.slack_status_network_error_detail),
                     TileTone.Warn,
@@ -426,13 +430,13 @@ fun SlackSettingsScreen(
             }
 
             StateCard(
-                icon = if (state is SlackConnectionState.Connected) MikaIcons.Check else MikaIcons.Exclaim,
+                icon = if (current is ChannelConnectionState.Connected) MikaIcons.Check else MikaIcons.Exclaim,
                 title = statusTitle,
                 subtitle = statusBody,
                 tone = statusTone,
             )
 
-            if (state is SlackConnectionState.SocketDisabled || state is SlackConnectionState.AuthFailed) {
+            if (socketDisabled || current is ChannelConnectionState.NeedsBinding) {
                 OutlinedButton(
                     onClick = { openUrl(SlackApi.APPS_PORTAL_URL) },
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),

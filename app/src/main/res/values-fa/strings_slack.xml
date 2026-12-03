@@ -63,7 +63,6 @@
     <string name="slack_error_pairing_failed">جفت‌سازی ناموفق بود. دوباره تلاش کنید.</string>
     <string name="slack_open_link_failed">باز کردن پیوند در این دستگاه ممکن نشد.</string>
     <string name="slack_image_download_failed">دانلود تصویر از Slack ناموفق بود.</string>
-    <string name="slack_notif_channel">کانال Slack</string>
     <string name="slack_notif_body">در حال گوش دادن به پیام‌های خصوصی Slack</string>
     <string name="slack_notif_turn_off">خاموش کردن</string>
     <string name="slack_open_short">باز کردن</string>

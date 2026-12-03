@@ -63,7 +63,6 @@
     <string name="slack_error_pairing_failed">Pemasangan gagal. Silakan coba lagi.</string>
     <string name="slack_open_link_failed">Tidak dapat membuka tautan di perangkat ini.</string>
     <string name="slack_image_download_failed">Gagal mengunduh gambar dari Slack.</string>
-    <string name="slack_notif_channel">Saluran Slack</string>
     <string name="slack_notif_body">Menunggu DM Slack pribadi Anda</string>
     <string name="slack_notif_turn_off">Matikan</string>
     <string name="slack_open_short">Buka</string>

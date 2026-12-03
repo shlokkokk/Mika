@@ -63,7 +63,6 @@
     <string name="slack_error_pairing_failed">Ghép nối thất bại. Vui lòng thử lại.</string>
     <string name="slack_open_link_failed">Không thể mở liên kết trên thiết bị này.</string>
     <string name="slack_image_download_failed">Không thể tải ảnh từ Slack.</string>
-    <string name="slack_notif_channel">Kênh Slack</string>
     <string name="slack_notif_body">Đang lắng nghe DM Slack riêng tư</string>
     <string name="slack_notif_turn_off">Tắt</string>
     <string name="slack_open_short">Mở</string>

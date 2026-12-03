@@ -63,7 +63,6 @@
     <string name="slack_error_pairing_failed">فشل الربط. حاول مرة أخرى.</string>
     <string name="slack_open_link_failed">تعذر فتح الرابط على هذا الجهاز.</string>
     <string name="slack_image_download_failed">تعذر تنزيل الصورة من Slack.</string>
-    <string name="slack_notif_channel">قناة Slack</string>
     <string name="slack_notif_body">بانتظار رسائل Slack الخاصة بك</string>
     <string name="slack_notif_turn_off">إيقاف</string>
     <string name="slack_open_short">فتح</string>

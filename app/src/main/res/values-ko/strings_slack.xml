@@ -63,7 +63,6 @@
     <string name="slack_error_pairing_failed">페어링에 실패했습니다. 다시 시도해 주세요.</string>
     <string name="slack_open_link_failed">이 기기에서 링크를 열 수 없습니다.</string>
     <string name="slack_image_download_failed">Slack에서 이미지를 다운로드할 수 없습니다.</string>
-    <string name="slack_notif_channel">Slack 채널</string>
     <string name="slack_notif_body">비공개 Slack DM 대기 중</string>
     <string name="slack_notif_turn_off">끄기</string>
     <string name="slack_open_short">열기</string>

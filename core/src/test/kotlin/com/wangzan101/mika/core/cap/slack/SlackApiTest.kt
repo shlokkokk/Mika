@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.cap.slack
 
 import kotlinx.coroutines.test.runTest
+import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
@@ -8,6 +9,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -23,6 +25,68 @@ class SlackApiTest {
         assertFalse(SlackApi.isValidAppTokenFormat(bot))
         assertTrue(SlackApi.appManifestJson().contains("\"socket_mode_enabled\": true"))
         assertTrue(SlackApi.appManifestJson().contains("\"message.im\""))
+    }
+
+    /** 清单只要私信真正用到的权限:收私信、回消息、收发图片;私信入口(Messages 标签)要开着。 */
+    @Test fun manifestRequestsOnlyDmScopes() {
+        val manifest = SlackApi.appManifestJson()
+        val scopes = Regex("\"([a-z]+:[a-z.]+)\"").findAll(manifest).map { it.groupValues[1] }.toSet()
+        assertEquals(setOf("chat:write", "im:history", "files:read", "files:write"), scopes)
+        assertTrue(manifest.contains("\"messages_tab_enabled\": true"))
+        assertTrue(manifest.contains("\"messages_tab_read_only_enabled\": false"))
+    }
+
+    /** 任何一种「token 不能再用」的错误都归为鉴权失败,运行时据此改成「需要重新绑定」;别的错误照常重试。 */
+    @Test fun revokedOrInvalidTokensRaiseAuthException() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val api = SlackApi(OkHttpClient(), baseUrl = server.url("/api").toString().trimEnd('/'))
+            for (code in SlackApi.AUTH_ERRORS) {
+                server.enqueue(MockResponse().setBody("""{"ok":false,"error":"$code"}"""))
+                val e = assertThrows(SlackAuthException::class.java) {
+                    kotlinx.coroutines.runBlocking { api.openSocketConnection("xapp-1-A0123456789-1234567890-abcdefghij") }
+                }
+                assertEquals(code, e.errorCode)
+            }
+            server.enqueue(MockResponse().setResponseCode(401))
+            assertThrows(SlackAuthException::class.java) {
+                kotlinx.coroutines.runBlocking { api.authTest("xoxb-1234567890-1234567890-abcdefghij") }
+            }
+            server.enqueue(MockResponse().setBody("""{"ok":false,"error":"ratelimited"}"""))
+            assertThrows(SlackApiException::class.java) {
+                kotlinx.coroutines.runBlocking { api.authTest("xoxb-1234567890-1234567890-abcdefghij") }
+            }
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    /** Slack 下发 disconnect(刷新连接)时会话正常结束,不抛错,调用方据此重连。 */
+    @Test fun disconnectEndsSessionNormally() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            server.enqueue(
+                MockResponse().withWebSocketUpgrade(
+                    object : WebSocketListener() {
+                        override fun onOpen(webSocket: WebSocket, response: Response) {
+                            webSocket.send("""{"type":"hello"}""")
+                            webSocket.send("""{"type":"disconnect","reason":"refresh_requested"}""")
+                        }
+
+                        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                            webSocket.close(code, reason)
+                        }
+                    },
+                ),
+            )
+            val events = mutableListOf<SlackSocket.Event>()
+            SlackSocket(OkHttpClient()).runSession(server.url("/").toString().replace("http://", "ws://")) { events += it }
+            assertEquals(listOf<SlackSocket.Event>(SlackSocket.Event.Connected), events)
+        } finally {
+            server.shutdown()
+        }
     }
 
     @Test fun pairCodeAndTextSplit() {
@@ -46,7 +110,7 @@ class SlackApiTest {
             server.enqueue(MockResponse().setResponseCode(429).addHeader("Retry-After", "1"))
             server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"123.456"}"""))
 
-            val api = SlackApi(baseUrl = server.url("/api").toString().trimEnd('/'))
+            val api = SlackApi(OkHttpClient(), baseUrl = server.url("/api").toString().trimEnd('/'))
             val id = api.authTest("xoxb-1234567890-1234567890-abcdefghij")
             assertEquals("U_BOT", id.userId)
             assertEquals("T1", id.teamId)
@@ -81,7 +145,7 @@ class SlackApiTest {
                     },
                 ),
             )
-            val socket = SlackSocket()
+            val socket = SlackSocket(OkHttpClient())
             val events = mutableListOf<SlackSocket.Event>()
             val wsUrl = server.url("/").toString().replace("http://", "ws://")
             socket.runSession(wsUrl) { events += it }

@@ -63,7 +63,6 @@
     <string name="slack_error_pairing_failed">Falha no pareamento. Tente novamente.</string>
     <string name="slack_open_link_failed">Não foi possível abrir o link neste dispositivo.</string>
     <string name="slack_image_download_failed">Não foi possível baixar a imagem do Slack.</string>
-    <string name="slack_notif_channel">Canal do Slack</string>
     <string name="slack_notif_body">Ouvindo suas DMs privadas do Slack</string>
     <string name="slack_notif_turn_off">Desativar</string>
     <string name="slack_open_short">Abrir</string>

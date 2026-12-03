@@ -63,7 +63,6 @@
     <string name="slack_error_pairing_failed">配对失败，请重试。</string>
     <string name="slack_open_link_failed">无法在此设备上打开链接。</string>
     <string name="slack_image_download_failed">无法从 Slack 下载图片。</string>
-    <string name="slack_notif_channel">Slack 渠道</string>
     <string name="slack_notif_body">正在后台接收你的 Slack 私聊消息</string>
     <string name="slack_notif_turn_off">关闭</string>
     <string name="slack_open_short">打开</string>

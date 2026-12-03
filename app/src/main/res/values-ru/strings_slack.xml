@@ -63,7 +63,6 @@
     <string name="slack_error_pairing_failed">Ошибка привязки. Попробуйте снова.</string>
     <string name="slack_open_link_failed">Не удалось открыть ссылку на устройстве.</string>
     <string name="slack_image_download_failed">Не удалось загрузить изображение из Slack.</string>
-    <string name="slack_notif_channel">Канал Slack</string>
     <string name="slack_notif_body">Ожидание ваших личных сообщений Slack</string>
     <string name="slack_notif_turn_off">Выключить</string>
     <string name="slack_open_short">Открыть</string>

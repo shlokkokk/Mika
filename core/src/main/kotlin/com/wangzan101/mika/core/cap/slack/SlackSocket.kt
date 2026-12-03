@@ -17,14 +17,15 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Slack Socket Mode WebSocket client: acknowledges every envelope immediately and dispatches DM message events.
+ * Slack 下发 `disconnect`(刷新、警告)或服务端正常关掉连接时 [runSession] 正常返回,调用方接着重连;
+ * 连接出错才抛异常。[http] 由调用方构造:长连接不设读超时、开 ping。
  */
 class SlackSocket(
-    private val http: OkHttpClient = defaultSocketHttp(),
+    private val http: OkHttpClient,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -139,13 +140,5 @@ class SlackSocket(
         } finally {
             activeWs.get()?.close(1000, "Session closed")
         }
-    }
-
-    companion object {
-        fun defaultSocketHttp(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(0, TimeUnit.SECONDS)
-            .pingInterval(30, TimeUnit.SECONDS)
-            .build()
     }
 }
