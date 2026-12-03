@@ -119,6 +119,8 @@ class ChatViewModel(
     internal val generatedPhotos: StateFlow<List<com.wangzan101.mika.core.agent.GeneratedPhoto>> = MutableStateFlow(emptyList()),
     /** 当前任务生成并留在工作区里的视频;任务开始时由服务清空。 */
     internal val generatedVideos: StateFlow<List<com.wangzan101.mika.core.agent.GeneratedVideo>> = MutableStateFlow(emptyList()),
+    /** 当前任务存的小应用、往小应用里写的几批;任务开始时由服务清空。 */
+    internal val generatedMiniApps: StateFlow<List<com.wangzan101.mika.core.miniapp.MiniAppMark>> = MutableStateFlow(emptyList()),
     /** 把选中的文件(内容 URI 字符串)复制进对话工作区的 inbox/。 */
     internal val importAttachments: suspend (conversationId: String, uris: List<String>) -> ImportResult = { _, _ -> ImportResult(emptyList(), emptyList()) },
     /** 读出选中文件(内容 URI 字符串)的名字、大小和是不是照片;读盘的活由调用方放到后台线程。 */
@@ -402,6 +404,7 @@ class ChatViewModel(
         scope.launch { generatedAudios.collect { if (session.ownTask()) live.onAudios(it) } }
         scope.launch { generatedPhotos.collect { if (session.ownTask()) live.onPhotos(it) } }
         scope.launch { generatedVideos.collect { if (session.ownTask()) live.onVideos(it) } }
+        scope.launch { generatedMiniApps.collect { if (session.ownTask()) live.onMiniApps(it) } }
         scope.launch { runNotes.collect { notes -> _ui.update { ui -> ui.copy(exchanges = ui.exchanges.map { session.withNotes(it, notes) }) } } }
         scope.launch { activities.collect { if (session.ownTask()) live.onActivities(it) } }
         scope.launch { steers.collect { if (session.ownTask()) live.onSteers(it) } }

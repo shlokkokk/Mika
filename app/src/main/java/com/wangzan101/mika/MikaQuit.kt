@@ -1,6 +1,7 @@
 package com.wangzan101.mika
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -11,6 +12,7 @@ import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.calls.CallStandbyRecoveryJob
 import com.wangzan101.mika.cap.sandbox.RuntimePreparer
 import com.wangzan101.mika.mcp.McpService
+import com.wangzan101.mika.miniapp.NoticeFeedListener
 import com.wangzan101.mika.sandbox.SandboxService
 import com.wangzan101.mika.settings.ChatGptSignInService
 import com.wangzan101.mika.settings.FeatureFlags
@@ -41,6 +43,8 @@ object MikaQuit {
         runCatching { TriggerRuntime.suspendAlarms(app) }
         stopAll(app)
         (context as? Activity)?.finishAndRemoveTask()
+        // 小应用各占一格任务:留在最近任务里的话,进程结束后它顶到最前,系统会为它把 Mika 又拉起来
+        runCatching { closeAllTasks(app.getSystemService(ActivityManager::class.java).appTasks) { it.finishAndRemoveTask() } }
         runCatching { app.getSystemService(NotificationManager::class.java)?.cancelAll() }
         scheduleExit(app, EXIT_DELAY_MS, clearNotifications = true)
     }
@@ -92,6 +96,8 @@ object MikaQuit {
         runCatching { app.wechat.stop() }
         // 主动能力开着时不再读通知:请系统解绑监听,免得系统为了它把进程又拉起来
         runCatching { if (FeatureFlags.get(app).proactive()) app.proactive.pause() }
+        // 主动能力关着、监听只为小应用的通知数据来源连着时,也一样请系统解绑
+        runCatching { NoticeFeedListener.release(app) }
         runCatching { app.mcp.stopServer() }
         runCatching { app.chatGptSignIn.cancel() }
         runCatching { app.stopService(Intent(app, TaskService::class.java)) }
@@ -134,4 +140,9 @@ object MikaQuit {
 
     /** 自动退出没人等着:多留几秒让任务的善后(对话、结果、定时账本)写完。 */
     private const val SCHEDULE_EXIT_DELAY_MS = 5_000L
+}
+
+/** 退出时把 Mika 的每一格任务([tasks])都用 [close] 收掉;某一格收不掉(已经没了)也接着收后面的。 */
+internal fun <T> closeAllTasks(tasks: List<T>, close: (T) -> Unit) {
+    tasks.forEach { runCatching { close(it) } }
 }

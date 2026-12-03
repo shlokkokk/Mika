@@ -83,6 +83,30 @@ class ConversationStoreTest {
         assertTrue("c2" in ConversationStore(dir).list().map { it.id })
     }
 
+    // 前台对话派活开的子对话:存下来了、没删掉的才算;别的前台对话的、没存下来的不算。删前台对话不连带删它们,确认框照这个写
+    @Test fun deskChildrenListsSavedChildrenOfThatParent() {
+        val dir = tmp.newFolder()
+        val store = ConversationStore(dir)
+        store.append("p", Turn("帮我订票", "在办", "desk"))
+        store.append("c1", Turn("订明早的票", "订好了", "succeeded"))
+        store.append("c2", Turn("查车次", "查到了", "succeeded"))
+        store.append("x", Turn("别的", "好", "succeeded"))
+        store.setDeskParent("c1", "p")
+        store.setDeskParent("c2", "p")
+        store.setDeskParent("x", "q")
+        store.setDeskParent("unsaved", "p")
+        assertEquals(setOf("c1", "c2"), store.deskChildren("p").toSet())
+        assertEquals(setOf("c1", "c2"), ConversationStore(dir).deskChildren("p").toSet())
+        assertEquals(listOf("x"), store.deskChildren("q"))
+        assertEquals(emptyList<String>(), store.deskChildren("c1"))
+        assertEquals(emptyList<String>(), store.deskChildren(""))
+        store.delete("c2")
+        assertEquals(listOf("c1"), store.deskChildren("p"))
+        // 删掉前台对话:子对话留着,回到列表里
+        store.delete("p")
+        assertTrue("c1" in store.list().map { it.id })
+    }
+
     @Test fun failedFileDeletionKeepsHistoryAndAllowsRetry() {
         val dir = tmp.newFolder()
         val store = ConversationStore(dir)
@@ -904,6 +928,20 @@ class ConversationStoreTest {
         )
         store.append("a", Turn("生成一段", "好", "succeeded", videos = videos))
         assertEquals(videos, ConversationStore(dir).turns("a").single().videos)
+    }
+
+    @Test fun miniAppMarksSurviveReopen() {
+        val dir = tmp.newFolder("miniapp")
+        val store = ConversationStore(dir)
+        val marks = listOf(
+            com.wangzan101.mika.core.miniapp.MiniAppMark("ledger-3f9a", "记账"),
+            com.wangzan101.mika.core.miniapp.MiniAppMark("ledger-3f9a", "记账", batch = 7L),
+        )
+        store.append("a", Turn("记一笔午饭 18", "记好了", "succeeded", miniapps = marks))
+        assertEquals(marks, ConversationStore(dir).turns("a").single().miniapps)
+        // 旧记录没有这一项:读出来是空的
+        store.append("b", Turn("你好", "你好", "succeeded"))
+        assertEquals(emptyList<com.wangzan101.mika.core.miniapp.MiniAppMark>(), ConversationStore(dir).turns("b").single().miniapps)
     }
 
     @Test fun deskChildUsageForwardsToActiveParentAndStopsAfterParentDelete() = runBlocking {

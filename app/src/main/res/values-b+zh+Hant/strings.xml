@@ -49,7 +49,7 @@
     <string name="speech_doubao_provider">火山引擎 · 語音辨識</string>
     <string name="speech_doubao_model">豆包串流語音辨識模型 2.0</string>
     <string name="speech_doubao_note">火山引擎 · 獨立的語音憑證</string>
-    <string name="speech_doubao_missing">請在「設定 › 模型 › 語音轉文字」中設定豆包語音憑證。</string>
+    <string name="speech_doubao_missing">請在「設定 › 模型 › 語音輸入」中設定豆包語音憑證。</string>
     <string name="speech_doubao_new">新版主控台</string>
     <string name="speech_doubao_legacy">舊版主控台</string>
     <string name="speech_doubao_enter_app">語音應用程式 ID</string>
@@ -85,7 +85,7 @@
     <string name="speech_bailian_model_label">模型</string>
     <string name="speech_bailian_other_model">其他</string>
     <string name="speech_bailian_privacy">儲存時會用這個 Key 連一次檢查，不傳送聲音。按住說話時聲音傳往阿里雲，按時長計費。Key 加密存在這支手機上。</string>
-    <string name="speech_bailian_missing">請在設定 › 模型 › 語音轉文字填寫百煉的 API Key。</string>
+    <string name="speech_bailian_missing">請在設定 › 模型 › 語音輸入 裡填寫百煉的 API Key。</string>
     <string name="speech_bailian_remove">刪除已存的 API Key</string>
     <string name="speech_live_save">連線並使用</string>
     <string name="speech_live_testing">正在連線…</string>

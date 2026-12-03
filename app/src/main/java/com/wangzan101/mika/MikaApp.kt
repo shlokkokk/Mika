@@ -391,8 +391,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         com.wangzan101.mika.settings.AppAccessStore(java.io.File(filesDir, "app-access.json"))
     }
 
-    /** 主动能力:通知白名单、监听与本机收件箱。 */
-    val proactive by lazy {
+    // 要写在 [proactive] 前面:委托在构造时按声明顺序取
+    private val proactiveLazy = lazy {
         com.wangzan101.mika.proactive.ProactiveRuntime.create(this,
             { com.wangzan101.mika.proactive.AppGate.of(appAccess.current()) },
             appAccess.state.map { com.wangzan101.mika.proactive.AppGate.of(it) }.distinctUntilChanged(),
@@ -400,8 +400,17 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             target = { providers.proactiveTarget() }, model = { call -> providers.proactiveTargeted(call) },
             tokensToday = { usage.proactiveTokensToday() }, callsToday = { usage.proactiveCallsToday() },
             usageVersion = { usage.version }, busy = taskState.busy,
-        )) { phone.shellManager.commandRunner }
+        ),
+            // 小应用的通知数据来源开着时监听要一直连着(主动能力关着、锁屏时也是)
+            keepBound = { com.wangzan101.mika.miniapp.NoticeFeedListener.keepBound(this) },
+        ) { phone.shellManager.commandRunner }
     }
+
+    /** 主动能力:通知白名单、监听与本机收件箱。 */
+    val proactive by proactiveLazy
+
+    /** [proactive] 建过没有。通知监听在主动能力关着、又还没建过时不为通知数据来源把它建起来。 */
+    val proactiveCreated: Boolean get() = proactiveLazy.isInitialized()
 
     /** 首页推荐任务。文件还不存在时,由界面用当前语言的内置示例初始化一次。 */
     val recommendedTasks: com.wangzan101.mika.settings.RecommendedTaskStore by lazy {
@@ -592,7 +601,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             endedRunIds = taskState.endedRunIds,
             shownTask = taskState.shownTask,
             activeConversations = taskState.activeConversations,
-            runGoal = { taskState.run(it)?.goal },
+            // 给人看的那句(见 TaskRun.shownGoal):数据来源的 Run 显示它的名字,条件检查显示条件原文,别的显示 goal
+            runGoal = { taskState.run(it)?.shownGoal },
             runState = { taskState.run(it)?.state },
             runStage = { taskState.run(it)?.takeoverStage },
             runNotes = memory.notes,
@@ -604,6 +614,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             sharedFiles = taskState.sharedFiles,
             generatedAudios = taskState.audios,
             generatedVideos = taskState.videos,
+            generatedMiniApps = taskState.miniapps,
             playAudio = { id, path -> playWorkspaceAudio(id, path) },
             generatedPhotos = taskState.photos,
             playVideo = { id, path -> playWorkspaceVideo(id, path) },
@@ -762,6 +773,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 用户已绑定并打开微信渠道时恢复监听；完全退出期间由各运行入口统一拒绝补起
         wechat.ensureRunning()
         if (flags.proactive()) proactive.start(paused = quit)
+        // 小应用的通知数据来源开着时启用监听、请系统绑上(不看主动能力);退出期间不绑,重新打开时再对一遍
+        if (!quit) scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@MikaApp) }
         // 先对一下设备时区;退出期间不排闹钟,重新打开时再补排
         if (!quit) scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@MikaApp); TriggerRuntime.rearm(this@MikaApp) } }
         // 自动归档:太久没新消息的对话收进归档(设置里开着才跑);退出期间等下次打开再补
@@ -843,6 +856,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         mcp.ensureRunning()
         wechat.ensureRunning()
         if (FeatureFlags.get(this).proactive()) proactive.start(paused = false)
+        scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@MikaApp) }
         scope.launch(Dispatchers.IO) {
             runCatching {
                 TriggerRuntime.syncTimeZone(this@MikaApp)

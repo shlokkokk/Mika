@@ -56,6 +56,10 @@ data class TriggerDefinition(
     /** 模型任务允许执行的当地窗口；空表示随时执行。固定提醒和手动立即执行不受此限制。 */
     val executionWindowZone: String? = null,
     val executionWindows: List<ExecutionWindow> = emptyList(),
+    /** 小应用数据来源排上的计划(设计稿 §9.1):所属小应用的 id;普通计划为 null。 */
+    val miniappId: String? = null,
+    /** 同上:那条数据来源的 id。 */
+    val miniappFeed: String? = null,
 ) {
     init {
         require(id.isNotBlank() && threadId.isNotBlank() && goal.isNotBlank())
@@ -351,6 +355,12 @@ class TriggerEngine(private val store: TriggerStore, private val scheduleAlarm: 
     fun setEnabled(id: String, enabled: Boolean, nowMs: Long): Boolean {
         val trigger = store.get(id) ?: return false
         if (enabled && trigger.slotTaken(store.windows())) return false
+        // 暂停条件计划时,还在检查或等结果的那一次不再派发动作(和编辑一样);已经在跑的动作照常收尾
+        if (!enabled && trigger.conditionGoal != null) {
+            store.windows().filter { it.triggerId == id &&
+                (it.state == TriggerWindowState.Claimed || it.state == TriggerWindowState.Dispatched) }
+                .forEach { store.mark(it.key, TriggerWindowState.Skipped, CONDITION_PLAN_DISABLED) }
+        }
         store.upsert(trigger.copy(enabled = enabled))
         rearm(nowMs)
         return true

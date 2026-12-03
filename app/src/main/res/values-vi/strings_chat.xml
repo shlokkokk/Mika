@@ -91,6 +91,9 @@
     <plurals name="drawer_delete_schedules">
         <item quantity="other">%1$d tác vụ đã lên lịch trong cuộc trò chuyện này sẽ được giữ lại.</item>
     </plurals>
+    <plurals name="drawer_delete_children">
+        <item quantity="other">%1$d cuộc trò chuyện mà nó mở để làm việc sẽ được giữ lại và hiện trong thanh bên.</item>
+    </plurals>
     <string name="drawer_select">Chọn</string>
     <string name="drawer_selected_count">Đã chọn %1$d</string>
     <string name="drawer_select_all">Chọn tất cả</string>
@@ -104,6 +107,9 @@
     </plurals>
     <plurals name="drawer_delete_many_schedules">
         <item quantity="other">%1$d tác vụ đã lên lịch trong đó sẽ được giữ lại.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_children">
+        <item quantity="other">%1$d cuộc trò chuyện mà chúng mở để làm việc sẽ được giữ lại và hiện trong thanh bên.</item>
     </plurals>
     <plurals name="drawer_delete_progress">
         <item quantity="other">Đang xóa %1$d cuộc trò chuyện…</item>

@@ -6,7 +6,7 @@
 
 | 工具 | 风险 | 做什么 |
 |---|---|---|
-| `phone_data_read` | 只读 | `kind` 选一类：sms、sms_thread、call_log、contacts、contact、calendar、health、media、clipboard、device_status、location、app_usage、apps、system_setting、notifications |
+| `phone_data_read` | 只读 | `kind` 选一类：sms、sms_thread、call_log、contacts、contact、calendar、health、media、clipboard、device_status、location、app_usage、apps、system_setting、notifications、system_audio |
 | `phone_data_write` | 写 | sms_insert / sms_mark_read / sms_delete、call_log_delete、contact_save / contact_delete、calendar_save / calendar_delete、health_write、clipboard、system_setting、toggle（wifi、bluetooth、mobile_data、airplane、location、nfc、dnd、auto_rotate）、app（force_stop、clear_data、disable、enable、uninstall、grant、revoke）、screen |
 | `sms_send` | 写 | 用 SmsManager 发短信，会等系统的发送回执，最多等 30 秒 |
 

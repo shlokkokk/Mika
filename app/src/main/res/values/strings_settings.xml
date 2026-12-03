@@ -125,8 +125,8 @@
     <string name="net_proxy_container_only">https:// proxies are only used by commands in Files &amp; computing environment; Mika’s own connections stay direct. Use http:// or socks5:// to cover everything.</string>
     <string name="net_proxy_browser_unsupported">This phone’s WebView can’t use a separate proxy, so the in-app browser connects directly.</string>
     <string name="net_proxy_browser_socks_auth">The in-app browser can’t use a SOCKS proxy that needs a user name and password, so it connects directly.</string>
-    <string name="net_proxy_unreachable">Couldn’t reach the network proxy, or it didn’t pass the request on. Check that the proxy is running and that the address in Settings › Network proxy is right.</string>
-    <string name="net_proxy_auth_failed">The network proxy rejected the user name or password. Check them in Settings › Network proxy.</string>
+    <string name="net_proxy_unreachable">Couldn’t reach the network proxy, or it didn’t pass the request on. Check that the proxy is running and that the address in Settings › Advanced › Network proxy is right.</string>
+    <string name="net_proxy_auth_failed">The network proxy rejected the user name or password. Check them in Settings › Advanced › Network proxy.</string>
     <string name="sandbox_usage">Space used</string>
     <string name="sandbox_usage_total">Total</string>
     <string name="sandbox_usage_runtime">Runtime</string>

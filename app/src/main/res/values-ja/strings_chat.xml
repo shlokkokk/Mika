@@ -91,6 +91,9 @@
     <plurals name="drawer_delete_schedules">
         <item quantity="other">このチャットのスケジュールされたタスク %1$d 件は保持されます。</item>
     </plurals>
+    <plurals name="drawer_delete_children">
+        <item quantity="other">このチャットが作業のために開いた %1$d 件のチャットは残り、削除後はサイドバーに表示されます。</item>
+    </plurals>
     <string name="drawer_select">選択</string>
     <string name="drawer_selected_count">%1$d 件選択中</string>
     <string name="drawer_select_all">すべて選択</string>
@@ -104,6 +107,9 @@
     </plurals>
     <plurals name="drawer_delete_many_schedules">
         <item quantity="other">その中のスケジュールされたタスク %1$d 件は保持されます。</item>
+    </plurals>
+    <plurals name="drawer_delete_many_children">
+        <item quantity="other">これらのチャットが作業のために開いた %1$d 件のチャットは残り、削除後はサイドバーに表示されます。</item>
     </plurals>
     <plurals name="drawer_delete_progress">
         <item quantity="other">%1$d 件のチャットを削除しています…</item>

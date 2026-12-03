@@ -93,6 +93,10 @@
         <item quantity="one">%1$d scheduled task in this chat will be kept.</item>
         <item quantity="other">%1$d scheduled tasks in this chat will be kept.</item>
     </plurals>
+    <plurals name="drawer_delete_children">
+        <item quantity="one">%1$d chat it opened to work on tasks will be kept and will show up in the sidebar.</item>
+        <item quantity="other">%1$d chats it opened to work on tasks will be kept and will show up in the sidebar.</item>
+    </plurals>
     <string name="drawer_select">Select</string>
     <string name="drawer_selected_count">%1$d selected</string>
     <string name="drawer_select_all">Select all</string>
@@ -109,6 +113,10 @@
     <plurals name="drawer_delete_many_schedules">
         <item quantity="one">%1$d scheduled task in them will be kept.</item>
         <item quantity="other">%1$d scheduled tasks in them will be kept.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_children">
+        <item quantity="one">%1$d chat they opened to work on tasks will be kept and will show up in the sidebar.</item>
+        <item quantity="other">%1$d chats they opened to work on tasks will be kept and will show up in the sidebar.</item>
     </plurals>
     <plurals name="drawer_delete_progress">
         <item quantity="one">Deleting %1$d chat…</item>

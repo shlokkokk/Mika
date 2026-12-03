@@ -108,8 +108,8 @@
     <string name="net_proxy_container_only">https:// 代理只給「檔案與計算環境」裡的指令用，Mika 自己的連線照舊直連。想全部走代理，請用 http:// 或 socks5://。</string>
     <string name="net_proxy_browser_unsupported">這台手機的 WebView 不支援單獨設定代理，內建瀏覽器直連。</string>
     <string name="net_proxy_browser_socks_auth">內建瀏覽器用不了需要帳號密碼的 SOCKS 代理，它直連。</string>
-    <string name="net_proxy_unreachable">連不上網路代理，或代理沒有轉送這個請求。請檢查代理是否開著、設定 › 網路代理 裡的位址是否正確。</string>
-    <string name="net_proxy_auth_failed">網路代理拒絕了帳號或密碼，請在 設定 › 網路代理 裡檢查。</string>
+    <string name="net_proxy_unreachable">連不上網路代理，或代理沒有轉送這個請求。請檢查代理是否開著、設定 › 進階 › 網路代理 裡的位址是否正確。</string>
+    <string name="net_proxy_auth_failed">網路代理拒絕了帳號或密碼，請在 設定 › 進階 › 網路代理 裡檢查。</string>
     <string name="sandbox_usage">已用空間</string>
     <string name="sandbox_usage_total">合計</string>
     <string name="sandbox_usage_runtime">執行環境</string>
