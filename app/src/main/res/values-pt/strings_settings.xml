@@ -116,8 +116,8 @@
     <string name="net_proxy_container_only">Proxies https:// só são usados pelos comandos de Arquivos e ambiente de computação; as conexões do próprio Mika continuam diretas. Use http:// ou socks5:// para cobrir tudo.</string>
     <string name="net_proxy_browser_unsupported">O WebView deste celular não aceita um proxy próprio do app, então o navegador integrado se conecta direto.</string>
     <string name="net_proxy_browser_socks_auth">O navegador integrado não consegue usar um proxy SOCKS que exige usuário e senha, então se conecta direto.</string>
-    <string name="net_proxy_unreachable">Não foi possível conectar ao proxy de rede, ou ele não repassou a solicitação. Verifique se o proxy está ativo e se o endereço em Configurações › Proxy de rede está certo.</string>
-    <string name="net_proxy_auth_failed">O proxy de rede recusou o usuário ou a senha. Confira em Configurações › Proxy de rede.</string>
+    <string name="net_proxy_unreachable">Não foi possível conectar ao proxy de rede, ou ele não repassou a solicitação. Verifique se o proxy está ativo e se o endereço em Configurações › Avançado › Proxy de rede está certo.</string>
+    <string name="net_proxy_auth_failed">O proxy de rede recusou o usuário ou a senha. Confira em Configurações › Avançado › Proxy de rede.</string>
     <string name="sandbox_usage">Espaço usado</string>
     <string name="sandbox_usage_total">Total</string>
     <string name="sandbox_usage_runtime">Ambiente de execução</string>

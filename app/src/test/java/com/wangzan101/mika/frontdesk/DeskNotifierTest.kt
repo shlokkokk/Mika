@@ -3,6 +3,7 @@ package com.wangzan101.mika.frontdesk
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.chat.SharedFile
 import com.wangzan101.mika.core.agent.Turn
+import com.wangzan101.mika.core.miniapp.MiniAppMark
 import com.wangzan101.mika.core.frontdesk.ActionKind
 import com.wangzan101.mika.core.frontdesk.DeskEvent
 import com.wangzan101.mika.core.frontdesk.DeskReport
@@ -140,5 +141,14 @@ class DeskNotifierTest {
         val (turn, files) = store.records("p").last()
         assertEquals("12 笔", turn.outcome)
         assertTrue(files.toString(), files.isEmpty())
+    }
+
+    // 页面不在时写回的汇报行也带上这件任务最近一轮存的小应用、写进小应用的几批(小应用卡片和「已记进…」那一行)
+    @Test fun reportRowCarriesTheTasksMiniApps() = runBlocking {
+        val store = ConversationStore(tmp.newFolder())
+        val marks = listOf(MiniAppMark("ledger-3f9a", "账本"), MiniAppMark("ledger-3f9a", "账本", 3L))
+        store.append("c1", Turn("帮我做个记账的小应用", "做好了", "succeeded", miniapps = marks))
+        DeskNotifier(store) { }.record("p", DeskReport(DeskEvent.Succeeded("c1", "做好了"), "做记账小应用"))
+        assertEquals(marks, store.turns("p").last().miniapps)
     }
 }

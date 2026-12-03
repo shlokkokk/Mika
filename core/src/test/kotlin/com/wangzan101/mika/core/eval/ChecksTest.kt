@@ -212,4 +212,14 @@ class ChecksTest {
         assertTrue(Checks.passes(c, obs("安卓版本 14")))
         assertFalse(Checks.passes(c, obs("安卓版本九")))
     }
+
+    @Test fun miniAppHasReadsWhatTheRunnerFound() {
+        val c = Check.MiniAppHas("账本", minRows = 3)
+        val o = obs()
+        assertFalse(Checks.passes(c, o))
+        assertTrue(Checks.passes(c, o.copy(miniappHas = mapOf(Checks.miniappKey(c) to true))))
+        assertFalse(Checks.passes(c, o.copy(miniappHas = mapOf(Checks.miniappKey(c) to false))))
+        // 不同的核对项各算各的
+        assertFalse(Checks.passes(c.copy(minRows = 4), o.copy(miniappHas = mapOf(Checks.miniappKey(c) to true))))
+    }
 }

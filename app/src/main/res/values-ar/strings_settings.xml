@@ -128,8 +128,8 @@
     <string name="net_proxy_container_only">لا تُستخدم وكلاء https إلا لأوامر «الملفات وبيئة الحوسبة»؛ أما اتصالات Mika نفسها فتبقى مباشرة. استخدم http:// أو socks5:// لتغطية كل شيء.</string>
     <string name="net_proxy_browser_unsupported">لا يستطيع WebView في هذا الهاتف استخدام وكيل منفصل، لذا يتصل متصفح التطبيق مباشرةً.</string>
     <string name="net_proxy_browser_socks_auth">لا يستطيع متصفح التطبيق استخدام وكيل SOCKS يتطلب اسم مستخدم وكلمة مرور، لذا يتصل مباشرةً.</string>
-    <string name="net_proxy_unreachable">تعذر الوصول إلى وكيل الشبكة أو لم يُمرّر الطلب. تحقق من أن الوكيل يعمل ومن صحة العنوان في «الإعدادات › وكيل الشبكة».</string>
-    <string name="net_proxy_auth_failed">رفض وكيل الشبكة اسم المستخدم أو كلمة المرور. تحقق منهما في «الإعدادات › وكيل الشبكة».</string>
+    <string name="net_proxy_unreachable">تعذر الوصول إلى وكيل الشبكة أو لم يُمرّر الطلب. تحقق من أن الوكيل يعمل ومن صحة العنوان في «الإعدادات › متقدم › وكيل الشبكة».</string>
+    <string name="net_proxy_auth_failed">رفض وكيل الشبكة اسم المستخدم أو كلمة المرور. تحقق منهما في «الإعدادات › متقدم › وكيل الشبكة».</string>
     <string name="sandbox_usage">المساحة المستخدمة</string>
     <string name="sandbox_usage_total">الإجمالي</string>
     <string name="sandbox_usage_runtime">بيئة التشغيل</string>

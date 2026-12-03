@@ -1,5 +1,7 @@
 # 产出引用 Implementation Plan
 
+> 已实现：2026-11-20，提交 843f76869、7edc0747f。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 让模型在 `/workspace` 里产出的文件（图表/报表/音频/截图）能在聊天里像「用户附件」一样被引用、被渲染、被点开。
@@ -8,7 +10,7 @@
 
 **Tech Stack:** Kotlin + Jetpack Compose；commonmark（已依赖）做 Markdown 解析；`SandboxPort.hostPath` 做路径解析；`ViewerKinds`/`AttachmentMessage`/`FileViewerScreen` 复用。
 
-**Spec:** `docs/dev/output-references.md`
+**Spec:** `docs/design/specs/2026-11-20-output-references-design.md`
 
 ## Global Constraints
 

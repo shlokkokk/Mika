@@ -136,6 +136,11 @@ class ToolLabels(private val tools: ToolIndex, private val legacy: LegacyNames =
             "输入文字" to R.string.tool_type,
             "清空输入框" to R.string.tool_clear,
             "wechat_send_owner" to R.string.tool_wechat_owner,
+            "打开小应用" to R.string.tool_miniapp_open,
+            "查小应用" to R.string.tool_miniapp_query,
+            "用小应用" to R.string.tool_miniapp_run,
+            "撤销小应用里的改动" to R.string.tool_miniapp_undo,
+            "保存小应用" to R.string.tool_miniapp_save,
         )
     }
 }

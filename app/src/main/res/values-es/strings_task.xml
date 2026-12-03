@@ -29,7 +29,7 @@
         <item quantity="other">En cola: %1$d tareas por delante</item>
     </plurals>
     <string name="fail_no_main_model">Aún no hay un modelo principal utilizable. Añade un modelo con llamada a herramientas en Ajustes.</string>
-    <string name="fail_model_untested">El modelo principal aún no ha pasado una prueba en %1$s. Ve a Ajustes › Modelos › %1$s y toca “Probar de nuevo” para comprobarlo.</string>
+    <string name="fail_model_untested">El modelo principal aún no ha pasado una prueba en %1$s. Ve a Ajustes › Modelo › %1$s y toca “Probar de nuevo” para comprobarlo.</string>
     <string name="fail_no_web">La web no está disponible en este dispositivo, así que no se puede comprobar la condición</string>
     <string name="task_waiting_display">En cola: empieza cuando termine la otra tarea</string>
     <string name="task_waiting_seat">Esperando a que “%1$s” termine de usar el teléfono</string>

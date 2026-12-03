@@ -82,6 +82,16 @@ class DeskRegistryTest {
         assertTrue(text.contains("喜欢靠窗"))
     }
 
+    // 前台的背景里有用户的小应用(E3),按用户这句话去要
+    @Test fun backgroundCarriesTheUsersMiniApps() = runBlocking {
+        val store = ConversationStore(tmp.newFolder())
+        val said = mutableListOf<String>()
+        val registry = DeskRegistry(store, FakePort(), NoSink, { null }, miniApps = { said += it; "账本 · 记花销时用" })
+        val text = registry.background("p").render("午饭花了 32 块")!!
+        assertTrue(text, text.endsWith("${com.wangzan101.mika.core.frontdesk.DeskBackground.miniAppsHeading()}\n账本 · 记花销时用"))
+        assertEquals(listOf("午饭花了 32 块"), said)
+    }
+
     // 会话删掉后它的前台也收掉,同一个编号再来是新的前台。
     @Test fun deletedConversationDropsItsDesk() {
         val store = ConversationStore(tmp.newFolder())

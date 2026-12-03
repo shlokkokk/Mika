@@ -16,6 +16,7 @@ import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.core.model.OpenAiCompatModel
 import com.wangzan101.mika.core.model.ResponsesModel
+import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.core.model.usage.UsagePurpose
 import com.wangzan101.mika.core.model.usage.UsageSource
 import com.wangzan101.mika.core.model.usage.metered
@@ -99,6 +100,22 @@ fun ProviderStore.modelFor(
     val effort = choices.reasoningEffort(role)?.takeIf { ReasoningOptions.of(cfg, listedOf(cfg))?.levels?.contains(it) == true }
     return meteredWith(cfg, role, session, UsagePurpose.of(role), ::checkDailyBudget,
         effortOverride = effort, useRoleEffort = false)
+}
+
+/**
+ * [modelFor] 这个用途建出来的模型,一次请求最多等多久(毫秒):配置单独设了读超时的按它(慢速本地推理可调大,#295),
+ * 没设的是全局默认;选了模型组时取启用成员里最长的(转移到哪个成员都等得起)。解析和 [modelFor] 一样,建不出模型时为 null。
+ */
+fun ProviderStore.readTimeoutMsFor(role: ModelRole): Long? {
+    val choices = effectiveRoles()
+    val configs = choices.resolveGroup(role)?.let(::group)?.let { g ->
+        if (!groupUsable(g, role)) return null
+        g.members.filter { it.enabled }.mapNotNull { m -> _configs.value.firstOrNull { it.id == m.configId }?.takeIf { provider(it.providerId) != null } }
+    } ?: listOfNotNull(configFor(role, choices))
+    return configs.maxOfOrNull { cfg ->
+        val seconds = provider(cfg.providerId)?.contextSettings?.get(cfg.model)?.readTimeoutSeconds?.takeIf { it in MODEL_READ_TIMEOUT_SECONDS }
+        (seconds ?: DEFAULT_MODEL_READ_TIMEOUT_SECONDS) * 1_000L
+    }
 }
 
 /** 按组的成员顺序建出每个成员;成员的上下文设置、思考档位、请求头都按各自的配置来。 */
@@ -253,8 +270,12 @@ fun ProviderStore.clientHeaders(p: Provider): Map<String, String> = headers(p.se
  * 连接测试就会误报),Responses 也不给(ChatGPT 套餐那条路不收 `max_output_tokens`)。
  * 读超时([ClientSetup.readTimeoutSeconds])配置了的按它派生 client(共享连接池与代理),慢速本地推理可调大(#295);
  * 没配置用全局默认(120 秒)。派生只在建模型时发生一次,不影响别的模型。
+ * 每个适配器外面套 [PageValues.rendering]:小应用页面填进目标的值存的是带不可见标记的原字,发给服务商前才在这一处包成不可信数据。
  */
-internal fun ProviderStore.buildModel(cfg: ProviderConfig, apiKey: String?, endpoint: ModelEndpoint?, setup: ClientSetup): ChatModel {
+internal fun ProviderStore.buildModel(cfg: ProviderConfig, apiKey: String?, endpoint: ModelEndpoint?, setup: ClientSetup): ChatModel =
+    PageValues.rendering(adapter(cfg, apiKey, endpoint, setup))
+
+private fun ProviderStore.adapter(cfg: ProviderConfig, apiKey: String?, endpoint: ModelEndpoint?, setup: ClientSetup): ChatModel {
     val (kind, adapterBase) = adapterFor(cfg, endpoint)
     // 订阅登录用服务商当前的地址(登录时可能换过),配置里存的是添加时的
     val baseUrl = if (cfg.kind == ProviderConfig.Kind.Xai) {

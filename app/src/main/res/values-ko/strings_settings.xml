@@ -108,8 +108,8 @@
     <string name="net_proxy_container_only">https:// 프록시는 ‘파일 및 컴퓨팅 환경’의 명령에만 쓰이고, Mika 자체 연결은 계속 직접 연결해요. 모두 프록시를 거치게 하려면 http:// 또는 socks5://를 쓰세요.</string>
     <string name="net_proxy_browser_unsupported">이 휴대전화의 WebView는 앱별 프록시를 지원하지 않아 내장 브라우저는 직접 연결해요.</string>
     <string name="net_proxy_browser_socks_auth">내장 브라우저는 사용자 이름과 비밀번호가 필요한 SOCKS 프록시를 쓸 수 없어 직접 연결해요.</string>
-    <string name="net_proxy_unreachable">네트워크 프록시에 연결할 수 없거나 프록시가 요청을 전달하지 않았어요. 프록시가 켜져 있는지, 설정 › 네트워크 프록시의 주소가 맞는지 확인하세요.</string>
-    <string name="net_proxy_auth_failed">네트워크 프록시가 사용자 이름이나 비밀번호를 거부했어요. 설정 › 네트워크 프록시에서 확인하세요.</string>
+    <string name="net_proxy_unreachable">네트워크 프록시에 연결할 수 없거나 프록시가 요청을 전달하지 않았어요. 프록시가 켜져 있는지, 설정 › 고급 › 네트워크 프록시의 주소가 맞는지 확인하세요.</string>
+    <string name="net_proxy_auth_failed">네트워크 프록시가 사용자 이름이나 비밀번호를 거부했어요. 설정 › 고급 › 네트워크 프록시에서 확인하세요.</string>
     <string name="sandbox_usage">사용 중인 공간</string>
     <string name="sandbox_usage_total">합계</string>
     <string name="sandbox_usage_runtime">런타임</string>

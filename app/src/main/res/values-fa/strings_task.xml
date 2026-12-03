@@ -28,7 +28,7 @@
         <item quantity="other">در صف: %1$d کار پیش از این مورد است</item>
     </plurals>
     <string name="fail_no_main_model">هنوز مدل اصلی قابل استفاده‌ای وجود ندارد. مدلی با قابلیت فراخوانی ابزار در تنظیمات اضافه کنید.</string>
-    <string name="fail_model_untested">مدل اصلی هنوز آزمون %1$s را با موفقیت نگذرانده است. به تنظیمات › مدل‌ها › %1$s بروید و برای بررسی روی «آزمون دوباره» بزنید.</string>
+    <string name="fail_model_untested">مدل اصلی هنوز آزمون %1$s را با موفقیت نگذرانده است. به تنظیمات › مدل › %1$s بروید و برای بررسی روی «آزمون دوباره» بزنید.</string>
     <string name="fail_no_web">وب در این دستگاه در دسترس نیست، بنابراین بررسی شرط اجرا نمی‌شود</string>
     <string name="task_waiting_display">در صف: پس از پایان کار دیگر شروع می‌شود</string>
     <string name="task_waiting_seat">در انتظار اینکه «%1$s» کارش با تلفن تمام شود</string>

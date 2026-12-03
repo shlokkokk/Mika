@@ -9,6 +9,7 @@ import com.wangzan101.mika.core.learn.knowledge.ChannelAdvisor
 import com.wangzan101.mika.core.learn.knowledge.KnowledgeEntry
 import com.wangzan101.mika.core.learn.memory.MemoryContext
 import com.wangzan101.mika.core.learn.memory.ProfileContext
+import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.core.learn.knowledge.toolsNote
 import com.wangzan101.mika.core.model.Message
 import com.wangzan101.mika.core.model.Part
@@ -58,7 +59,7 @@ internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>)
     // 上次没读出记忆文件(密钥库一时不可用)就再读一次;还读不出就这次不带记忆
     // 产品路径用 Auto:记忆总量装得下就全量注入(不漏检索),装不下才退回检索
     val block = memory?.takeIf { it.reloadIfNeeded() }?.let {
-        MemoryContext.build(it.items.value, task, priorTurns.lastOrNull()?.userText, tools.legacy::rewrite,
+        MemoryContext.build(it.items.value, PageValues.plain(task), priorTurns.lastOrNull()?.userText?.let(PageValues::plain), tools.legacy::rewrite,
             mode = MemoryContext.Mode.Auto, contextTokens = model.capabilities.contextTokens)
     }
     if (block?.message != null) {
@@ -73,18 +74,20 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
     val installed = try { installedApps() } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() }
     val labels = installed.toMap()
     openingMark("apps")
-    val matched = knowledge?.matchTask(opening.task, Int.MAX_VALUE, installed).orEmpty()
+    // 按字找 App、知识、技能用原字(小应用页面值的标记去掉,见 PageValues);交给模型的照旧是 opening.task
+    val words = PageValues.plain(opening.task)
+    val matched = knowledge?.matchTask(words, Int.MAX_VALUE, installed).orEmpty()
     openingMark("knowledge")
     stages?.prepare(latestWords, installed, matched)
     openingMark("stages")
     // 话里可能指的已装 App:知识条目已给过包名的不重复给
-    val candidates = AppCandidates.resolve(opening.task, installed, appKinds,
+    val candidates = AppCandidates.resolve(words, installed, appKinds,
         covered = matched.flatMap { it.packages }.toSet(),
         otherNames = matched.flatMap { listOf(it.display, it.name) + it.aliases }).also { c ->
         if (c.isNotEmpty()) emit(RunEvent.State(now(), APP_CANDIDATES_STATE, c.joinToString(",") { it.pkg }))
     }
     openingMark("candidates")
-    val index = if (skills != null && recommendSkills) GuideRecommender.index(skills, opening.task, model.capabilities.contextTokens) else null
+    val index = if (skills != null && recommendSkills) GuideRecommender.index(skills, words, model.capabilities.contextTokens) else null
     val start = ctx.start(
         opening.task, priorTurns = opening.context?.let { (it.parts.single() as Part.Text).text }?.let { prior ->
             // 之前几轮读到的东西查得到时说一句(只在有记过运行的轮次、提供了 history_read 时)
@@ -95,6 +98,7 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
         deskNote = deskNote,
         channel = listOfNotNull(if (knowledge != null) channelLine(matched) else null, AppCandidates.line(candidates)).joinToString("\n").ifEmpty { null },
         knowledge = matched, knowledgeNote = toolsNote(tools.scriptsOffered()), withLinks = flags.deepLinks,
+        miniapps = miniapps,
         skillsIndex = index,
         taskImages = opening.screen?.images.orEmpty(), screens = opening.screen?.details.orEmpty(),
     )

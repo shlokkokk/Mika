@@ -46,6 +46,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     private val generatedAudios = vm.generatedAudios
     private val generatedPhotos = vm.generatedPhotos
     private val generatedVideos = vm.generatedVideos
+    private val generatedMiniApps = vm.generatedMiniApps
     private val toolLabels = vm.toolLabels
     private val activities = vm.activities
     private val steers = vm.steers
@@ -155,6 +156,15 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
         }
     }
 
+    fun onMiniApps(miniapps: List<com.wangzan101.mika.core.miniapp.MiniAppMark>) {
+        if (liveIndex < 0) return
+        _ui.update { ui ->
+            val exchanges = ui.exchanges.toMutableList()
+            if (liveIndex in exchanges.indices) exchanges[liveIndex] = exchanges[liveIndex].copy(miniapps = miniapps)
+            ui.copy(exchanges = exchanges)
+        }
+    }
+
     fun onScreenOpened() {
         if (liveIndex < 0 || screenSeen) return
         screenSeen = true
@@ -221,6 +231,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
         onAudios(generatedAudios.value)
         onPhotos(generatedPhotos.value)
         onVideos(generatedVideos.value)
+        onMiniApps(generatedMiniApps.value)
         onActivities(activities.value)
         onSteers(steers.value)
         onState(shown.second)
@@ -281,7 +292,9 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
                 val audios = if (session.ownTask()) generatedAudios.value else emptyList()
                 val photos = if (session.ownTask()) generatedPhotos.value else emptyList()
                 val videos = if (session.ownTask()) generatedVideos.value else emptyList()
-                val ex = Exchange(goal, emptyList(), ExchangeStatus.Working, live = true, files = files, audios = audios, photos = photos, videos = videos, startedAt = clock())
+                val miniapps = if (session.ownTask()) generatedMiniApps.value else emptyList()
+                val ex = Exchange(goal, emptyList(), ExchangeStatus.Working, live = true, files = files, audios = audios, photos = photos, videos = videos,
+                    miniapps = miniapps, startedAt = clock())
                 it.copy(exchanges = it.exchanges + ex,
                     queued = it.queued.filterNot { q -> q.text == goal })
             }

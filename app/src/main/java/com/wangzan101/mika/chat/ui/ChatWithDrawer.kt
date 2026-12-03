@@ -694,6 +694,7 @@ fun ChatWithDrawer(
             count = ids.size,
             runningTasks = impacts.count { it.runningTask },
             schedules = impacts.sumOf { it.schedules },
+            keptChildren = impacts.sumOf { it.keptChildren },
             onConfirm = {
                 confirmingMany = null
                 selecting = false
