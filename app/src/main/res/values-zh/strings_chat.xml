@@ -325,9 +325,5 @@
     <string name="chat_edited_badge">已编辑</string>
     <string name="chat_edited_resend">重发</string>
     <string name="chat_resend_edited_title">重新发送已编辑的消息</string>
-    <string name="chat_edit_history_title">编辑记录</string>
-    <string name="chat_edit_version_current">当前版本</string>
-    <string name="chat_edit_version_original">最初版本</string>
-    <string name="chat_edit_version_n">第 %1$d 版</string>
     <string name="chat_hide_edits">收起编辑</string>
 </resources>

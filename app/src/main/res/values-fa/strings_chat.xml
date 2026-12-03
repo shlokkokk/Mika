@@ -340,9 +340,5 @@
     <string name="chat_edited_badge">ویرایش‌شده</string>
     <string name="chat_edited_resend">ارسال دوباره</string>
     <string name="chat_resend_edited_title">ارسال دوباره پیام ویرایش‌شده</string>
-    <string name="chat_edit_history_title">تاریخچه ویرایش‌ها</string>
-    <string name="chat_edit_version_current">فعلی</string>
-    <string name="chat_edit_version_original">اصلی</string>
-    <string name="chat_edit_version_n">نسخه %1$d</string>
     <string name="chat_hide_edits">پنهان کردن ویرایش‌ها</string>
 </resources>

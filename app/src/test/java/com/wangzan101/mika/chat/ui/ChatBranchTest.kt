@@ -98,16 +98,6 @@ class ChatBranchTest {
         assertFalse(needsReattach("只是文字"))
     }
 
-    @Test fun editableUserTurnMatchesBranchableUserBubblesOnly() {
-        val exchanges = listOf(exchange(ExchangeStatus.Done("答", null)), exchange(ExchangeStatus.Working))
-        assertEquals(0, editableUserTurn(exchanges, "u0", blocked = false))
-        assertNull(editableUserTurn(exchanges, "u1", blocked = false))
-        assertNull(editableUserTurn(exchanges, "r0", blocked = false))
-        assertNull(editableUserTurn(exchanges, "m0-steer", blocked = false))
-        assertNull(editableUserTurn(exchanges, "u0", blocked = true))
-        assertNull(editableUserTurn(listOf(exchange(ExchangeStatus.Done("答", null)).copy(goal = " ")), "u0", blocked = false))
-    }
-
     @Test fun editableMessagePartsRoundTripsMetadataWhenEditingWordsAndQuote() {
         val page = AttachedPage.Page("https://example.com/doc", "Docs", "selected")
         val quote = com.wangzan101.mika.core.agent.QuoteMessage.Quote(
@@ -135,6 +125,14 @@ class ChatBranchTest {
         assertEquals(listOf("/workspace/inbox/a.pdf" to "2 KB"), reparsed.files)
         assertEquals(listOf("s1"), reparsed.screens)
         assertEquals("updated question", reparsed.words)
+
+        // 不带附件行的这句话:网页、引用、屏幕都在,文件行另由带附件发送接回去
+        val bare = EditableMessageParts.parse(parts.withoutFiles())
+        assertEquals(page, bare.page)
+        assertEquals(quote, bare.quote)
+        assertTrue(bare.files.isEmpty())
+        assertEquals(listOf("s1"), bare.screens)
+        assertEquals("old question", bare.words)
 
         val plainParts = EditableMessageParts.parse("plain text")
         assertFalse(plainParts.canSave("   "))

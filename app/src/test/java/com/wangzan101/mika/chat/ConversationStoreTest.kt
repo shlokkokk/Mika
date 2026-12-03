@@ -1065,17 +1065,18 @@ class ConversationStoreTest {
         assertTrue(ConversationStore(dir).turns("c1").isEmpty())
     }
 
-    @Test fun markNextTurnEditedPreservesHistoryAcrossTruncateAndAppend() {
+    // 编辑后重发:新的一轮留着改前版本,但不再是「编辑过还没重发」
+    @Test fun resentTurnKeepsEditHistoryButIsNoLongerMarkedEdited() {
         val dir = tmp.newFolder()
         val store = ConversationStore(dir)
         store.append("c1", Turn("v1", "a1", "succeeded"))
         assertTrue(store.truncateFrom("c1", 0))
-        store.markNextTurnEdited("c1", "v2", listOf("v1"))
+        store.carryEditHistory("c1", "v2", listOf("v1"))
         store.append("c1", Turn("v2", "a2", "succeeded"))
 
         val stored = ConversationStore(dir).turns("c1").single()
         assertEquals("v2", stored.userText)
-        assertTrue(stored.edited)
+        assertFalse(stored.edited)
         assertEquals(listOf("v1"), stored.editHistory)
     }
 }

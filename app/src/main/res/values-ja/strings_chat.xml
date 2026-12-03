@@ -325,9 +325,5 @@
     <string name="chat_edited_badge">編集済み</string>
     <string name="chat_edited_resend">再送信</string>
     <string name="chat_resend_edited_title">編集したメッセージを再送信</string>
-    <string name="chat_edit_history_title">編集履歴</string>
-    <string name="chat_edit_version_current">現在</string>
-    <string name="chat_edit_version_original">最初</string>
-    <string name="chat_edit_version_n">バージョン %1$d</string>
     <string name="chat_hide_edits">編集を非表示</string>
 </resources>

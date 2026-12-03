@@ -12,7 +12,7 @@ import com.wangzan101.mika.core.screen.user.UserScreenMessage
 internal fun canBranchAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
     !blocked && turn in exchanges.indices && exchanges[turn].status.branchable
 
-/** 第 [turn] 轮此刻能不能「从这里重新问」:能分支([canBranchAt]),而且这一轮用户说的话不是空的。菜单和动作都只看它。 */
+/** 第 [turn] 轮此刻能不能「从这里重新问」,也能不能原地编辑、编辑后重发:能分支([canBranchAt]),而且这一轮用户说的话不是空的。菜单和动作都只看它。 */
 internal fun canRetryAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
     canBranchAt(exchanges, turn, blocked) && exchanges[turn].goal.isNotBlank()
 
@@ -60,14 +60,6 @@ internal fun needsReattach(raw: String): Boolean {
     return attached.hasAttachments || UserScreenMessage.parse(attached.words).hasScreen
 }
 
-/** Whether turn [turn] can be edited in-place from its user message bubble. */
-internal fun canEditTurnAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
-    canBranchAt(exchanges, turn, blocked) && exchanges[turn].goal.isNotBlank()
-
-/** Returns the turn index if [key] is an editable sent user bubble (`u<turn>`), else null. */
-internal fun editableUserTurn(exchanges: List<Exchange>, key: String, blocked: Boolean): Int? =
-    turnOf(key, "u")?.takeIf { canEditTurnAt(exchanges, it, blocked) }
-
 /**
  * Decomposes a sent user message `goal` into its editable text + quote and any attached
  * web-page / attachment / screen metadata that must be preserved across in-place edits.
@@ -84,13 +76,17 @@ internal data class EditableMessageParts(
 
     fun canSave(newWords: String): Boolean = newWords.trim().isNotEmpty() || hasNonTextPayload
 
+    /** 改好的话按原样拼回网页、引用、附件、屏幕;改的字和输入框发送一样去掉小应用页面值的标记(见 [PageValues])。 */
     fun compose(newWords: String, newQuote: QuoteMessage.Quote?): String {
-        var body = screens.foldRight(newWords.trim()) { id, acc -> UserScreenMessage.compose(id, acc) }
+        var body = screens.foldRight(PageValues.plain(newWords).trim()) { id, acc -> UserScreenMessage.compose(id, acc) }
         if (files.isNotEmpty()) body = com.wangzan101.mika.core.agent.AttachmentLines.compose(body, files)
         body = QuoteMessage.compose(newQuote, body)
         if (page != null) body = AttachedPage.compose(page, body)
         return body
     }
+
+    /** 不带附件行的这句话(重发时附件另走带附件发送,由它把文件行接回去)。 */
+    fun withoutFiles(): String = copy(files = emptyList()).compose(words, quote)
 
     companion object {
         fun canSave(rawGoal: String, newWords: String): Boolean = parse(rawGoal).canSave(newWords)
@@ -105,7 +101,7 @@ internal data class EditableMessageParts(
                 quote = quoted.quote,
                 files = attached.files,
                 screens = screened.screens,
-                words = screened.words,
+                words = PageValues.plain(screened.words),
             )
         }
     }

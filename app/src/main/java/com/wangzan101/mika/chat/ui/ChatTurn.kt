@@ -205,8 +205,9 @@ internal fun UserBubble(
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp), contentAlignment = Alignment.CenterEnd) {
         val max = maxWidth * 0.8f
         Column(horizontalAlignment = Alignment.End) {
-            if (edited) {
-                val hasHistory = editHistory.isNotEmpty()
+            // 改过(还没重发,或重发后留着改前版本)就标「已编辑」,有改前版本时点开看
+            val hasHistory = editHistory.isNotEmpty()
+            if (edited || hasHistory) {
                 Text(
                     stringResource(if (showEdits && hasHistory) R.string.chat_hide_edits else R.string.chat_edited_badge),
                     Modifier

@@ -54,9 +54,9 @@ data class Turn(
     val deskTasks: List<String> = emptyList(),
     /** 这一轮是哪一通语音通话里说的(通话记录的编号);打字聊的为 null。只给界面画通话的起止线,不进给模型的上文。 */
     val callId: String? = null,
-    /** Whether the user edited this message in-place without resending yet. */
+    /** 用户原地改过这句话、还没重发;重发后的新一轮为 false(改前的版本留在 [editHistory])。界面据此显示「重发」。 */
     val edited: Boolean = false,
-    /** Previous userText revisions (oldest to newest, capped) saved during in-place edits. */
+    /** 这句话改前的各个版本(从旧到新,有上限);原地编辑和编辑后重发都留着。 */
     val editHistory: List<String> = emptyList(),
 )
 

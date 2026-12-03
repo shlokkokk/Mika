@@ -340,9 +340,5 @@
     <string name="chat_edited_badge">Edited</string>
     <string name="chat_edited_resend">Resend</string>
     <string name="chat_resend_edited_title">Resend edited message</string>
-    <string name="chat_edit_history_title">Edit history</string>
-    <string name="chat_edit_version_current">Current</string>
-    <string name="chat_edit_version_original">Original</string>
-    <string name="chat_edit_version_n">Version %1$d</string>
     <string name="chat_hide_edits">Hide edits</string>
 </resources>

@@ -877,7 +877,7 @@ class ConversationStore(
         // 新的一轮记下存进来的时刻;自带时间戳的照原样保留
         val pendingEdit = pendingEditMetadata.remove(conversationId)
         val withEdit = if (pendingEdit != null && pendingEdit.first == turn.userText && pendingEdit.second.isNotEmpty()) {
-            turn.copy(edited = true, editHistory = pendingEdit.second.takeLast(MAX_EDIT_HISTORY))
+            turn.copy(editHistory = pendingEdit.second.takeLast(MAX_EDIT_HISTORY))
         } else turn
         val stored = if (withEdit.atMs == null) withEdit.copy(atMs = clock()) else withEdit
         write(conversationId, insertByTime(prior.orEmpty(), stored to files))
@@ -885,7 +885,11 @@ class ConversationStore(
 
     private val pendingEditMetadata = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
 
-    fun markNextTurnEdited(conversationId: String, expectedUserText: String, history: List<String>) {
+    /**
+     * 编辑后重发:这条会话接下来存进来的那一轮(用户的话是 [expectedUserText])带上改前的版本 [history]。
+     * 重发了就不再是「编辑过还没重发」,所以只留历史,不标 [Turn.edited]。
+     */
+    fun carryEditHistory(conversationId: String, expectedUserText: String, history: List<String>) {
         if (history.isEmpty()) pendingEditMetadata.remove(conversationId)
         else pendingEditMetadata[conversationId] = expectedUserText to history.takeLast(MAX_EDIT_HISTORY)
     }
@@ -1029,7 +1033,8 @@ class ConversationStore(
     private fun str(o: JsonObject, k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
 
     companion object {
-        private const val MAX_EDIT_HISTORY = 10
+        /** 每条消息最多留下的改前版本数。 */
+        const val MAX_EDIT_HISTORY = 10
         /** App 进程里共用的那一份(读写都在它的锁里串行)。 */
         fun shared(context: Context): ConversationStore = (context.applicationContext as com.wangzan101.mika.MikaApp).conversations
 
