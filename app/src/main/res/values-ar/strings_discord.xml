@@ -2,7 +2,7 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">تحكم في Mika عبر رسائل Discord الخاصة ببوتك</string>
-    <string name="discord_intro">اربط بوت Discord الشخصي الخاص بك لإرسال المهام والصور إلى Mika في رسالة خاصة دون أي خوادم وسيطة.</string>
+    <string name="discord_intro">تحدّث مع Mika في رسائل Discord الخاصة باستخدام بوتك الشخصي. لا يمر أي شيء عبر خادم مشترك.</string>
     <string name="discord_entry_unbound">غير متصل</string>
     <string name="discord_entry_paused">متوقف مؤقتًا</string>
     <string name="discord_entry_connected">متصل</string>
@@ -31,16 +31,16 @@
     <string name="discord_status_paused_detail">تم إيقاف استقبال رسائل Discord.</string>
     <string name="discord_status_auth_failed">رمز البوت غير صالح</string>
     <string name="discord_status_network_error">الشبكة غير متاحة</string>
-    <string name="discord_status_network_error_detail">بانتظار الاتصال بالإنترنت لإعادة الاتصال ببوابة Discord.</string>
+    <string name="discord_status_network_error_detail">بانتظار الإنترنت لإعادة الاتصال بـ Discord.</string>
     <string name="discord_status_connecting">جارٍ الاتصال…</string>
-    <string name="discord_status_connecting_detail">جارٍ الاتصال ببوابة Discord…</string>
+    <string name="discord_status_connecting_detail">جارٍ الاتصال بـ Discord…</string>
     <string name="discord_account_section">الحساب والأذونات</string>
     <string name="discord_bot_label">البوت</string>
     <string name="discord_owner_label">المالك المرتبط</string>
     <string name="discord_receive_title">استقبال رسائل Discord</string>
-    <string name="discord_receive_subtitle">إبقاء اتصال Discord Gateway نشطًا في الخلفية</string>
+    <string name="discord_receive_subtitle">أبقِ Discord متصلاً في الخلفية لتستقبل Mika رسائلك الخاصة</string>
     <string name="discord_unlock_title">فتح قفل الشاشة عن بُعد</string>
-    <string name="discord_unlock_subtitle">السماح للمهام المرسلة من رسائلك الخاصة بفتح قفل الجهاز</string>
+    <string name="discord_unlock_subtitle">متوقف افتراضياً. إذا كان هاتفك مقفلاً عند مراسلة Mika، يسمح لها بفتح الشاشة برمز PIN أو كلمة المرور المحفوظة.</string>
     <string name="discord_actions_section">إجراءات</string>
     <string name="discord_send_test">إرسال رسالة تجريبية</string>
     <string name="discord_sending_test">جارٍ الإرسال…</string>
@@ -60,20 +60,20 @@
     <string name="discord_notif_turn_off">إيقاف</string>
     <string name="discord_open_short">فتح</string>
     <string name="discord_step1_item1_title">1. أنشئ تطبيقاً وبوتاً في Discord</string>
-    <string name="discord_step1_item1_sub">Developer Portal ← New Application ← Bot ← Reset Token</string>
+    <string name="discord_step1_item1_sub">اضغط فتح وسجّل الدخول، انقر New Application، افتح تبويب Bot واضغط Reset Token ثم Copy.</string>
     <string name="discord_step1_item3_title">2. الصق رمز البوت</string>
-    <string name="discord_step1_item3_sub">الصقه أدناه واضغط تحقق (لا تحتاج الرسائل الخاصة لصلاحيات الخادم)</string>
-    <string name="discord_pair_step1_title">1. أضف البوت إلى خادم أولاً</string>
-    <string name="discord_pair_step1_sub">يحظر Discord الرسائل الخاصة حتى تشارك خادماً أو تصرّح للتطبيق. اضغط إضافة أو Add App ← Authorize في Discord.</string>
+    <string name="discord_step1_item3_sub">الصق الرمز أدناه واضغط تحقق (لا تحتاج الرسائل الخاصة إلى أذونات الخادم).</string>
+    <string name="discord_pair_step1_title">1. أضف البوت إلى خادم خاص أولاً</string>
+    <string name="discord_pair_step1_sub">يحظر Discord الرسائل الخاصة ما لم تشتركا في خادم أو تصرّح للتطبيق. اضغط إضافة، اختر خادماً خاصاً، ثم Authorize.</string>
     <string name="discord_add_bot_short">إضافة</string>
     <string name="discord_pair_step2_title">2. انسخ رمز الاقتران</string>
     <string name="discord_pair_step3_title">3. افتح الرسالة الخاصة وأرسل</string>
-    <string name="discord_pair_step3_sub">يتم نسخ الرمز تلقائياً. اضغط Message في Discord ثم الصق وأرسل.</string>
+    <string name="discord_pair_step3_sub">يُنسخ الرمز تلقائياً. في Discord اضغط Message ثم الصق وأرسل.</string>
     <string name="discord_open_dm_short">فتح DM</string>
     <string name="discord_cap_text">الرسائل النصية والردود</string>
     <string name="discord_cap_images">الصور ولقطات الشاشة</string>
     <string name="discord_cap_long_replies">الردود الطويلة (تقسيم تلقائي)</string>
     <string name="discord_cap_phone">مهام الهاتف عن بُعد</string>
     <string name="discord_supported">مدعوم</string>
-    <string name="discord_footer">خصوصية تامة: تُقبل فقط الرسائل الخاصة من معرّف Discord المقترن؛ وتُتجاهل قنوات الخادم. الرمز مشفّر عبر Android Keystore ومستبعد من النسخ الاحتياطي.</string>
+    <string name="discord_footer">رسائل خاصة فقط: حسابك المقترن في Discord فقط يمكنه مخاطبة Mika؛ قنوات الخادم والآخرون يتم تجاهلهم. الرمز محفوظ بأمان على هاتفك.</string>
 </resources>

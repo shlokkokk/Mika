@@ -2,7 +2,7 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">Điều khiển Mika qua tin nhắn riêng Discord bằng bot của bạn</string>
-    <string name="discord_intro">Kết nối bot Discord cá nhân để gửi tác vụ và hình ảnh cho Mika qua DM riêng tư, không cần máy chủ trung gian.</string>
+    <string name="discord_intro">Nhắn tin với Mika qua DM riêng tư trên Discord bằng bot của chính bạn. Không đi qua máy chủ dùng chung.</string>
     <string name="discord_entry_unbound">Chưa kết nối</string>
     <string name="discord_entry_paused">Đã tạm dừng</string>
     <string name="discord_entry_connected">Đã kết nối</string>
@@ -31,16 +31,16 @@
     <string name="discord_status_paused_detail">Đã tắt nhận tin nhắn Discord.</string>
     <string name="discord_status_auth_failed">Token bot không hợp lệ</string>
     <string name="discord_status_network_error">Không có kết nối mạng</string>
-    <string name="discord_status_network_error_detail">Đang chờ internet để kết nối lại Discord Gateway.</string>
+    <string name="discord_status_network_error_detail">Đang chờ mạng để kết nối lại với Discord.</string>
     <string name="discord_status_connecting">Đang kết nối…</string>
-    <string name="discord_status_connecting_detail">Đang kết nối tới Discord Gateway…</string>
+    <string name="discord_status_connecting_detail">Đang kết nối tới Discord…</string>
     <string name="discord_account_section">Tài khoản &amp; Quyền</string>
     <string name="discord_bot_label">Bot</string>
     <string name="discord_owner_label">Chủ sở hữu đã ghép nối</string>
     <string name="discord_receive_title">Nhận tin nhắn Discord</string>
-    <string name="discord_receive_subtitle">Giữ kết nối Discord Gateway chạy nền</string>
+    <string name="discord_receive_subtitle">Giữ Discord kết nối ở chế độ nền để Mika nhận DM của bạn</string>
     <string name="discord_unlock_title">Mở khóa màn hình từ xa</string>
-    <string name="discord_unlock_subtitle">Cho phép tác vụ từ DM đã ghép nối đánh thức và mở khóa thiết bị</string>
+    <string name="discord_unlock_subtitle">Mặc định tắt. Nếu điện thoại đang khóa khi bạn nhắn DM cho Mika, cho phép Mika mở khóa màn hình bằng mã PIN hoặc mật khẩu đã lưu.</string>
     <string name="discord_actions_section">Thao tác</string>
     <string name="discord_send_test">Gửi tin nhắn thử</string>
     <string name="discord_sending_test">Đang gửi…</string>
@@ -60,20 +60,20 @@
     <string name="discord_notif_turn_off">Tắt</string>
     <string name="discord_open_short">Mở</string>
     <string name="discord_step1_item1_title">1. Tạo ứng dụng &amp; bot Discord</string>
-    <string name="discord_step1_item1_sub">Developer Portal → New Application → Bot → Reset Token</string>
+    <string name="discord_step1_item1_sub">Nhấn Mở, đăng nhập, chọn New Application, mở tab Bot rồi nhấn Reset Token → Copy.</string>
     <string name="discord_step1_item3_title">2. Dán Bot Token</string>
-    <string name="discord_step1_item3_sub">Dán vào bên dưới rồi nhấn Xác minh (nhắn DM không cần quyền máy chủ)</string>
-    <string name="discord_pair_step1_title">1. Thêm bot vào máy chủ trước</string>
-    <string name="discord_pair_step1_sub">Discord chặn DM nếu chưa chung máy chủ hoặc chưa cấp quyền. Nhấn Thêm bot, hoặc Add App → Authorize trong Discord.</string>
+    <string name="discord_step1_item3_sub">Dán token vào bên dưới rồi nhấn Xác minh (nhắn DM không cần quyền máy chủ).</string>
+    <string name="discord_pair_step1_title">1. Thêm bot vào máy chủ riêng trước</string>
+    <string name="discord_pair_step1_sub">Discord chặn DM nếu chưa chung máy chủ hoặc chưa cấp quyền ứng dụng. Nhấn Thêm bot, chọn máy chủ riêng rồi nhấn Authorize.</string>
     <string name="discord_add_bot_short">Thêm bot</string>
     <string name="discord_pair_step2_title">2. Sao chép mã ghép nối</string>
     <string name="discord_pair_step3_title">3. Mở DM bot &amp; gửi</string>
-    <string name="discord_pair_step3_sub">Tự động sao chép mã. Nhấn Message trong Discord, dán và gửi.</string>
+    <string name="discord_pair_step3_sub">Tự động sao chép mã. Trong Discord nhấn Message, dán rồi gửi.</string>
     <string name="discord_open_dm_short">Mở DM</string>
     <string name="discord_cap_text">Tin nhắn văn bản &amp; trả lời tiếp</string>
     <string name="discord_cap_images">Hình ảnh &amp; ảnh chụp màn hình</string>
     <string name="discord_cap_long_replies">Phản hồi dài (tự động chia)</string>
     <string name="discord_cap_phone">Tác vụ điện thoại từ xa</string>
     <string name="discord_supported">Hỗ trợ</string>
-    <string name="discord_footer">Riêng tư tuyệt đối: chỉ nhận DM từ ID Discord đã ghép nối của bạn; kênh máy chủ bị bỏ qua. Token được mã hóa bằng Android Keystore và không sao lưu.</string>
+    <string name="discord_footer">Chỉ DM riêng tư: chỉ tài khoản Discord đã ghép nối của bạn mới nói chuyện được với Mika; kênh máy chủ và người khác bị bỏ qua. Token được lưu an toàn trên điện thoại.</string>
 </resources>

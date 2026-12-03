@@ -2,7 +2,7 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">自分のボットとのDMでMikaを操作</string>
-    <string name="discord_intro">個人のDiscordボットを接続し、中継サーバーなしでプライベートDMからタスクや画像をMikaへ送信できます。</string>
+    <string name="discord_intro">自分専用の Discord ボットを使って DM で Mika とチャットできます。共有サーバーは一切通りません。</string>
     <string name="discord_entry_unbound">未接続</string>
     <string name="discord_entry_paused">一時停止</string>
     <string name="discord_entry_connected">接続済み</string>
@@ -31,16 +31,16 @@
     <string name="discord_status_paused_detail">Discordメッセージの受信はオフです。</string>
     <string name="discord_status_auth_failed">ボットトークンが無効です</string>
     <string name="discord_status_network_error">ネットワーク未接続</string>
-    <string name="discord_status_network_error_detail">Discord Gateway に再接続するためインターネット接続を待機しています。</string>
+    <string name="discord_status_network_error_detail">Discord へ再接続するためインターネット接続を待機しています。</string>
     <string name="discord_status_connecting">接続中…</string>
-    <string name="discord_status_connecting_detail">Discord Gateway に接続中…</string>
+    <string name="discord_status_connecting_detail">Discord に接続中…</string>
     <string name="discord_account_section">アカウントと権限</string>
     <string name="discord_bot_label">ボット</string>
     <string name="discord_owner_label">ペアリング済みオーナー</string>
     <string name="discord_receive_title">Discordメッセージを受信</string>
-    <string name="discord_receive_subtitle">バックグラウンドでDiscord Gateway接続を維持</string>
+    <string name="discord_receive_subtitle">DM を受け取れるようバックグラウンドで Discord に接続します</string>
     <string name="discord_unlock_title">リモート画面ロック解除</string>
-    <string name="discord_unlock_subtitle">ペアリングされたDiscord DMからのタスクによる画面点灯・ロック解除を許可</string>
+    <string name="discord_unlock_subtitle">初期設定ではオフです。Discord DM から依頼した時に画面がロックされていれば、保存済みの PIN・パスワードでロック解除します。</string>
     <string name="discord_actions_section">操作</string>
     <string name="discord_send_test">テストメッセージを送信</string>
     <string name="discord_sending_test">送信中…</string>
@@ -60,20 +60,20 @@
     <string name="discord_notif_turn_off">オフにする</string>
     <string name="discord_open_short">開く</string>
     <string name="discord_step1_item1_title">1. Discord アプリとボットを作成</string>
-    <string name="discord_step1_item1_sub">Developer Portal → New Application → Bot → Reset Token</string>
+    <string name="discord_step1_item1_sub">「開く」を押してログインし、New Application で名前を決め、Bot タブの Reset Token からコピーします。</string>
     <string name="discord_step1_item3_title">2. ボットトークンを貼り付け</string>
-    <string name="discord_step1_item3_sub">下に貼り付けてトークンを検証（DM のみならサーバー権限は不要です）</string>
-    <string name="discord_pair_step1_title">1. 先にボットをサーバーに追加</string>
-    <string name="discord_pair_step1_sub">同じサーバーに参加またはアプリ認可がないと DM がブロックされます。「追加」または Discord で Add App → Authorize をタップ。</string>
+    <string name="discord_step1_item3_sub">下にトークンを貼り付けて「確認」を押します（DM のみならサーバー権限は不要です）。</string>
+    <string name="discord_pair_step1_title">1. 先にプライベートサーバーへ追加</string>
+    <string name="discord_pair_step1_sub">同じサーバーかアプリ認可がないと DM がブロックされます。「追加」を押し、プライベートサーバーを選んで Authorize を押してください。</string>
     <string name="discord_add_bot_short">追加</string>
     <string name="discord_pair_step2_title">2. ペアリングコードをコピー</string>
     <string name="discord_pair_step3_title">3. ボット DM を開いて送信</string>
-    <string name="discord_pair_step3_sub">コードは自動コピーされます。Discord で Message を押し貼り付けて送信。</string>
+    <string name="discord_pair_step3_sub">コードは自動コピーされます。Discord で Message を押し、貼り付けて送信します。</string>
     <string name="discord_open_dm_short">DM を開く</string>
     <string name="discord_cap_text">テキストメッセージと返信</string>
     <string name="discord_cap_images">画像とスクリーンショット</string>
     <string name="discord_cap_long_replies">長文返信（自動分割）</string>
     <string name="discord_cap_phone">リモート端末タスク</string>
     <string name="discord_supported">対応済み</string>
-    <string name="discord_footer">厳格なプライバシー：ペアリング済みの Discord ユーザー ID からの DM のみ受信し、サーバーチャンネルは無視します。トークンは Android Keystore で暗号化されバックアップから除外されます。</string>
+    <string name="discord_footer">個人 DM 専用：ペアリングしたあなたの Discord アカウントのみ応答し、サーバーチャンネルや他人は無視されます。トークンは端末内に安全に保存されます。</string>
 </resources>
