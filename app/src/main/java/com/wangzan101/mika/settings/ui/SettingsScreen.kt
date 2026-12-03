@@ -339,14 +339,11 @@ fun SettingsScreen(
             onBack = onBack, onProblem = onProblem, onOpenModels = onOpenModels,
             onOpenPhoneOps = { page = SettingsPage.PhoneOps },
             onOpenCalls = { page = SettingsPage.Calls },
-            wechatState = wechatState, wechatBound = wechat.store.account() != null,
-            onOpenWechat = { page = SettingsPage.Wechat },
-            telegramState = telegramState, telegramBound = telegram.store.account() != null,
-            onOpenTelegram = { page = SettingsPage.Telegram },
+            onOpenMessagingChannels = { page = SettingsPage.MessagingChannels },
+            wechatState = wechatState,
+            telegramState = telegramState,
             discord = discord,
-            onOpenDiscord = { page = SettingsPage.Discord },
             slack = slack,
-            onOpenSlack = { page = SettingsPage.Slack },
             onOpenProactive = { page = SettingsPage.Proactive },
             onOpenAppAccess = { page = SettingsPage.AppAccess },
             onOpenSmsLogin = { page = SettingsPage.SmsLogin },
@@ -394,6 +391,20 @@ fun SettingsScreen(
         )
         SettingsPage.AppAccess -> AppAccessScreen(onBack = back)
         SettingsPage.SmsLogin -> SmsLoginSettingsScreen(onBack = back)
+        SettingsPage.MessagingChannels -> MessagingChannelsScreen(
+            wechatState = wechatState,
+            wechatBound = wechat.store.account() != null,
+            onOpenWechat = { page = SettingsPage.Wechat },
+            telegramState = telegramState,
+            telegramBound = telegram.store.account() != null,
+            onOpenTelegram = { page = SettingsPage.Telegram },
+            discord = discord,
+            onOpenDiscord = { page = SettingsPage.Discord },
+            slack = slack,
+            onOpenSlack = { page = SettingsPage.Slack },
+            onBack = back,
+            scrollState = pageScrolls.of(SettingsPage.MessagingChannels),
+        )
         SettingsPage.Wechat -> WechatSettingsScreen(wechat, onBack = back)
         SettingsPage.Telegram -> TelegramSettingsScreen(telegram, onBack = back)
         SettingsPage.Discord -> com.wangzan101.mika.discord.ui.DiscordSettingsScreen(discord, onBack = back)
@@ -590,16 +601,11 @@ internal fun SettingsContent(
     onOpenModels: () -> Unit,
     onOpenPhoneOps: () -> Unit = {},
     onOpenCalls: () -> Unit = {},
+    onOpenMessagingChannels: () -> Unit = {},
     wechatState: WechatConnectionState = WechatConnectionState.NeedsBinding,
-    wechatBound: Boolean = false,
-    onOpenWechat: () -> Unit = {},
     telegramState: TelegramConnectionState = TelegramConnectionState.NeedsBinding,
-    telegramBound: Boolean = false,
-    onOpenTelegram: () -> Unit = {},
     discord: com.wangzan101.mika.discord.DiscordRuntime? = null,
-    onOpenDiscord: () -> Unit = {},
     slack: com.wangzan101.mika.slack.SlackRuntime? = null,
-    onOpenSlack: () -> Unit = {},
     /** 「主动能力」的入口,在「微信」和「任务运行」之间。 */
     onOpenProactive: () -> Unit = {},
     onOpenAppAccess: () -> Unit = {},
@@ -673,33 +679,9 @@ internal fun SettingsContent(
             }
             ListRow(MikaIcons.Clock, stringResource(R.string.drawer_plans), onClick = onOpenPlans) { RowChevron() }
             ListRow(MikaIcons.Paperclip, stringResource(R.string.file_library_title), onClick = onOpenFiles) { RowChevron() }
-            ListRow(MikaIcons.Chats, stringResource(R.string.wechat_title), onClick = onOpenWechat) {
-                WechatEntryStatus(wechatState, wechatBound)
+            ListRow(MikaIcons.Chats, stringResource(R.string.messaging_channels_title), onClick = onOpenMessagingChannels) {
+                MessagingChannelsSummary(wechatState, telegramState, discord, slack)
                 RowChevron()
-            }
-            ListRow(MikaIcons.Message, stringResource(R.string.telegram_title), onClick = onOpenTelegram) {
-                TelegramEntryStatus(telegramState, telegramBound)
-                RowChevron()
-            }
-            if (discord != null) {
-                ListRow(MikaIcons.Message, stringResource(R.string.discord_title), onClick = onOpenDiscord) {
-                    Text(
-                        com.wangzan101.mika.discord.ui.DiscordEntryStatus(discord),
-                        style = com.wangzan101.mika.ui.theme.MikaType.Caption,
-                        color = MikaTheme.colors.ink3,
-                    )
-                    RowChevron()
-                }
-            }
-            if (slack != null) {
-                ListRow(MikaIcons.Message, stringResource(R.string.slack_title), onClick = onOpenSlack) {
-                    Text(
-                        com.wangzan101.mika.slack.ui.SlackEntryStatus(slack),
-                        style = com.wangzan101.mika.ui.theme.MikaType.Caption,
-                        color = MikaTheme.colors.ink3,
-                    )
-                    RowChevron()
-                }
             }
             ListRow(MikaIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) { RowChevron() }
             // 小应用的入口在这里（列表页能新建、导入、管理）
