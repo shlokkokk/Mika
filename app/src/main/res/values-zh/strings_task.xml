@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="notif_channel_prepare">后台准备</string>
     <string name="notif_preparing">Mika 正在准备</string>
@@ -58,7 +58,7 @@
     <string name="task_running">正在执行</string>
     <string name="chip_thinking">正在思考</string>
     <string name="chip_take_over">等你接手</string>
-    <string name="channel_task_accepted">收到，任务已登记。</string>
+    <string name="channel_task_accepted">Mika 正在思考…</string>
     <string name="task_step_note">第 %1$d 步:%2$s</string>
     <string name="task_wait_unlock">等待解锁</string>
     <string name="task_wait_unlock_body">解锁手机后会自动继续</string>

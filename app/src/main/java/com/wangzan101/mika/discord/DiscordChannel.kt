@@ -15,6 +15,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Discord 机器人私信渠道:只收主人在私信里发的消息。收件规则(提问编号、停止、图片收不下来)
@@ -34,6 +35,7 @@ class DiscordChannel(
     override val supportsImages: Boolean = true
     override val confirms: Boolean = false
     @Volatile private var sink: ChannelInputSink? = null
+    private val acceptedPlaceholders = ConcurrentHashMap<String, String>()
     private val inbox = ChannelInbox(ID, activeAsk) { peer, notice ->
         reportImageFailure?.invoke(peer, notice) ?: send(peer, notice)
     }
@@ -70,9 +72,31 @@ class DiscordChannel(
                         sendText(account, peer, delivery.text, replyTo)
                     }
 
-                    is Delivery.Result -> sendText(account, peer, delivery.text, replyTo)
+                    is Delivery.Result -> {
+                        val body = delivery.text.trim()
+                        val placeholderId = acceptedPlaceholders.remove(peer.threadId)
+                        val edited = placeholderId != null &&
+                            body.isNotEmpty() &&
+                            body.length <= DiscordApi.MAX_MESSAGE_CHARS &&
+                            try {
+                                api.editMessage(account.botToken, peer.threadId, placeholderId, body)
+                                true
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                false
+                            }
+                        if (!edited) {
+                            sendText(account, peer, delivery.text, replyTo)
+                        }
+                    }
                     is Delivery.Ask -> sendText(account, peer, delivery.text, replyTo)
-                    is Delivery.Notice -> sendText(account, peer, delivery.text, replyTo)
+                    is Delivery.Notice -> {
+                        val sentId = sendText(account, peer, delivery.text, replyTo)
+                        if (delivery.id.startsWith("accepted:") && sentId != null) {
+                            acceptedPlaceholders[peer.threadId] = sentId
+                        }
+                    }
                 }
                 SendOutcome.Delivered
             } catch (e: CancellationException) {
@@ -84,9 +108,10 @@ class DiscordChannel(
         }
     }
 
-    private suspend fun sendText(account: DiscordAccount, peer: ChannelPeer, text: String, replyTo: String?) {
+    private suspend fun sendText(account: DiscordAccount, peer: ChannelPeer, text: String, replyTo: String?): String? {
         val body = text.trim()
-        if (body.isNotEmpty()) api.sendMessage(account.botToken, peer.threadId, body, replyTo)
+        if (body.isEmpty()) return null
+        return api.sendMessage(account.botToken, peer.threadId, body, replyTo)
     }
 
     /** 网关收到的一条私信。没开始接收(还没登记到网关)时不处理,也不标记,留给重连后的补发。 */

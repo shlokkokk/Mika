@@ -129,4 +129,26 @@ class DiscordApiTest {
             server.shutdown()
         }
     }
+
+    @Test fun sendMessageReturnsIdAndEditMessagePatches() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            server.enqueue(MockResponse().setBody("""{"id":"msg-901","channel_id":"c1","content":"Mika is thinking…"}"""))
+            server.enqueue(MockResponse().setBody("""{"id":"msg-901","channel_id":"c1","content":"Done!"}"""))
+
+            val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
+            val sentId = api.sendMessage("Bot token", "c1", "Mika is thinking…")
+            assertEquals("msg-901", sentId)
+
+            api.editMessage("Bot token", "c1", "msg-901", "Done!")
+            server.takeRequest()
+            val patchReq = server.takeRequest()
+            assertEquals("PATCH", patchReq.method)
+            assertEquals("/api/v10/channels/c1/messages/msg-901", patchReq.path)
+            assertTrue(patchReq.body.readUtf8().contains("Done!"))
+        } finally {
+            server.shutdown()
+        }
+    }
 }

@@ -152,8 +152,26 @@ class SlackApiTest {
             assertEquals("U_BOT", id.userId)
             assertEquals("T1", id.teamId)
 
-            api.postMessage("xoxb-1234567890-1234567890-abcdefghij", "D1", "hello", threadTs = "111.222")
+            val ts = api.postMessage("xoxb-1234567890-1234567890-abcdefghij", "D1", "hello", threadTs = "111.222")
+            assertEquals("123.456", ts)
             assertEquals(3, server.requestCount)
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test fun updateMessageCallsChatUpdate() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"123.456"}"""))
+            val api = SlackApi(OkHttpClient(), baseUrl = server.url("/api").toString().trimEnd('/'))
+            api.updateMessage("xoxb-1234567890-1234567890-abcdefghij", "D1", "123.456", "Final answer")
+            val req = server.takeRequest()
+            assertEquals("/api/chat.update", req.path)
+            val body = req.body.readUtf8()
+            assertTrue(body.contains("\"ts\":\"123.456\""))
+            assertTrue(body.contains("Final answer"))
         } finally {
             server.shutdown()
         }

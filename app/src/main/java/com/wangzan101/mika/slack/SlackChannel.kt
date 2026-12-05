@@ -17,6 +17,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Slack 私信渠道:只收主人在和应用的私信里发的消息。收件规则(提问编号、停止、图片收不下来)
@@ -37,6 +38,7 @@ class SlackChannel(
     override val confirms: Boolean = false
     @Volatile private var sink: ChannelInputSink? = null
     private val inboxLock = Mutex()
+    private val acceptedPlaceholders = ConcurrentHashMap<String, String>()
     private val inbox = ChannelInbox(ID, activeAsk) { peer, notice ->
         reportImageFailure?.invoke(peer, notice) ?: send(peer, notice)
     }
@@ -68,10 +70,32 @@ class SlackChannel(
                         api.uploadImage(account.botToken, peer.threadId, bytes, fileName)
                     }
 
-                    is Delivery.Result -> sendText(account, peer, delivery.text, threadTs)
+                    is Delivery.Result -> {
+                        val body = delivery.text.trim()
+                        val placeholderTs = acceptedPlaceholders.remove(peer.threadId)
+                        val edited = placeholderTs != null &&
+                            body.isNotEmpty() &&
+                            body.length <= SlackApi.MAX_MESSAGE_CHARS &&
+                            try {
+                                api.updateMessage(account.botToken, peer.threadId, placeholderTs, body)
+                                true
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                false
+                            }
+                        if (!edited) {
+                            sendText(account, peer, delivery.text, threadTs)
+                        }
+                    }
                     is Delivery.Ask -> sendText(account, peer, delivery.text, threadTs)
                     is Delivery.Progress -> sendText(account, peer, delivery.text, threadTs)
-                    is Delivery.Notice -> sendText(account, peer, delivery.text, threadTs)
+                    is Delivery.Notice -> {
+                        val sentTs = sendText(account, peer, delivery.text, threadTs)
+                        if (delivery.id.startsWith("accepted:") && sentTs != null) {
+                            acceptedPlaceholders[peer.threadId] = sentTs
+                        }
+                    }
                 }
                 SendOutcome.Delivered
             } catch (e: CancellationException) {
@@ -83,9 +107,10 @@ class SlackChannel(
         }
     }
 
-    private suspend fun sendText(account: SlackAccount, peer: ChannelPeer, text: String, threadTs: String?) {
+    private suspend fun sendText(account: SlackAccount, peer: ChannelPeer, text: String, threadTs: String?): String? {
         val body = text.trim()
-        if (body.isNotEmpty()) api.postMessage(account.botToken, peer.threadId, body, threadTs)
+        if (body.isEmpty()) return null
+        return api.postMessage(account.botToken, peer.threadId, body, threadTs)
     }
 
     /** 只验证和落盘，成功返回后 Socket 才确认。下载和投递留给收件协程。 */

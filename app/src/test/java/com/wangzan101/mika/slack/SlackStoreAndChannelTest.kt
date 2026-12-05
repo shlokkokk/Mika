@@ -7,9 +7,12 @@ import com.wangzan101.mika.core.run.ChannelInput
 import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
+import com.wangzan101.mika.core.run.SendOutcome
 import com.wangzan101.mika.settings.KeyCipher
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -171,6 +174,7 @@ class SlackStoreAndChannelTest {
         assertEquals(2, h.received.size)
     }
 
+<<<<<<< HEAD
     @Test fun stagedImageSurvivesRestartBeforeDownload() = runTest {
         val dir = tmp.newFolder()
         val store = SlackStore(dir, passthroughCipher).apply { saveAccount(sampleAccount()) }
@@ -194,5 +198,41 @@ class SlackStoreAndChannelTest {
         resumed.channel.acknowledge("e1")
         resumed.receive(message)
         assertEquals(1, resumed.received.size)
+    }
+
+    @Test fun acceptedPlaceholderIsUpdatedInPlaceAndFallsBackOnError() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val store = SlackStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
+            val channel = SlackChannel(
+                SlackApi(OkHttpClient(), baseUrl = server.url("/api").toString().trimEnd('/')),
+                store, images(false), { 1024L }, { "images failed" },
+            )
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.1"}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.1"}"""))
+
+            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Notice("accepted:run-1", peer.threadId, "Mika is thinking…")))
+            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result("r1", peer.threadId, "All done")))
+
+            assertEquals("/api/chat.postMessage", server.takeRequest().path)
+            val updateReq = server.takeRequest()
+            assertEquals("/api/chat.update", updateReq.path)
+            assertTrue(updateReq.body.readUtf8().contains("200.1"))
+
+            // Fallback to postMessage when chat.update fails
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.2"}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":false,"error":"message_not_found"}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.3"}"""))
+
+            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Notice("accepted:run-2", peer.threadId, "Mika is thinking…")))
+            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result("r2", peer.threadId, "Fallback")))
+
+            assertEquals("/api/chat.postMessage", server.takeRequest().path)
+            assertEquals("/api/chat.update", server.takeRequest().path)
+            assertEquals("/api/chat.postMessage", server.takeRequest().path)
+        } finally {
+            server.shutdown()
+        }
     }
 }

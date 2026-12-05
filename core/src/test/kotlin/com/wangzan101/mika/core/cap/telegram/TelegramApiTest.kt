@@ -97,4 +97,21 @@ class TelegramApiTest {
         assertEquals(listOf(true, true, false, false), errors.map { it.isRevokedToken() })
         assertEquals(false, java.io.IOException("offline").isRevokedToken())
     }
+
+    @Test
+    fun `sendMessage returns first message id and editMessageText updates it`() = runBlocking {
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":77,"chat":{"id":99,"type":"private"}}}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":77,"chat":{"id":99,"type":"private"}}}"""))
+
+        val sentId = api.sendMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, "Mika is thinking…")
+        assertEquals(77L, sentId)
+
+        api.editMessageText("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, 77L, "Final reply")
+        server.takeRequest()
+        val editReq = server.takeRequest()
+        assertEquals("/bot123456:ABCdefGHIjklMNOpqrsTUVwxyz/editMessageText", editReq.path)
+        val body = editReq.body.readUtf8()
+        assertTrue(body.contains("\"message_id\":77"))
+        assertTrue(body.contains("Final reply"))
+    }
 }

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="notif_channel_prepare">Background setup</string>
     <string name="notif_preparing">Mika is getting ready</string>
@@ -61,7 +61,7 @@
     <string name="task_running">Running</string>
     <string name="chip_thinking">Thinking</string>
     <string name="chip_take_over">Take over</string>
-    <string name="channel_task_accepted">Got it — your task is registered.</string>
+    <string name="channel_task_accepted">Mika is thinking…</string>
     <string name="task_step_note">Step %1$d: %2$s</string>
     <string name="task_wait_unlock">Waiting for unlock</string>
     <string name="task_wait_unlock_body">Will continue once you unlock your phone</string>

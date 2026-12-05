@@ -117,4 +117,36 @@ class TelegramStoreAndChannelTest {
         assertEquals(SendOutcome.Delivered, outcome)
         reg.close()
     }
+
+    @Test
+    fun `accepted notice placeholder is edited in place by result and falls back on edit error`() = runBlocking {
+        store.saveAccount(testAccount)
+        store.setEnabled(true)
+        val peer = store.messagePeer(testAccount)!!
+
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":101,"chat":{"id":777,"type":"private"}}}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":101,"chat":{"id":777,"type":"private"}}}"""))
+
+        assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Notice("accepted:run-1", peer.threadId, "Mika is thinking…")))
+        assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result("r1", peer.threadId, "Done!")))
+
+        assertTrue(server.takeRequest().path!!.endsWith("/sendMessage"))
+        val editReq = server.takeRequest()
+        assertTrue(editReq.path!!.endsWith("/editMessageText"))
+        assertTrue(editReq.body.readUtf8().contains("Done!"))
+
+        // If editing fails, channel falls back to sending a normal new message
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":102,"chat":{"id":777,"type":"private"}}}"""))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"ok":false,"error_code":400,"description":"Bad Request"}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":103,"chat":{"id":777,"type":"private"}}}"""))
+
+        assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Notice("accepted:run-2", peer.threadId, "Mika is thinking…")))
+        assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result("r2", peer.threadId, "Fallback reply")))
+
+        assertTrue(server.takeRequest().path!!.endsWith("/sendMessage"))
+        assertTrue(server.takeRequest().path!!.endsWith("/editMessageText"))
+        val fallbackReq = server.takeRequest()
+        assertTrue(fallbackReq.path!!.endsWith("/sendMessage"))
+        assertTrue(fallbackReq.body.readUtf8().contains("Fallback reply"))
+    }
 }

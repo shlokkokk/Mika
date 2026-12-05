@@ -19,6 +19,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Telegram Bot API channel adapter implementing [Channel]. Enforces strict private-chat
@@ -39,6 +40,7 @@ class TelegramChannel(
     override val supportsImages = true
     @Volatile private var sink: ChannelInputSink? = null
     private val pollLock = Mutex()
+    private val acceptedPlaceholders = ConcurrentHashMap<String, Long>()
     private val inbox = ChannelInbox(ID, activeAsk) { peer, notice ->
         reportImageFailure?.invoke(peer, notice) ?: send(peer, notice)
     }
@@ -70,7 +72,28 @@ class TelegramChannel(
                 if (delivery is Delivery.Progress) {
                     runCatching { api.sendChatAction(account.botToken, account.ownerChatId, "typing") }
                 }
-                api.sendMessage(account.botToken, account.ownerChatId, text)
+                if (delivery is Delivery.Result) {
+                    val placeholderId = acceptedPlaceholders.remove(peer.threadId)
+                    val edited = placeholderId != null &&
+                        text.isNotBlank() &&
+                        text.length <= TelegramApi.MAX_MESSAGE_CHARS &&
+                        try {
+                            api.editMessageText(account.botToken, account.ownerChatId, placeholderId, text)
+                            true
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            false
+                        }
+                    if (!edited) {
+                        api.sendMessage(account.botToken, account.ownerChatId, text)
+                    }
+                } else {
+                    val sentId = api.sendMessage(account.botToken, account.ownerChatId, text)
+                    if (delivery is Delivery.Notice && delivery.id.startsWith("accepted:") && sentId != null) {
+                        acceptedPlaceholders[peer.threadId] = sentId
+                    }
+                }
                 SendOutcome.Delivered
             } catch (e: CancellationException) {
                 throw e

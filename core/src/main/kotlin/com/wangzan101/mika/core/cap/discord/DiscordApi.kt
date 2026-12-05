@@ -88,6 +88,11 @@ private data class RateLimitResponse(
     @SerialName("retry_after") val retryAfter: Double = 1.0,
 )
 
+@Serializable
+private data class SentMessageId(
+    val id: String? = null,
+)
+
 class DiscordApiException(
     val httpCode: Int,
     val apiCode: Int? = null,
@@ -185,9 +190,10 @@ class DiscordApi(
         channelId: String,
         text: String,
         replyToMessageId: String? = null,
-    ) = withContext(Dispatchers.IO) {
+    ): String? = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
         val chunks = splitDiscordText(text)
+        var firstMessageId: String? = null
         chunks.forEachIndexed { idx, chunk ->
             val payload = buildJsonObject {
                 put("content", chunk)
@@ -198,7 +204,7 @@ class DiscordApi(
                     })
                 }
             }.toString()
-            executeJsonWithRateLimit(
+            val body = executeJsonWithRateLimit(
                 Request.Builder()
                     .url("$baseUrl/channels/$channelId/messages")
                     .header("Authorization", "Bot $token")
@@ -206,7 +212,33 @@ class DiscordApi(
                     .post(payload.toRequestBody(jsonMedia))
                     .build(),
             )
+            if (idx == 0) {
+                firstMessageId = runCatching {
+                    json.decodeFromString(SentMessageId.serializer(), body).id?.takeIf { it.isNotBlank() }
+                }.getOrNull()
+            }
         }
+        firstMessageId
+    }
+
+    suspend fun editMessage(
+        rawToken: String,
+        channelId: String,
+        messageId: String,
+        text: String,
+    ): Unit = withContext(Dispatchers.IO) {
+        val token = sanitizeToken(rawToken)
+        val payload = buildJsonObject {
+            put("content", text.take(MAX_MESSAGE_CHARS))
+        }.toString()
+        executeJsonWithRateLimit(
+            Request.Builder()
+                .url("$baseUrl/channels/$channelId/messages/$messageId")
+                .header("Authorization", "Bot $token")
+                .header("User-Agent", USER_AGENT)
+                .patch(payload.toRequestBody(jsonMedia))
+                .build(),
+        )
     }
 
     suspend fun sendPhoto(

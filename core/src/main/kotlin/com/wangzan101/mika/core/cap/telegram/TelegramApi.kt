@@ -135,6 +135,13 @@ private data class SendMessageRequest(
 )
 
 @Serializable
+private data class EditMessageTextRequest(
+    @SerialName("chat_id") val chatId: Long,
+    @SerialName("message_id") val messageId: Long,
+    val text: String,
+)
+
+@Serializable
 private data class SendChatActionRequest(
     @SerialName("chat_id") val chatId: Long,
     val action: String,
@@ -201,7 +208,8 @@ class TelegramApi(
         return env.result
     }
 
-    suspend fun sendMessage(botToken: String, chatId: Long, text: String) {
+    suspend fun sendMessage(botToken: String, chatId: Long, text: String): Long? {
+        var firstMessageId: Long? = null
         for (chunk in splitTelegramText(text)) {
             val payload = json.encodeToString(SendMessageRequest.serializer(), SendMessageRequest(chatId, chunk))
             val body = executePostJson(botToken, "sendMessage", payload)
@@ -212,6 +220,25 @@ class TelegramApi(
             if (!env.ok) {
                 throw TelegramApiException(env.errorCode ?: -1, env.description ?: "Telegram sendMessage failed")
             }
+            if (firstMessageId == null) {
+                firstMessageId = env.result?.messageId
+            }
+        }
+        return firstMessageId
+    }
+
+    suspend fun editMessageText(botToken: String, chatId: Long, messageId: Long, text: String) {
+        val payload = json.encodeToString(
+            EditMessageTextRequest.serializer(),
+            EditMessageTextRequest(chatId, messageId, text),
+        )
+        val body = executePostJson(botToken, "editMessageText", payload)
+        val env = json.decodeFromString(
+            TelegramEnvelope.serializer(TelegramMessage.serializer()),
+            body,
+        )
+        if (!env.ok) {
+            throw TelegramApiException(env.errorCode ?: -1, env.description ?: "Telegram editMessageText failed")
         }
     }
 
