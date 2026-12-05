@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">Tác vụ điện thoại từ xa</string>
     <string name="discord_supported">Hỗ trợ</string>
     <string name="discord_footer">Riêng tư tuyệt đối: chỉ nhận DM từ ID Discord đã ghép nối của bạn; kênh máy chủ bị bỏ qua. Token được mã hóa bằng Android Keystore và không sao lưu.</string>
+    <string name="discord_group_step1_title">1. Đặt quyền cho máy chủ</string>
+    <string name="discord_group_step1_sub">Trong Developer Portal → OAuth2 → URL Generator chọn bot và tích View Channels, Send Messages, Read Message History, Attach Files (hoặc Administrator cho máy chủ riêng).</string>
+    <string name="discord_group_step2_title">2. Thêm bot vào máy chủ</string>
+    <string name="discord_group_step2_sub">Mở liên kết vừa tạo (hoặc nhấn Add App trong Discord) rồi chọn máy chủ của bạn.</string>
+    <string name="discord_group_step3_title">3. Nhắc tên @bot trong kênh</string>
+    <string name="discord_group_step3_sub">Tag @bot kèm yêu cầu của bạn trong bất kỳ kênh nào bot xem được.</string>
+    <string name="discord_group_admin_warn">Mẹo: Tích Administrator tiện nhất cho máy chủ riêng, nhưng cấp toàn quyền quản trị máy chủ — chỉ dùng trên máy chủ riêng do bạn quản lý.</string>
 </resources>

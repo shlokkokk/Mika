@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">远程控制手机任务</string>
     <string name="discord_supported">已支持</string>
     <string name="discord_footer">严格私密：仅处理已配对主人账号的私聊消息，忽略所有服务器频道与他人消息。令牌使用 Android Keystore 加密存储，不包含在备份中。</string>
+    <string name="discord_group_step1_title">1. 设置服务器权限</string>
+    <string name="discord_group_step1_sub">在 Developer Portal → OAuth2 → URL Generator 勾选 bot，并勾选 View Channels、Send Messages、Read Message History、Attach Files（私人服务器也可选 Administrator）。</string>
+    <string name="discord_group_step2_title">2. 把机器人加入服务器</string>
+    <string name="discord_group_step2_sub">打开生成的邀请链接（或在 Discord 里点 Add App）并选择你的服务器。</string>
+    <string name="discord_group_step3_title">3. 在频道里 @ 机器人</string>
+    <string name="discord_group_step3_sub">在机器人可见的任意频道中发送 @机器人 + 你的要求。</string>
+    <string name="discord_group_admin_warn">提示：在自己的私人服务器中勾选 Administrator 最省心，但它拥有服务器全部管理权限，请仅在自己控制的私人服务器中勾选。</string>
 </resources>

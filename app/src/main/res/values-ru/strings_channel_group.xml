@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_group_section_title">Серверы и группы</string>
+    <string name="channel_group_section_note">Выключено по умолчанию. Когда включено, Mika отвечает в группах и каналах только при упоминании.</string>
+    <string name="channel_group_allow_title">Разрешить упоминания в группах и серверах</string>
+    <string name="channel_group_allow_sub">Разрешить Mika отвечать в общих чатах, когда её тегают</string>
+    <string name="channel_group_anyone_title">Разрешить всем при упоминании</string>
+    <string name="channel_group_anyone_sub">Выключено по умолчанию (только для вас). Включите, чтобы другие участники тоже могли общаться с Mika.</string>
+    <string name="channel_group_phone_others_title">Разрешить другим задачи на телефоне</string>
+    <string name="channel_group_phone_others_sub">Выключено по умолчанию (другим доступен только чат). Включите, чтобы другие могли запускать задачи на вашем телефоне.</string>
+    <string name="channel_group_phone_warn_title">Разрешить другим управлять телефоном?</string>
+    <string name="channel_group_phone_warn_body">Любой участник сервера или группы, упомянувший бота, сможет открывать приложения, запускать задачи и видеть результаты с вашего телефона. Включайте только в доверенных личных группах.</string>
+    <string name="channel_group_phone_warn_confirm">Разрешить</string>
+    <string name="channel_group_setup_title">Настройка для серверов и групп</string>
+</resources>

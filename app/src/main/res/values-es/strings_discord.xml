@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">Tareas remotas del teléfono</string>
     <string name="discord_supported">Compatible</string>
     <string name="discord_footer">Estrictamente privado: solo se aceptan DMs de tu ID de Discord vinculado; los canales de servidor se ignoran. El token se cifra con Android Keystore y se excluye de las copias.</string>
+    <string name="discord_group_step1_title">1. Configura permisos del servidor</string>
+    <string name="discord_group_step1_sub">En Developer Portal → OAuth2 → URL Generator marca bot y View Channels, Send Messages, Read Message History y Attach Files (o Administrator en servidores privados).</string>
+    <string name="discord_group_step2_title">2. Añade el bot a tu servidor</string>
+    <string name="discord_group_step2_sub">Abre el enlace generado (o pulsa Add App en Discord) y elige tu servidor.</string>
+    <string name="discord_group_step3_title">3. Menciona a @bot en un canal</string>
+    <string name="discord_group_step3_sub">Etiqueta a @bot seguido de tu petición en cualquier canal visible para el bot.</string>
+    <string name="discord_group_admin_warn">Consejo: Marcar Administrator evita problemas de permisos en tu servidor privado, pero otorga control total del servidor; úsalo solo en servidores privados tuyos.</string>
 </resources>

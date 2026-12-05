@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.channel.ui.ChannelGroupMentionSection
 import com.wangzan101.mika.core.cap.slack.SlackApi
 import com.wangzan101.mika.core.cap.slack.SlackAuthException
 import com.wangzan101.mika.core.cap.slack.SlackBotIdentity
@@ -537,6 +538,19 @@ fun SlackSettingsScreen(
                     onClick = { confirmUnbind = true },
                 )
             }
+
+            val groupPolicy by runtime.groupPolicyFlow.collectAsState()
+            ChannelGroupMentionSection(
+                policy = groupPolicy,
+                onPolicyChange = { next ->
+                    scope.launch { withContext(Dispatchers.IO) { runtime.setGroupPolicy(next) } }
+                },
+                setupSteps = listOf(
+                    stringResource(R.string.slack_group_step1_title) to stringResource(R.string.slack_group_step1_sub),
+                    stringResource(R.string.slack_group_step2_title) to stringResource(R.string.slack_group_step2_sub),
+                    stringResource(R.string.slack_group_step3_title) to stringResource(R.string.slack_group_step3_sub),
+                ),
+            )
         }
 
         GroupLabel(stringResource(R.string.slack_capabilities_title))

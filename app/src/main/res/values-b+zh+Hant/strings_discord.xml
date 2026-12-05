@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">遠端控制手機任務</string>
     <string name="discord_supported">已支援</string>
     <string name="discord_footer">嚴格私密：僅處理已配對主人帳號的私訊，忽略所有伺服器頻道與他人訊息。權杖使用 Android Keystore 加密儲存，不包含在備份中。</string>
+    <string name="discord_group_step1_title">1. 設定伺服器權限</string>
+    <string name="discord_group_step1_sub">在 Developer Portal → OAuth2 → URL Generator 勾選 bot，並勾選 View Channels、Send Messages、Read Message History、Attach Files（私人伺服器亦可選 Administrator）。</string>
+    <string name="discord_group_step2_title">2. 將機器人加入伺服器</string>
+    <string name="discord_group_step2_sub">開啟產生的邀請連結（或在 Discord 點 Add App）並選擇你的伺服器。</string>
+    <string name="discord_group_step3_title">3. 在頻道中 @ 機器人</string>
+    <string name="discord_group_step3_sub">在機器人可見的任一頻道傳送 @機器人 + 內容。</string>
+    <string name="discord_group_admin_warn">提示：在自己的私人伺服器勾選 Administrator 最省事，但它具備完整伺服器權限，請僅在自己控制的私人伺服器勾選。</string>
 </resources>

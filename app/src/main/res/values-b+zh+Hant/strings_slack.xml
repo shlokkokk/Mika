@@ -83,4 +83,10 @@
     <string name="slack_cap_phone">遠端控制手機任務</string>
     <string name="slack_supported">已支援</string>
     <string name="slack_footer">嚴格私密：僅處理已配對主人帳號的私訊，忽略所有頻道與他人訊息。權杖使用 Android Keystore 加密儲存，不包含在備份中。</string>
+    <string name="slack_group_step1_title">1. 開啟頻道權限與事件</string>
+    <string name="slack_group_step1_sub">在 Slack 應用後台 OAuth &amp; Permissions 新增 app_mentions:read、channels:history、groups:history、chat:write、files:write，並在 Event Subscriptions 訂閱 app_mention。</string>
+    <string name="slack_group_step2_title">2. 重新安裝至工作區</string>
+    <string name="slack_group_step2_sub">若新增了權限，請點擊 Reinstall to Workspace 讓權限生效。</string>
+    <string name="slack_group_step3_title">3. 邀請機器人並 @ 它</string>
+    <string name="slack_group_step3_sub">在目標頻道傳送 /invite @你的機器人，接著 @你的機器人 提出需求。</string>
 </resources>

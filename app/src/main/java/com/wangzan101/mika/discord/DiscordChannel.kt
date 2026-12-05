@@ -1,7 +1,9 @@
 package com.wangzan101.mika.discord
 
 import android.util.Log
+import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
+import com.wangzan101.mika.channel.GROUP_PEER_PREFIX
 import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.discord.DiscordApi
@@ -92,15 +94,26 @@ class DiscordChannel(
     /** 网关收到的一条私信。没开始接收(还没登记到网关)时不处理,也不标记,留给重连后的补发。 */
     suspend fun handleIncoming(message: DiscordMessage) {
         val input = sink ?: return
-        if (message.author.bot || message.guildId != null) return
-        if (!store.isOwner(message.author.id, message.channelId)) return
-        val peer = ChannelPeer(ID, message.author.id, message.channelId)
+        val account = store.current() ?: return
+        if (message.author.bot) return
+        val isGroup = message.guildId != null
+        val isOwnerUser = message.author.id == account.ownerUserId
+        if (!isGroup && !store.isOwner(message.author.id, message.channelId)) return
+        if (isGroup && !store.groupPolicy().allowsGroupMessage(isOwnerUser)) return
+        val peer = if (isGroup) {
+            ChannelPeer(ID, "$GROUP_PEER_PREFIX${message.author.id}", message.channelId)
+        } else {
+            ChannelPeer(ID, message.author.id, message.channelId)
+        }
         if (!store.accepts(peer) || store.hasMessage(message.id)) return
 
         val body = message.content.trim()
-        val text = composePromptText(message)
         val hasImages = message.attachments.any { it.isImage() }
-        if (isPairingCommand(body) || (text.isBlank() && !hasImages)) {
+        val composed = composePromptText(message)
+        val text = if (isGroup) {
+            ChannelGroupMentions.extractUserIdMention(composed, account.botUserId).orEmpty()
+        } else composed
+        if (isPairingCommand(body) || (text.isBlank() && (!hasImages || isGroup))) {
             store.acknowledge(message.id)
             return
         }

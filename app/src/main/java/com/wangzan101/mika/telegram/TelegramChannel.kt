@@ -1,7 +1,9 @@
 package com.wangzan101.mika.telegram
 
 import android.util.Log
+import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
+import com.wangzan101.mika.channel.GROUP_PEER_PREFIX
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
@@ -122,16 +124,30 @@ class TelegramChannel(
         for (update in updates) {
             if (update.updateId + 1 > nextOffset) nextOffset = update.updateId + 1
             val message = update.message ?: continue
-            if (message.chat.type != "private") continue
+            val isGroup = message.chat.type == "group" || message.chat.type == "supergroup"
+            if (message.chat.type != "private" && !isGroup) continue
             val sender = message.from ?: continue
-            if (sender.isBot || sender.id != account.ownerUserId) continue
+            if (sender.isBot) continue
+            val isOwnerUser = sender.id == account.ownerUserId
+            if (!isGroup && (!isOwnerUser || message.chat.id != account.ownerChatId)) continue
+            if (isGroup && !store.groupPolicy().allowsGroupMessage(isOwnerUser)) continue
 
             val messageId = "tg-${message.chat.id}-${message.messageId}"
-            val peer = store.messagePeer(account) ?: return@withLock null
+            val peer = if (isGroup) {
+                ChannelPeer(ID, "$GROUP_PEER_PREFIX${sender.id}", message.chat.id.toString())
+            } else {
+                store.messagePeer(account) ?: return@withLock null
+            }
             if (store.hasMessage(messageId)) continue
             if (store.account() != account || sink !== input || !store.enabled()) return@withLock null
 
-            val rawText = composePromptText(message)
+            val composed = composePromptText(message)
+            val rawText = if (isGroup) {
+                val isReplyToBot = message.replyToMessage?.from?.isBot == true &&
+                    message.replyToMessage?.from?.username?.equals(account.botUsername, ignoreCase = true) == true
+                ChannelGroupMentions.extractTelegramGroupText(composed, account.botUsername, isReplyToBot)
+                    ?: continue
+            } else composed
             val askId = inbox.inputAskId(peer.threadId)
             val images = resolveImages(message, peer, account)
 

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_group_section_title">سرورها و گروه‌ها</string>
+    <string name="channel_group_section_note">به‌طور پیش‌فرض خاموش است. با روشن کردن، Mika در سرور یا گروه فقط هنگام منشن شدن پاسخ می‌دهد.</string>
+    <string name="channel_group_allow_title">اجازه پاسخ به منشن در سرور و گروه</string>
+    <string name="channel_group_allow_sub">وقتی Mika در گروه یا کانال منشن شد پاسخ دهد</string>
+    <string name="channel_group_anyone_title">اجازه به همه هنگام منشن</string>
+    <string name="channel_group_anyone_sub">پیش‌فرض خاموش است تا فقط خودتان بتوانید از Mika استفاده کنید. برای گفتگوی دیگران روشن کنید.</string>
+    <string name="channel_group_phone_others_title">اجازه اجرای کارهای گوشی برای دیگران</string>
+    <string name="channel_group_phone_others_sub">پیش‌فرض خاموش است (فقط گفتگو برای دیگران). برای اجرای کار روی گوشی توسط دیگران روشن کنید.</string>
+    <string name="channel_group_phone_warn_title">به دیگران اجازه کنترل گوشی بدهید؟</string>
+    <string name="channel_group_phone_warn_body">هر عضو سرور یا گروه که ربات را منشن کند می‌تواند برنامه‌ها را باز کند، کار اجرا کند و نتایج گوشی شما را ببیند. فقط در گروه‌های خصوصی مطمئن روشن کنید.</string>
+    <string name="channel_group_phone_warn_confirm">اجازه دادن</string>
+    <string name="channel_group_setup_title">راهنمای تنظیم برای سرورها و گروه‌ها</string>
+</resources>

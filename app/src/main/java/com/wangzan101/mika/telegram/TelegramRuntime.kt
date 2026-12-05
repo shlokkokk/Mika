@@ -7,7 +7,11 @@ import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.channel.ChannelNetworkWatch
 import com.wangzan101.mika.channel.ChannelRuntime
+import com.wangzan101.mika.channel.ChannelGroupPolicy
 import com.wangzan101.mika.channel.channelTaskGateway
+import com.wangzan101.mika.channel.groupAwareOwnerIdentity
+import com.wangzan101.mika.channel.groupSenderId
+import com.wangzan101.mika.channel.isGroupPeer
 import com.wangzan101.mika.channel.startChannelService
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
@@ -66,7 +70,10 @@ class TelegramRuntime(
     private val api = TelegramApi(http)
     private val owners = MemoryOwnerIdentity()
     private val app get() = context.applicationContext as MikaApp
-    private val gateway = channelTaskGateway(context, owners) { channel }
+    private val gateway = channelTaskGateway(
+        context,
+        groupAwareOwnerIdentity(owners, store::groupPolicy) { store.account()?.ownerUserId?.toString() },
+    ) { channel }
 
     override val channel = TelegramChannel(
         store,
@@ -92,7 +99,12 @@ class TelegramRuntime(
 
     override val service = TelegramService::class.java
     override val remoteUnlock = true
-    override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
+    override fun canUnlock(peer: ChannelPeer) = !peer.isGroupPeer() && store.canUnlock(peer)
+    override fun allowsPhoneTasks(peer: ChannelPeer): Boolean =
+        if (peer.isGroupPeer()) store.groupPolicy().allowsPhoneTasks(peer.groupSenderId() == store.account()?.ownerUserId?.toString())
+        else true
+    fun groupPolicy(): ChannelGroupPolicy = store.groupPolicy()
+    fun setGroupPolicy(policy: ChannelGroupPolicy) = store.setGroupPolicy(policy)
     fun acknowledge(messageId: String) = store.acknowledge(messageId)
 
     @Synchronized override fun sync(): Boolean {

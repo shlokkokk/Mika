@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">کارهای از راه دور گوشی</string>
     <string name="discord_supported">پشتیبانی می‌شود</string>
     <string name="discord_footer">کاملاً خصوصی: فقط پیام‌های خصوصی شناسه Discord جفت‌شده شما پذیرفته می‌شوند و کانال‌های سرور نادیده گرفته می‌شوند. توکن با Android Keystore رمزنگاری شده و در پشتیبان‌گیری نیست.</string>
+    <string name="discord_group_step1_title">۱. مجوزهای سرور را تنظیم کنید</string>
+    <string name="discord_group_step1_sub">در Developer Portal ← OAuth2 ← URL Generator گزینه bot و مجوزهای View Channels، Send Messages، Read Message History و Attach Files را بزنید (یا Administrator برای سرور خصوصی).</string>
+    <string name="discord_group_step2_title">۲. ربات را به سرور اضافه کنید</string>
+    <string name="discord_group_step2_sub">لینک ساخته‌شده را باز کنید (یا Add App را در Discord بزنید) و سرور را انتخاب کنید.</string>
+    <string name="discord_group_step3_title">۳. ربات را در یک کانال منشن کنید</string>
+    <string name="discord_group_step3_sub">در هر کانالی که ربات می‌بیند ‎@bot و درخواست خود را بنویسید.</string>
+    <string name="discord_group_admin_warn">نکته: Administrator در سرور خصوصی کار را راحت‌تر می‌کند اما دسترسی کامل به سرور می‌دهد؛ فقط در سرورهای خصوصی خودتان استفاده کنید.</string>
 </resources>

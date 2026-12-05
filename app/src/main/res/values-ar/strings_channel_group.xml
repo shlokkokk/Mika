@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_group_section_title">الخوادم والمجموعات</string>
+    <string name="channel_group_section_note">متوقف افتراضياً. عند تفعيله، ترد Mika في الخادم أو المجموعة عند ذكرها فقط.</string>
+    <string name="channel_group_allow_title">السماح بالإشارة في الخوادم والمجموعات</string>
+    <string name="channel_group_allow_sub">اسمح لـ Mika بالرد في المجموعات أو القنوات عند الإشارة إليها</string>
+    <string name="channel_group_anyone_title">السماح للجميع عند الإشارة</string>
+    <string name="channel_group_anyone_sub">متوقف افتراضياً ليقتصر عليك فقط. فعّله للسماح للآخرين بالدردشة مع Mika عند ذكرها.</string>
+    <string name="channel_group_phone_others_title">السماح للآخرين بمهام الهاتف</string>
+    <string name="channel_group_phone_others_sub">متوقف افتراضياً (الدردشة فقط للآخرين). فعّله للسماح لهم بتشغيل مهام على هاتفك.</string>
+    <string name="channel_group_phone_warn_title">السماح للآخرين بالتحكم بهاتفك؟</string>
+    <string name="channel_group_phone_warn_body">سيتمكن أي شخص في الخادم أو المجموعة يذكر البوت من فتح التطبيقات وتشغيل المهام وقراءة النتائج من هاتفك. فعّله فقط في المجموعات الخاصة الموثوقة.</string>
+    <string name="channel_group_phone_warn_confirm">سماح</string>
+    <string name="channel_group_setup_title">طريقة الإعداد للخوادم والمجموعات</string>
+</resources>

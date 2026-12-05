@@ -83,4 +83,10 @@
     <string name="slack_cap_phone">کارهای از راه دور گوشی</string>
     <string name="slack_supported">پشتیبانی می‌شود</string>
     <string name="slack_footer">کاملاً خصوصی: فقط پیام‌های خصوصی شناسه Slack جفت‌شده شما پذیرفته می‌شوند و کانال‌ها نادیده گرفته می‌شوند. توکن‌ها با Android Keystore رمزنگاری شده و در پشتیبان‌گیری نیستند.</string>
+    <string name="slack_group_step1_title">۱. مجوزها و رویدادهای کانال را فعال کنید</string>
+    <string name="slack_group_step1_sub">در Slack App Settings ← OAuth &amp; Permissions مجوزهای app_mentions:read، channels:history، groups:history، chat:write و files:write را افزوده و app_mention را در Event Subscriptions اضافه کنید.</string>
+    <string name="slack_group_step2_title">۲. برنامه را دوباره نصب کنید</string>
+    <string name="slack_group_step2_sub">اگر مجوز جدیدی اضافه کردید، Reinstall to Workspace را بزنید تا اعمال شود.</string>
+    <string name="slack_group_step3_title">۳. ربات را دعوت و منشن کنید</string>
+    <string name="slack_group_step3_sub">در کانال ‎/invite @bot را بفرستید و سپس ‎@bot را با درخواست خود ارسال کنید.</string>
 </resources>

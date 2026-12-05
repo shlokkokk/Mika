@@ -8,7 +8,11 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.channel.ChannelConnectionState
 import com.wangzan101.mika.channel.ChannelNetworkWatch
 import com.wangzan101.mika.channel.ChannelRuntime
+import com.wangzan101.mika.channel.ChannelGroupPolicy
 import com.wangzan101.mika.channel.channelTaskGateway
+import com.wangzan101.mika.channel.groupAwareOwnerIdentity
+import com.wangzan101.mika.channel.groupSenderId
+import com.wangzan101.mika.channel.isGroupPeer
 import com.wangzan101.mika.channel.startChannelService
 import com.wangzan101.mika.core.cap.slack.SlackApi
 import com.wangzan101.mika.core.cap.slack.SlackAuthException
@@ -70,7 +74,10 @@ class SlackRuntime(
     private val socket = SlackSocket(socketHttp)
     private val owners = MemoryOwnerIdentity()
     private val app get() = context.applicationContext as MikaApp
-    private val taskGateway = channelTaskGateway(context, owners) { channel }
+    private val taskGateway = channelTaskGateway(
+        context,
+        groupAwareOwnerIdentity(owners, store::groupPolicy) { store.current()?.ownerUserId },
+    ) { channel }
 
     override val channel = SlackChannel(
         api = api,
@@ -95,10 +102,23 @@ class SlackRuntime(
     val state: StateFlow<ChannelConnectionState> = _state.asStateFlow()
     val account: StateFlow<SlackAccount?> = store.account
     val unlockAllowed: StateFlow<Boolean> = store.unlockAllowed
+    val groupPolicyFlow: StateFlow<ChannelGroupPolicy> = store.groupPolicyFlow
 
     override val service = SlackService::class.java
     override val remoteUnlock = true
-    override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
+    override fun canUnlock(peer: ChannelPeer) = !peer.isGroupPeer() && store.canUnlock(peer)
+    override fun allowsPhoneTasks(peer: ChannelPeer): Boolean =
+        if (peer.isGroupPeer()) store.groupPolicy().allowsPhoneTasks(peer.groupSenderId() == store.current()?.ownerUserId)
+        else true
+
+    fun setGroupPolicy(policy: ChannelGroupPolicy) {
+        val prev = store.groupPolicy()
+        store.setGroupPolicy(policy)
+        if (prev.allowGroupMentions != policy.allowGroupMentions && store.current()?.enabled == true) {
+            setEnabled(false)
+            setEnabled(true)
+        }
+    }
 
     @Synchronized override fun sync(): Boolean {
         if (FeatureFlags.get(context).quitRequested()) return false
@@ -251,7 +271,10 @@ class SlackRuntime(
                         }
                     }
                     try {
-                        socket.runSession(api.openSocketConnection(account.appToken)) { event ->
+                        socket.runSession(
+                            api.openSocketConnection(account.appToken),
+                            allowGroupEvents = store.groupPolicy().allowGroupMentions,
+                        ) { event ->
                             when (event) {
                                 is SlackSocket.Event.Connected -> {
                                     _state.value = ChannelConnectionState.Connected

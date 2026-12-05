@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">Tarefas remotas no celular</string>
     <string name="discord_supported">Compatível</string>
     <string name="discord_footer">Estritamente privado: apenas DMs do seu ID pareado do Discord são aceitas; canais de servidor são ignorados. O token é criptografado com Android Keystore e excluído de backups.</string>
+    <string name="discord_group_step1_title">1. Defina as permissões do servidor</string>
+    <string name="discord_group_step1_sub">No Developer Portal → OAuth2 → URL Generator marque bot e View Channels, Send Messages, Read Message History e Attach Files (ou Administrator em servidores privados).</string>
+    <string name="discord_group_step2_title">2. Adicione o bot ao servidor</string>
+    <string name="discord_group_step2_sub">Abra o link gerado (ou toque em Add App no Discord) e escolha seu servidor.</string>
+    <string name="discord_group_step3_title">3. Mencione @bot em um canal</string>
+    <string name="discord_group_step3_sub">Marque @bot seguido do pedido em qualquer canal que o bot possa ver.</string>
+    <string name="discord_group_admin_warn">Dica: Marcar Administrator evita erros de permissão no seu servidor privado, mas dá controle total do servidor — use apenas em servidores privados seus.</string>
 </resources>

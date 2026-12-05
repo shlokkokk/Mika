@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_group_section_title">Server &amp; grup</string>
+    <string name="channel_group_section_note">Mati secara default. Saat aktif, Mika hanya membalas di server atau grup ketika di-mention.</string>
+    <string name="channel_group_allow_title">Izinkan mention di server &amp; grup</string>
+    <string name="channel_group_allow_sub">Izinkan Mika membalas di obrolan grup atau saluran server saat ditandai</string>
+    <string name="channel_group_anyone_title">Izinkan siapa saja saat mention</string>
+    <string name="channel_group_anyone_sub">Mati secara default agar hanya Anda yang bisa memanggil Mika. Aktifkan agar orang lain bisa ikut mengobrol.</string>
+    <string name="channel_group_phone_others_title">Izinkan tugas ponsel untuk orang lain</string>
+    <string name="channel_group_phone_others_sub">Mati secara default (hanya obrolan untuk orang lain). Aktifkan agar orang lain bisa menjalankan tugas di ponsel Anda.</string>
+    <string name="channel_group_phone_warn_title">Izinkan orang lain mengontrol ponsel?</string>
+    <string name="channel_group_phone_warn_body">Siapa saja di server atau grup yang me-mention bot Anda dapat membuka aplikasi, menjalankan tugas, dan melihat hasil dari ponsel Anda. Aktifkan hanya di grup pribadi yang tepercaya.</string>
+    <string name="channel_group_phone_warn_confirm">Izinkan</string>
+    <string name="channel_group_setup_title">Cara mengatur untuk server &amp; grup</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_group_section_title">Servers &amp; groups</string>
+    <string name="channel_group_section_note">Off by default. When turned on, Mika only replies in a server or group when mentioned directly.</string>
+    <string name="channel_group_allow_title">Allow server &amp; group mentions</string>
+    <string name="channel_group_allow_sub">Let Mika reply in group chats or server channels when tagged</string>
+    <string name="channel_group_anyone_title">Allow anyone on mention</string>
+    <string name="channel_group_anyone_sub">Off by default so only you can trigger Mika. Turn on to let others chat with Mika when they tag it.</string>
+    <string name="channel_group_phone_others_title">Allow phone tasks for others</string>
+    <string name="channel_group_phone_others_sub">Off by default (chat-only for others). Turn on to let others run tasks on your phone when they tag Mika.</string>
+    <string name="channel_group_phone_warn_title">Let others control your phone?</string>
+    <string name="channel_group_phone_warn_body">Anyone in a server or group who mentions your bot will be able to open apps, run tasks, and read results from your phone. Only turn this on in trusted private groups. Screen unlock still stays off unless enabled separately.</string>
+    <string name="channel_group_phone_warn_confirm">Allow</string>
+    <string name="channel_group_setup_title">How to set up for servers &amp; groups</string>
+</resources>

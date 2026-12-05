@@ -83,4 +83,10 @@
     <string name="slack_cap_phone">مهام الهاتف عن بُعد</string>
     <string name="slack_supported">مدعوم</string>
     <string name="slack_footer">خصوصية تامة: تُقبل فقط الرسائل الخاصة من معرّف Slack المقترن؛ وتُتجاهل القنوات والآخرون. الرموز مشفّرة عبر Android Keystore ومستبعدة من النسخ الاحتياطي.</string>
+    <string name="slack_group_step1_title">1. فعّل أذونات وأحداث القنوات</string>
+    <string name="slack_group_step1_sub">في Slack App Settings ← OAuth &amp; Permissions أضف app_mentions:read و channels:history و groups:history و chat:write و files:write واشترك في app_mention ضمن Event Subscriptions.</string>
+    <string name="slack_group_step2_title">2. أعد تثبيت التطبيق في مساحة العمل</string>
+    <string name="slack_group_step2_sub">إذا أضفت أذونات جديدة، اضغط Reinstall to Workspace لتطبيقها.</string>
+    <string name="slack_group_step3_title">3. ادعُ البوت وأشر إليه</string>
+    <string name="slack_group_step3_sub">اكتب ‎/invite @bot في القناة ثم أرسل ‎@bot مع طلبك.</string>
 </resources>

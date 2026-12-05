@@ -83,4 +83,10 @@
     <string name="slack_cap_phone">원격 휴대폰 작업</string>
     <string name="slack_supported">지원됨</string>
     <string name="slack_footer">철저한 개인정보 보호: 페어링된 Slack 사용자 ID의 DM만 수락하며 채널과 다른 사용자는 무시됩니다. 토큰은 Android Keystore로 암호화되며 백업에서 제외됩니다.</string>
+    <string name="slack_group_step1_title">1. 채널 권한 및 이벤트 활성화</string>
+    <string name="slack_group_step1_sub">Slack 앱 설정 → OAuth &amp; Permissions에서 app_mentions:read, channels:history, groups:history, chat:write, files:write를 추가하고 Event Subscriptions에 app_mention을 추가하세요.</string>
+    <string name="slack_group_step2_title">2. 워크스페이스에 다시 설치</string>
+    <string name="slack_group_step2_sub">새 권한을 추가했다면 Reinstall to Workspace를 눌러 적용하세요.</string>
+    <string name="slack_group_step3_title">3. 봇 초대 후 @멘션</string>
+    <string name="slack_group_step3_sub">채널에서 /invite @봇이름을 입력한 뒤 @봇이름으로 요청하세요.</string>
 </resources>

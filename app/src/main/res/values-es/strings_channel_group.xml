@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_group_section_title">Servidores y grupos</string>
+    <string name="channel_group_section_note">Desactivado por defecto. Al activarlo, Mika solo responde en un servidor o grupo cuando lo mencionan.</string>
+    <string name="channel_group_allow_title">Permitir menciones en servidores y grupos</string>
+    <string name="channel_group_allow_sub">Deja que Mika responda en grupos o canales cuando lo etiqueten</string>
+    <string name="channel_group_anyone_title">Permitir a cualquiera al mencionar</string>
+    <string name="channel_group_anyone_sub">Desactivado por defecto para que solo tú puedas activarlo. Actívalo para que otros también chateen con Mika.</string>
+    <string name="channel_group_phone_others_title">Permitir tareas del teléfono a otros</string>
+    <string name="channel_group_phone_others_sub">Desactivado por defecto (solo chat para otros). Actívalo para que otros ejecuten tareas en tu teléfono.</string>
+    <string name="channel_group_phone_warn_title">¿Permitir que otros controlen tu teléfono?</string>
+    <string name="channel_group_phone_warn_body">Cualquier persona en el servidor o grupo que mencione al bot podrá abrir apps, ejecutar tareas y ver resultados de tu teléfono. Úsalo solo en grupos privados de confianza.</string>
+    <string name="channel_group_phone_warn_confirm">Permitir</string>
+    <string name="channel_group_setup_title">Cómo configurar en servidores y grupos</string>
+</resources>

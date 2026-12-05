@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">Tugas ponsel jarak jauh</string>
     <string name="discord_supported">Didukung</string>
     <string name="discord_footer">Sangat pribadi: hanya DM dari ID pengguna Discord Anda yang diterima; saluran server diabaikan. Token dienkripsi dengan Android Keystore dan dikecualikan dari cadangan.</string>
+    <string name="discord_group_step1_title">1. Atur izin server</string>
+    <string name="discord_group_step1_sub">Di Developer Portal → OAuth2 → URL Generator centang bot lalu View Channels, Send Messages, Read Message History, dan Attach Files (atau Administrator untuk server pribadi).</string>
+    <string name="discord_group_step2_title">2. Tambahkan bot ke server</string>
+    <string name="discord_group_step2_sub">Buka tautan yang dibuat (atau ketuk Add App di Discord) lalu pilih server Anda.</string>
+    <string name="discord_group_step3_title">3. Mention @bot di saluran</string>
+    <string name="discord_group_step3_sub">Tag @bot diikuti permintaan Anda di saluran mana pun yang bisa dilihat bot.</string>
+    <string name="discord_group_admin_warn">Tips: Mencentang Administrator paling praktis untuk server pribadi Anda, tetapi memberi akses penuh ke server — gunakan hanya di server pribadi milik Anda.</string>
 </resources>

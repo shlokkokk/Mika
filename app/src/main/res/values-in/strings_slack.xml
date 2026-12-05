@@ -83,4 +83,10 @@
     <string name="slack_cap_phone">Tugas ponsel jarak jauh</string>
     <string name="slack_supported">Didukung</string>
     <string name="slack_footer">Sangat pribadi: hanya DM dari ID pengguna Slack Anda yang diterima; saluran dan orang lain diabaikan. Token dienkripsi dengan Android Keystore dan dikecualikan dari cadangan.</string>
+    <string name="slack_group_step1_title">1. Aktifkan izin &amp; event saluran</string>
+    <string name="slack_group_step1_sub">Di Slack App Settings → OAuth &amp; Permissions tambahkan app_mentions:read, channels:history, groups:history, chat:write, files:write, serta langganan app_mention di Event Subscriptions.</string>
+    <string name="slack_group_step2_title">2. Pasang ulang ke workspace</string>
+    <string name="slack_group_step2_sub">Jika menambahkan izin baru, klik Reinstall to Workspace agar berlaku.</string>
+    <string name="slack_group_step3_title">3. Undang bot &amp; mention @bot</string>
+    <string name="slack_group_step3_sub">Ketik /invite @bot_anda di saluran, lalu kirim @bot_anda beserta permintaan Anda.</string>
 </resources>

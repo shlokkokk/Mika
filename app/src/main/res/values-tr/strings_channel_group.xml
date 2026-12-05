@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_group_section_title">Sunucular ve gruplar</string>
+    <string name="channel_group_section_note">Varsayılan olarak kapalıdır. Açıldığında Mika, sunucu veya grupta yalnızca etiketlendiğinde yanıt verir.</string>
+    <string name="channel_group_allow_title">Sunucu ve grup etiketlerine izin ver</string>
+    <string name="channel_group_allow_sub">Grup sohbetlerinde veya sunucu kanallarında etiketlendiğinde Mika’nın yanıt vermesini sağlar</string>
+    <string name="channel_group_anyone_title">Etiketlendiğinde herkese izin ver</string>
+    <string name="channel_group_anyone_sub">Varsayılan olarak kapalıdır, yalnızca siz kullanabilirsiniz. Başkalarının da sohbet edebilmesi için açın.</string>
+    <string name="channel_group_phone_others_title">Diğerleri için telefon görevlerine izin ver</string>
+    <string name="channel_group_phone_others_sub">Varsayılan olarak kapalıdır (diğerleri için sadece sohbet). Başkalarının da telefonunuzda görev çalıştırması için açın.</string>
+    <string name="channel_group_phone_warn_title">Başkalarının telefonunuzu kontrol etmesine izin verilsin mi?</string>
+    <string name="channel_group_phone_warn_body">Sunucu veya grupta botunuzu etiketleyen herkes telefonunuzda uygulama açabilir, görev çalıştırabilir ve sonuçları görebilir. Yalnızca güvendiğiniz özel gruplarda açın.</string>
+    <string name="channel_group_phone_warn_confirm">İzin ver</string>
+    <string name="channel_group_setup_title">Sunucu ve gruplar için kurulum</string>
+</resources>

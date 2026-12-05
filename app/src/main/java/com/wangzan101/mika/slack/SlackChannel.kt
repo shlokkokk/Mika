@@ -1,7 +1,9 @@
 package com.wangzan101.mika.slack
 
 import android.util.Log
+import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
+import com.wangzan101.mika.channel.GROUP_PEER_PREFIX
 import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.slack.SlackApi
@@ -90,11 +92,23 @@ class SlackChannel(
 
     /** 只验证和落盘，成功返回后 Socket 才确认。下载和投递留给收件协程。 */
     internal fun stageIncoming(message: SlackMessage, account: SlackAccount) {
-        if (message.channelType != "im" || message.userId == account.botUserId) return
-        val peer = ChannelPeer(ID, message.userId, message.channelId)
+        if (message.userId == account.botUserId) return
+        val isGroup = message.channelType != "im"
+        val isOwnerUser = message.userId == account.ownerUserId
+        if (!isGroup && !store.isOwner(message.userId, message.channelId)) return
+        if (isGroup && !store.groupPolicy().allowsGroupMessage(isOwnerUser)) return
+        val peer = if (isGroup) {
+            ChannelPeer(ID, "$GROUP_PEER_PREFIX${message.userId}", message.channelId)
+        } else {
+            ChannelPeer(ID, message.userId, message.channelId)
+        }
         if (store.current() != account || !store.accepts(peer)) return
-        val text = message.text.trim()
-        if (isPairingCommand(text) || (text.isBlank() && message.files.none { it.isImage() })) return
+        val rawText = message.text.trim()
+        val hasImages = message.files.any { it.isImage() }
+        val text = if (isGroup) {
+            ChannelGroupMentions.extractUserIdMention(rawText, account.botUserId).orEmpty()
+        } else rawText
+        if (isPairingCommand(rawText) || (text.isBlank() && (!hasImages || isGroup))) return
         checkNotNull(sink) { "Slack inbox is not registered" }
         store.stage(SlackIncoming(message, inbox.inputAskId(peer.threadId)), peer, account)
     }
@@ -117,12 +131,25 @@ class SlackChannel(
 
     private suspend fun finishIncoming(incoming: SlackIncoming, account: SlackAccount, input: ChannelInputSink) {
         val message = incoming.message
-        val peer = ChannelPeer(ID, message.userId, message.channelId)
-        if (!store.accepts(peer)) {
+        val isGroup = message.channelType != "im"
+        val isOwnerUser = message.userId == account.ownerUserId
+        val peer = if (isGroup) {
+            ChannelPeer(ID, "$GROUP_PEER_PREFIX${message.userId}", message.channelId)
+        } else {
+            ChannelPeer(ID, message.userId, message.channelId)
+        }
+        if (!store.accepts(peer) || (isGroup && !store.groupPolicy().allowsGroupMessage(isOwnerUser))) {
             store.discard(incoming, account)
             return
         }
-        val text = message.text.trim()
+        val rawText = message.text.trim()
+        val text = if (isGroup) {
+            ChannelGroupMentions.extractUserIdMention(rawText, account.botUserId).orEmpty()
+        } else rawText
+        if (text.isBlank() && (isGroup || message.files.none { it.isImage() })) {
+            store.discard(incoming, account)
+            return
+        }
         val askId = incoming.askId
         val pending = if (message.files.none { it.isImage() }) {
             PendingChannelMessage(

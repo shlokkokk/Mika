@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">リモート端末タスク</string>
     <string name="discord_supported">対応済み</string>
     <string name="discord_footer">厳格なプライバシー：ペアリング済みの Discord ユーザー ID からの DM のみ受信し、サーバーチャンネルは無視します。トークンは Android Keystore で暗号化されバックアップから除外されます。</string>
+    <string name="discord_group_step1_title">1. サーバー権限を設定</string>
+    <string name="discord_group_step1_sub">Developer Portal → OAuth2 → URL Generator で bot と View Channels / Send Messages / Read Message History / Attach Files を選択（個人サーバーなら Administrator も可）。</string>
+    <string name="discord_group_step2_title">2. ボットをサーバーに追加</string>
+    <string name="discord_group_step2_sub">生成されたリンクを開く（または Discord で Add App）してサーバーを選びます。</string>
+    <string name="discord_group_step3_title">3. チャンネルで @bot をメンション</string>
+    <string name="discord_group_step3_sub">ボットが閲覧できるチャンネルで @bot に続けて依頼を送ります。</string>
+    <string name="discord_group_admin_warn">ヒント：個人サーバーでは Administrator が最も簡単ですが、サーバーの全権限を持つため、自分が管理するプライベートサーバーでのみ使ってください。</string>
 </resources>

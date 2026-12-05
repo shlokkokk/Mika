@@ -83,4 +83,10 @@
     <string name="slack_cap_phone">Uzaktan telefon görevleri</string>
     <string name="slack_supported">Destekleniyor</string>
     <string name="slack_footer">Tam gizlilik: yalnızca eşleştirilen Slack kullanıcı kimliğinizden gelen DM’ler kabul edilir; kanallar ve diğer kişiler yok sayılır. Token’lar Android Keystore ile şifrelenir ve yedeklere dahil edilmez.</string>
+    <string name="slack_group_step1_title">1. Kanal izinlerini ve olaylarını açın</string>
+    <string name="slack_group_step1_sub">Slack App Settings → OAuth &amp; Permissions’a app_mentions:read, channels:history, groups:history, chat:write, files:write ekleyin ve Event Subscriptions altında app_mention’ı seçin.</string>
+    <string name="slack_group_step2_title">2. Uygulamayı çalışma alanına yeniden kurun</string>
+    <string name="slack_group_step2_sub">Yeni izinler eklediyseniz uygulanması için Reinstall to Workspace’e tıklayın.</string>
+    <string name="slack_group_step3_title">3. Botu davet edip etiketleyin</string>
+    <string name="slack_group_step3_sub">Kanalda /invite @bot_adınız yazın, ardından @bot_adınız ile isteğinizi gönderin.</string>
 </resources>

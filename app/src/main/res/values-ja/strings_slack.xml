@@ -83,4 +83,10 @@
     <string name="slack_cap_phone">リモート端末タスク</string>
     <string name="slack_supported">対応済み</string>
     <string name="slack_footer">厳格なプライバシー：ペアリング済みの Slack ユーザー ID からの DM のみ受信し、チャンネルや他人は無視します。トークンは Android Keystore で暗号化されバックアップから除外されます。</string>
+    <string name="slack_group_step1_title">1. チャンネル権限とイベントを有効化</string>
+    <string name="slack_group_step1_sub">Slack アプリ設定 → OAuth &amp; Permissions に app_mentions:read, channels:history, groups:history, chat:write, files:write を追加し、Event Subscriptions で app_mention を登録します。</string>
+    <string name="slack_group_step2_title">2. ワークスペースに再インストール</string>
+    <string name="slack_group_step2_sub">新しい権限を追加した場合は Reinstall to Workspace を押して反映させます。</string>
+    <string name="slack_group_step3_title">3. ボットを招待して @メンション</string>
+    <string name="slack_group_step3_sub">チャンネルで /invite @bot を実行し、@bot に続けて依頼を送ります。</string>
 </resources>

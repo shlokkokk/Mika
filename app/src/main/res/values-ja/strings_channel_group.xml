@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_group_section_title">サーバーとグループ</string>
+    <string name="channel_group_section_note">初期設定ではオフです。オンにすると、サーバーやグループでメンションされた時だけ返信します。</string>
+    <string name="channel_group_allow_title">サーバー・グループでのメンションを許可</string>
+    <string name="channel_group_allow_sub">グループやチャンネルでメンションされた時に Mika が返信できるようにします</string>
+    <string name="channel_group_anyone_title">誰でもメンションで利用可能にする</string>
+    <string name="channel_group_anyone_sub">初期設定ではオフ（自分専用）。オンにすると他のメンバーもメンションで会話できます。</string>
+    <string name="channel_group_phone_others_title">他の人によるスマホ操作を許可</string>
+    <string name="channel_group_phone_others_sub">初期設定ではオフ（他人はチャットのみ）。オンにすると他の人もあなたのスマホでタスクを実行できます。</string>
+    <string name="channel_group_phone_warn_title">他の人にスマホ操作を許可しますか？</string>
+    <string name="channel_group_phone_warn_body">オンにすると、サーバーやグループでボットをメンションした誰でもあなたのスマホでアプリを開いたりタスクを実行でき、結果も見られます。信頼できる身内グループでのみオンにしてください。</string>
+    <string name="channel_group_phone_warn_confirm">許可する</string>
+    <string name="channel_group_setup_title">サーバー・グループ向け設定手順</string>
+</resources>

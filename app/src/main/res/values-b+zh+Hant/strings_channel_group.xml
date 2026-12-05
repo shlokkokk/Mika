@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_group_section_title">伺服器與群組</string>
+    <string name="channel_group_section_note">預設關閉。開啟後，Mika 只會在群組或伺服器頻道中被 @ 提及時回覆。</string>
+    <string name="channel_group_allow_title">允許伺服器與群組 @ 回覆</string>
+    <string name="channel_group_allow_sub">在群組或伺服器頻道中標記 Mika 時允許回覆</string>
+    <string name="channel_group_anyone_title">允許群內任何人 @ 使用</string>
+    <string name="channel_group_anyone_sub">預設關閉，只有你本人能觸發 Mika；開啟後其他人 @ 它也能聊天。</string>
+    <string name="channel_group_phone_others_title">允許他人控制手機執行任務</string>
+    <string name="channel_group_phone_others_sub">預設關閉（其他人僅限純聊天）。開啟後群內其他人 @ Mika 也能操作你的手機。</string>
+    <string name="channel_group_phone_warn_title">允許其他人控制你的手機？</string>
+    <string name="channel_group_phone_warn_body">開啟後，伺服器或群組中任何提及機器人的成員都能讓你的手機開啟應用、執行任務並查看結果。請僅於可信的私人小群開啟；遠端解鎖仍受獨立開關控制。</string>
+    <string name="channel_group_phone_warn_confirm">允許</string>
+    <string name="channel_group_setup_title">伺服器與群組設定步驟</string>
+</resources>

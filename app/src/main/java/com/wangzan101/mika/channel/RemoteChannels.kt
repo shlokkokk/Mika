@@ -18,6 +18,8 @@ interface ChannelRuntime {
     val remoteUnlock: Boolean get() = false
     /** 实际解锁时每次复核:当前绑定、开关、主人与线程都对得上才行。 */
     fun canUnlock(peer: ChannelPeer): Boolean = false
+    /** Whether phone automation and local tools are allowed for [peer] (false runs chat-only). */
+    fun allowsPhoneTasks(peer: ChannelPeer): Boolean = true
     /** 已绑定并打开时拉起保活服务;完全退出期间什么也不做。 */
     fun ensureRunning()
     /** 保活服务每次启动时调:已绑定、打开且没在退出就开始(或继续)监听并返回 true,否则返回 false 让服务停下。 */

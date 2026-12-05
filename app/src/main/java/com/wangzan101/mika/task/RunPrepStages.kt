@@ -201,11 +201,20 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
         Redactor.text("${persona.name} · v${persona.revision}")
     } else null
     val stepLimit = if (conditionCheck) null else FeatureFlags.get(service).taskStepLimit()
+    val chatOnly = channelPeer?.let {
+        (service.application as MikaApp).channels.runtimeFor(it.channelId)?.allowsPhoneTasks(it) == false
+    } ?: false
+    val restricted = conditionCheck || chatOnly
+    val capabilityFilter = when {
+        conditionCheck -> setOf("web", "sandbox")
+        chatOnly -> setOf("web")
+        else -> null
+    }
     val runSpec = RunSpec(RunId(key), goal, conversationId,
         priorTurns,
-        provenance, if (conditionCheck) setOf("web", "sandbox") else null, readOnly = conditionCheck,
+        provenance, capabilityFilter, readOnly = restricted,
         stepBudget = stepLimit, tokenBudget = tokenBudget, preauthorizedCallNumber = preauthorizedCallNumber,
         // 条件检查只读、不装小应用,限定只给写入的那一次
-        miniappScope = miniappScope.takeIf { !conditionCheck }, miniappFeed = miniappFeed.takeIf { !conditionCheck })
+        miniappScope = miniappScope.takeIf { !restricted }, miniappFeed = miniappFeed.takeIf { !restricted })
     return RunPrompt(userScreens, basePrompt, personaLabel, runSpec)
 }

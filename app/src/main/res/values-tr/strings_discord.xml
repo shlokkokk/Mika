@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">Uzaktan telefon görevleri</string>
     <string name="discord_supported">Destekleniyor</string>
     <string name="discord_footer">Tam gizlilik: yalnızca eşleştirilen Discord kullanıcı kimliğinizden gelen DM’ler kabul edilir; sunucu kanalları yok sayılır. Token Android Keystore ile şifrelenir ve yedeklere dahil edilmez.</string>
+    <string name="discord_group_step1_title">1. Sunucu izinlerini ayarlayın</string>
+    <string name="discord_group_step1_sub">Developer Portal → OAuth2 → URL Generator’da bot ve View Channels, Send Messages, Read Message History, Attach Files izinlerini seçin (özel sunucular için Administrator da olabilir).</string>
+    <string name="discord_group_step2_title">2. Botu sunucunuza ekleyin</string>
+    <string name="discord_group_step2_sub">Oluşturulan bağlantıyı açın (veya Discord’da Add App’e dokunun) ve sunucunuzu seçin.</string>
+    <string name="discord_group_step3_title">3. Kanalda @bot’u etiketleyin</string>
+    <string name="discord_group_step3_sub">Botun görebildiği bir kanalda @bot yazıp isteğinizi gönderin.</string>
+    <string name="discord_group_admin_warn">İpucu: Kendi özel sunucunuzda Administrator seçmek en sorunsuz yoldur ancak bota tam sunucu yetkisi verir — yalnızca size ait özel sunucularda kullanın.</string>
 </resources>

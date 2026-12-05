@@ -57,6 +57,7 @@ class DiscordGateway(
         gatewayUrl: String,
         rawToken: String,
         resume: ResumeState = ResumeState(),
+        includeGuilds: Boolean = false,
         onEvent: suspend (Event) -> Unit,
     ): ResumeState = withContext(Dispatchers.IO) {
         val token = DiscordApi.sanitizeToken(rawToken)
@@ -129,7 +130,7 @@ class DiscordGateway(
                         if (!sessionId.isNullOrBlank() && seq.get() != null) {
                             ws.send(buildResumePayload(token, sessionId!!, seq.get()!!))
                         } else {
-                            ws.send(buildIdentifyPayload(token))
+                            ws.send(buildIdentifyPayload(token, includeGuilds))
                         }
                     }
 
@@ -158,7 +159,7 @@ class DiscordGateway(
                         }
                         delay(1_500L)
                         if (!resumable) {
-                            ws.send(buildIdentifyPayload(token))
+                            ws.send(buildIdentifyPayload(token, includeGuilds))
                         } else {
                             ws.close(4000, "Invalid resumable session")
                             break
@@ -203,11 +204,11 @@ class DiscordGateway(
         ResumeState(sessionId, resumeUrl, seq.get())
     }
 
-    private fun buildIdentifyPayload(token: String): String = buildJsonObject {
+    private fun buildIdentifyPayload(token: String, includeGuilds: Boolean = false): String = buildJsonObject {
         put("op", OP_IDENTIFY)
         put("d", buildJsonObject {
             put("token", token)
-            put("intents", GATEWAY_INTENTS)
+            put("intents", if (includeGuilds) GATEWAY_INTENTS or INTENT_GUILD_MESSAGES else GATEWAY_INTENTS)
             put("properties", buildJsonObject {
                 put("os", "android")
                 put("browser", "mika")
@@ -250,5 +251,6 @@ class DiscordGateway(
          * 不必让用户去开发者后台打开它;申请没开的特权 intent 反而会被网关以 4014 断开。
          */
         const val GATEWAY_INTENTS = 1 shl 12
+        const val INTENT_GUILD_MESSAGES = 1 shl 9
     }
 }

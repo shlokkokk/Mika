@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">مهام الهاتف عن بُعد</string>
     <string name="discord_supported">مدعوم</string>
     <string name="discord_footer">خصوصية تامة: تُقبل فقط الرسائل الخاصة من معرّف Discord المقترن؛ وتُتجاهل قنوات الخادم. الرمز مشفّر عبر Android Keystore ومستبعد من النسخ الاحتياطي.</string>
+    <string name="discord_group_step1_title">1. اضبط أذونات الخادم</string>
+    <string name="discord_group_step1_sub">في Developer Portal ← OAuth2 ← URL Generator حدد bot و View Channels و Send Messages و Read Message History و Attach Files (أو Administrator للخادم الخاص).</string>
+    <string name="discord_group_step2_title">2. أضف البوت إلى خادمك</string>
+    <string name="discord_group_step2_sub">افتح الرابط المُنشأ (أو اضغط Add App في Discord) واختر خادمك.</string>
+    <string name="discord_group_step3_title">3. أشر إلى ‎@bot في قناة</string>
+    <string name="discord_group_step3_sub">اكتب ‎@bot متبوعاً بطلبك في أي قناة يستطيع البوت رؤيتها.</string>
+    <string name="discord_group_admin_warn">تنبيه: تحديد Administrator أسهل في خادمك الخاص لكنه يمنح البوت تحكماً كاملاً بالخادم، لذا استخدمه فقط في الخوادم الخاصة التي تملكها.</string>
 </resources>

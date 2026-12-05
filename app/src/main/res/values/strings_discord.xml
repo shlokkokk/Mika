@@ -76,4 +76,11 @@
     <string name="discord_cap_phone">Remote phone tasks</string>
     <string name="discord_supported">Supported</string>
     <string name="discord_footer">Strictly private: only DMs from your paired Discord user ID are accepted; server channels are ignored. Your bot token is encrypted with Android Keystore and excluded from backups.</string>
+    <string name="discord_group_step1_title">1. Set server permissions</string>
+    <string name="discord_group_step1_sub">In Developer Portal → OAuth2 → URL Generator, tick bot and select View Channels, Send Messages, Read Message History, and Attach Files (or Administrator for private servers).</string>
+    <string name="discord_group_step2_title">2. Add bot to your server</string>
+    <string name="discord_group_step2_sub">Open the generated link (or tap Add App in Discord) and choose your server.</string>
+    <string name="discord_group_step3_title">3. Mention @bot in a channel</string>
+    <string name="discord_group_step3_sub">Tag @mika followed by your request in any channel the bot can view.</string>
+    <string name="discord_group_admin_warn">Tip: Ticking Administrator gives the cleanest setup in your own private server, but gives the bot full server permissions — only use Administrator in private servers you control.</string>
 </resources>

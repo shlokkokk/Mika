@@ -1,5 +1,9 @@
 package com.wangzan101.mika.telegram
 
+import com.wangzan101.mika.channel.ChannelGroupPolicy
+import com.wangzan101.mika.channel.ChannelGroupPolicyStore
+import com.wangzan101.mika.channel.groupSenderId
+import com.wangzan101.mika.channel.isGroupPeer
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.workspace.AtomicFiles
@@ -71,8 +75,15 @@ class TelegramStore(
         account = value
     }
 
+    private val groupPolicyStore = ChannelGroupPolicyStore(File(dir, "group_policy.json"))
+
+    @Synchronized fun groupPolicy(): ChannelGroupPolicy = groupPolicyStore.read()
+
+    @Synchronized fun setGroupPolicy(policy: ChannelGroupPolicy) = groupPolicyStore.write(policy)
+
     @Synchronized fun clear() {
         setUnlockAllowed(false)
+        groupPolicyStore.clear()
         account = null
         state = TelegramState()
         credentials.delete()
@@ -139,9 +150,14 @@ class TelegramStore(
     @Synchronized fun accepts(peer: ChannelPeer, expectedAccount: TelegramAccount? = null): Boolean {
         val current = account ?: return false
         val ownerId = current.ownerUserId.toString()
-        return (expectedAccount == null || expectedAccount == current) && state.enabled &&
-            peer.channelId == TelegramChannel.ID && peer.peerId == ownerId &&
-            state.threads[ownerId] == peer.threadId
+        if ((expectedAccount != null && expectedAccount != current) || !state.enabled || peer.channelId != TelegramChannel.ID) {
+            return false
+        }
+        return if (peer.isGroupPeer()) {
+            groupPolicy().allowsGroupMessage(peer.groupSenderId() == ownerId)
+        } else {
+            peer.peerId == ownerId && state.threads[ownerId] == peer.threadId
+        }
     }
 
     @Synchronized fun hasMessage(messageId: String) =
