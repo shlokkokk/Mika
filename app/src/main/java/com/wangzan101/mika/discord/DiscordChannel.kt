@@ -72,8 +72,9 @@ class DiscordChannel(
                         sendText(account, peer, delivery.text, replyTo)
                     }
 
-                    is Delivery.Result -> {
-                        val body = delivery.text.trim()
+                    is Delivery.Result, is Delivery.Ask -> {
+                        val rawText = if (delivery is Delivery.Result) delivery.text else (delivery as Delivery.Ask).text
+                        val body = rawText.trim()
                         val placeholderId = acceptedPlaceholders.remove(peer.threadId)
                         val edited = placeholderId != null &&
                             body.isNotEmpty() &&
@@ -87,10 +88,9 @@ class DiscordChannel(
                                 false
                             }
                         if (!edited) {
-                            sendText(account, peer, delivery.text, replyTo)
+                            sendText(account, peer, rawText, replyTo)
                         }
                     }
-                    is Delivery.Ask -> sendText(account, peer, delivery.text, replyTo)
                     is Delivery.Notice -> {
                         val sentId = sendText(account, peer, delivery.text, replyTo)
                         if (delivery.id.startsWith("accepted:") && sentId != null) {

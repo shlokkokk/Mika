@@ -70,8 +70,9 @@ class SlackChannel(
                         api.uploadImage(account.botToken, peer.threadId, bytes, fileName)
                     }
 
-                    is Delivery.Result -> {
-                        val body = delivery.text.trim()
+                    is Delivery.Result, is Delivery.Ask -> {
+                        val rawText = if (delivery is Delivery.Result) delivery.text else (delivery as Delivery.Ask).text
+                        val body = rawText.trim()
                         val placeholderTs = acceptedPlaceholders.remove(peer.threadId)
                         val edited = placeholderTs != null &&
                             body.isNotEmpty() &&
@@ -85,10 +86,9 @@ class SlackChannel(
                                 false
                             }
                         if (!edited) {
-                            sendText(account, peer, delivery.text, threadTs)
+                            sendText(account, peer, rawText, threadTs)
                         }
                     }
-                    is Delivery.Ask -> sendText(account, peer, delivery.text, threadTs)
                     is Delivery.Progress -> sendText(account, peer, delivery.text, threadTs)
                     is Delivery.Notice -> {
                         val sentTs = sendText(account, peer, delivery.text, threadTs)

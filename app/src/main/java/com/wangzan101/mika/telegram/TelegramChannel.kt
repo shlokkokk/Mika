@@ -72,7 +72,7 @@ class TelegramChannel(
                 if (delivery is Delivery.Progress) {
                     runCatching { api.sendChatAction(account.botToken, account.ownerChatId, "typing") }
                 }
-                if (delivery is Delivery.Result) {
+                if (delivery is Delivery.Result || delivery is Delivery.Ask) {
                     val placeholderId = acceptedPlaceholders.remove(peer.threadId)
                     val edited = placeholderId != null &&
                         text.isNotBlank() &&
