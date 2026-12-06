@@ -80,9 +80,11 @@ object ChannelGroupMentions {
      */
     fun extractUserIdMention(text: String, botUserId: String?): String? {
         val id = botUserId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val regex = Regex("<@!?${Regex.escape(id)}>")
-        if (!regex.containsMatchIn(text)) return null
-        return regex.replace(text, " ").replace(Regex("\\s+"), " ").trim().takeIf { it.isNotEmpty() }
+        val plainTag = "<@$id>"
+        val nickTag = "<@!$id>"
+        if (!text.contains(plainTag) && !text.contains(nickTag)) return null
+        return collapseWhitespace(text.replace(plainTag, " ").replace(nickTag, " "))
+            .takeIf { it.isNotEmpty() }
     }
 
     /**
@@ -92,14 +94,54 @@ object ChannelGroupMentions {
     fun extractTelegramGroupText(text: String, botUsername: String?, isReplyToBot: Boolean): String? {
         val username = botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotEmpty() }
         if (username != null) {
-            val regex = Regex("(?<![A-Za-z0-9_])@${Regex.escape(username)}(?![A-Za-z0-9_])", RegexOption.IGNORE_CASE)
-            if (regex.containsMatchIn(text)) {
-                return regex.replace(text, " ").replace(Regex("\\s+"), " ").trim().takeIf { it.isNotEmpty() }
+            val target = "@$username"
+            var pos = 0
+            var matched = false
+            val out = StringBuilder(text.length)
+            while (pos < text.length) {
+                val idx = text.indexOf(target, startIndex = pos, ignoreCase = true)
+                if (idx < 0) {
+                    out.append(text, pos, text.length)
+                    break
+                }
+                val end = idx + target.length
+                val beforeOk = idx == 0 || !isIdentChar(text[idx - 1])
+                val afterOk = end == text.length || !isIdentChar(text[end])
+                if (beforeOk && afterOk) {
+                    matched = true
+                    out.append(text, pos, idx)
+                    out.append(' ')
+                    pos = end
+                } else {
+                    out.append(text, pos, idx + 1)
+                    pos = idx + 1
+                }
+            }
+            if (matched) {
+                return collapseWhitespace(out.toString()).takeIf { it.isNotEmpty() }
             }
         }
         if (isReplyToBot) {
             return text.trim().takeIf { it.isNotEmpty() }
         }
         return null
+    }
+
+    private fun isIdentChar(c: Char): Boolean =
+        c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' || c == '_'
+
+    private fun collapseWhitespace(raw: String): String = buildString(raw.length) {
+        var inSpace = false
+        for (c in raw.trim()) {
+            if (c.isWhitespace()) {
+                if (!inSpace) {
+                    append(' ')
+                    inSpace = true
+                }
+            } else {
+                append(c)
+                inSpace = false
+            }
+        }
     }
 }
