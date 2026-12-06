@@ -174,7 +174,6 @@ class SlackStoreAndChannelTest {
         assertEquals(2, h.received.size)
     }
 
-<<<<<<< HEAD
     @Test fun stagedImageSurvivesRestartBeforeDownload() = runTest {
         val dir = tmp.newFolder()
         val store = SlackStore(dir, passthroughCipher).apply { saveAccount(sampleAccount()) }

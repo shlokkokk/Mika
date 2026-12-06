@@ -148,5 +148,17 @@ class TelegramStoreAndChannelTest {
         val fallbackReq = server.takeRequest()
         assertTrue(fallbackReq.path!!.endsWith("/sendMessage"))
         assertTrue(fallbackReq.body.readUtf8().contains("Fallback reply"))
+
+        // Delivery.Ask also edits the placeholder in place
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":104,"chat":{"id":777,"type":"private"}}}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":104,"chat":{"id":777,"type":"private"}}}"""))
+
+        assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Notice("accepted:run-3", peer.threadId, "Mika is thinking…")))
+        assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Ask("a1", peer.threadId, "ask-1", Delivery.Ask.Kind.Input, "Which one?")))
+
+        assertTrue(server.takeRequest().path!!.endsWith("/sendMessage"))
+        val askEditReq = server.takeRequest()
+        assertTrue(askEditReq.path!!.endsWith("/editMessageText"))
+        assertTrue(askEditReq.body.readUtf8().contains("Which one?"))
     }
 }
