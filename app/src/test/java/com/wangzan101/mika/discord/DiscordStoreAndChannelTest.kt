@@ -9,6 +9,7 @@ import com.wangzan101.mika.core.run.ChannelInput
 import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
+import com.wangzan101.mika.core.run.RunDeliveryIds
 import com.wangzan101.mika.core.run.SendOutcome
 import com.wangzan101.mika.settings.KeyCipher
 import kotlinx.coroutines.test.runTest
@@ -172,7 +173,7 @@ class DiscordStoreAndChannelTest {
         assertEquals(2, h.received.size)
     }
 
-    @Test fun acceptedPlaceholderIsEditedInPlaceAndFallsBackOnError() = runTest {
+    @Test fun resultGoesOutAsNewMessageAndDeletesItsRunsPlaceholder() = runTest {
         val server = MockWebServer()
         server.start()
         try {
@@ -181,28 +182,22 @@ class DiscordStoreAndChannelTest {
                 DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/')),
                 store, images(false), { 1024L }, { "images failed" },
             )
-            server.enqueue(MockResponse().setBody("""{"id":"m_think","channel_id":"dm1","content":"Mika is thinking…"}"""))
-            server.enqueue(MockResponse().setBody("""{"id":"m_think","channel_id":"dm1","content":"All done"}"""))
+            server.enqueue(MockResponse().setBody("""{"id":"m1","channel_id":"dm1"}"""))
+            server.enqueue(MockResponse().setBody("""{"id":"m2","channel_id":"dm1"}"""))
+            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, "Mika is thinking…"))
+            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, "Mika is thinking…"))
+            server.takeRequest(); server.takeRequest()
 
-            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Notice("accepted:run-1", peer.threadId, "Mika is thinking…")))
-            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result("r1", peer.threadId, "All done")))
+            server.enqueue(MockResponse().setBody("""{"id":"m3","channel_id":"dm1"}"""))
+            server.enqueue(MockResponse().setResponseCode(204))
+            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result(RunDeliveryIds.result("run-1"), peer.threadId, "All done")))
 
-            assertEquals("POST", server.takeRequest().method)
-            val patchReq = server.takeRequest()
-            assertEquals("PATCH", patchReq.method)
-            assertEquals("/api/v10/channels/dm1/messages/m_think", patchReq.path)
-
-            // Fallback to POST when PATCH fails
-            server.enqueue(MockResponse().setBody("""{"id":"m_think2","channel_id":"dm1","content":"Mika is thinking…"}"""))
-            server.enqueue(MockResponse().setResponseCode(404).setBody("""{"message":"Unknown Message"}"""))
-            server.enqueue(MockResponse().setBody("""{"id":"m_fallback","channel_id":"dm1","content":"Fallback"}"""))
-
-            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Notice("accepted:run-2", peer.threadId, "Mika is thinking…")))
-            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result("r2", peer.threadId, "Fallback")))
-
-            assertEquals("POST", server.takeRequest().method)
-            assertEquals("PATCH", server.takeRequest().method)
-            assertEquals("POST", server.takeRequest().method)
+            val result = server.takeRequest()
+            assertEquals("POST", result.method)
+            assertTrue(result.body.readUtf8().contains("All done"))
+            val delete = server.takeRequest()
+            assertEquals("DELETE", delete.method)
+            assertEquals("/api/v10/channels/dm1/messages/m1", delete.path)
         } finally {
             server.shutdown()
         }

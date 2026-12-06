@@ -140,7 +140,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         } else null,
         skills = catalog,
         memory = memory,
-        interaction = service.interaction(conversationId, channelPeer),
+        interaction = service.interaction(conversationId, channelPeer, key),
         profileSnapshot = profileSnapshot,
         streamReplies = true,
         stages = chipStages.takeIf { Build.VERSION.SDK_INT >= 36 && provenance.origin == RunOrigin.Ui },

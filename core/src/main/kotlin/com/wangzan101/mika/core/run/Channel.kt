@@ -30,6 +30,32 @@ sealed interface Delivery {
     data class Notice(override val id: String, override val threadId: String, val text: String) : Delivery
 }
 
+/**
+ * 属于某个任务的送达编号:登记确认 `accepted:<任务>`、结果 `result:<任务>`(条件没满足时 `condition:<任务>`)、
+ * 渠道里的提问 `ask:<任务>:<编号>`。渠道据此把同一任务的几条消息对上,不按对话猜。
+ */
+object RunDeliveryIds {
+    fun accepted(runKey: String) = "accepted:$runKey"
+    fun result(runKey: String) = "result:$runKey"
+    fun condition(runKey: String) = "condition:$runKey"
+    fun ask(runKey: String, id: String) = "ask:$runKey:$id"
+
+    /** 这条送达所属任务的编号;不属于某个任务(或编号不是上面的样子)时为 null。 */
+    fun runKey(delivery: Delivery): String? {
+        val prefixes = when (delivery) {
+            is Delivery.Notice -> listOf("accepted:")
+            is Delivery.Result -> listOf("result:", "condition:")
+            is Delivery.Ask -> listOf("ask:")
+            is Delivery.Image, is Delivery.Progress -> return null
+        }
+        val prefix = prefixes.firstOrNull { delivery.id.startsWith(it) } ?: return null
+        return delivery.id.removePrefix(prefix).substringBefore(':').ifEmpty { null }
+    }
+
+    /** 登记确认(任务的「正在思考」占位)。 */
+    fun isAccepted(delivery: Delivery) = delivery is Delivery.Notice && runKey(delivery) != null
+}
+
 sealed interface ChannelInput {
     val peer: ChannelPeer
     data class Text(

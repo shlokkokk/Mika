@@ -18,6 +18,7 @@ import com.wangzan101.mika.core.trigger.ConditionOutcome
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Channel
 import com.wangzan101.mika.core.run.DeliveryState
+import com.wangzan101.mika.core.run.RunDeliveryIds
 import com.wangzan101.mika.core.run.RunId
 import com.wangzan101.mika.core.run.RunProvenance
 import com.wangzan101.mika.core.run.RunOrigin
@@ -310,7 +311,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
             if (outcome is ConditionOutcome.Error) {
                 val failure = TaskState.Failed(tr(R.string.task_check_unfinished, outcome.reason), FailKind.Environment)
                 recordTurn(store, run, failure, run.runId.value, audios = run.audios.value, videos = run.videos.value)
-                runCatching { notifyResult(run, prepareResult(run, failure, "condition:${run.key}")) }
+                runCatching { notifyResult(run, prepareResult(run, failure, RunDeliveryIds.condition(run.key))) }
                     .onFailure { Log.w(TAG, "condition failure notification failed", it) }
             }
             center.markDelivered(run)
@@ -322,7 +323,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
             onRunEnded(run, store)
             return@launch
         }
-        val deliveryId = "result:${run.key}"
+        val deliveryId = RunDeliveryIds.result(run.key)
         run.clearTakeoverStage()
         synchronized(notifyLock) { getSystemService(NotificationManager::class.java).cancel(id(ID_ATTENTION, run)) }
         // 先发结果通知,再在后台学(提取记忆、记技能结果、起草技能);用进程级作用域,服务退出也做完

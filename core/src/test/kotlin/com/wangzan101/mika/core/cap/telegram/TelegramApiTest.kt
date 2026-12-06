@@ -99,19 +99,17 @@ class TelegramApiTest {
     }
 
     @Test
-    fun `sendMessage returns first message id and editMessageText updates it`() = runBlocking {
+    fun `sendMessage returns first message id and deleteMessage removes it`() = runBlocking {
         server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":77,"chat":{"id":99,"type":"private"}}}"""))
-        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":77,"chat":{"id":99,"type":"private"}}}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":true}"""))
 
         val sentId = api.sendMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, "Mika is thinking…")
         assertEquals(77L, sentId)
 
-        api.editMessageText("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, 77L, "Final reply")
+        api.deleteMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, 77L)
         server.takeRequest()
-        val editReq = server.takeRequest()
-        assertEquals("/bot123456:ABCdefGHIjklMNOpqrsTUVwxyz/editMessageText", editReq.path)
-        val body = editReq.body.readUtf8()
-        assertTrue(body.contains("\"message_id\":77"))
-        assertTrue(body.contains("Final reply"))
+        val req = server.takeRequest()
+        assertEquals("/bot123456:ABCdefGHIjklMNOpqrsTUVwxyz/deleteMessage", req.path)
+        assertTrue(req.body.readUtf8().contains("\"message_id\":77"))
     }
 }

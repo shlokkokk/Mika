@@ -2,6 +2,7 @@ package com.wangzan101.mika.discord
 
 import android.util.Log
 import com.wangzan101.mika.channel.ChannelInbox
+import com.wangzan101.mika.channel.ChannelPlaceholders
 import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.discord.DiscordApi
@@ -15,7 +16,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Discord 机器人私信渠道:只收主人在私信里发的消息。收件规则(提问编号、停止、图片收不下来)
@@ -35,7 +35,7 @@ class DiscordChannel(
     override val supportsImages: Boolean = true
     override val confirms: Boolean = false
     @Volatile private var sink: ChannelInputSink? = null
-    private val acceptedPlaceholders = ConcurrentHashMap<String, String>()
+    private val placeholders = ChannelPlaceholders<String>()
     private val inbox = ChannelInbox(ID, activeAsk) { peer, notice ->
         reportImageFailure?.invoke(peer, notice) ?: send(peer, notice)
     }
@@ -72,32 +72,11 @@ class DiscordChannel(
                         sendText(account, peer, delivery.text, replyTo)
                     }
 
-                    is Delivery.Result, is Delivery.Ask -> {
-                        val rawText = if (delivery is Delivery.Result) delivery.text else (delivery as Delivery.Ask).text
-                        val body = rawText.trim()
-                        val placeholderId = acceptedPlaceholders.remove(peer.threadId)
-                        val edited = placeholderId != null &&
-                            body.isNotEmpty() &&
-                            body.length <= DiscordApi.MAX_MESSAGE_CHARS &&
-                            try {
-                                api.editMessage(account.botToken, peer.threadId, placeholderId, body)
-                                true
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (_: Exception) {
-                                false
-                            }
-                        if (!edited) {
-                            sendText(account, peer, rawText, replyTo)
-                        }
-                    }
-                    is Delivery.Notice -> {
-                        val sentId = sendText(account, peer, delivery.text, replyTo)
-                        if (delivery.id.startsWith("accepted:") && sentId != null) {
-                            acceptedPlaceholders[peer.threadId] = sentId
-                        }
-                    }
+                    is Delivery.Result -> sendText(account, peer, delivery.text, replyTo)
+                    is Delivery.Ask -> sendText(account, peer, delivery.text, replyTo)
+                    is Delivery.Notice -> placeholders.sent(delivery, sendText(account, peer, delivery.text, replyTo))
                 }
+                placeholders.retire(delivery) { api.deleteMessage(account.botToken, peer.threadId, it) }
                 SendOutcome.Delivered
             } catch (e: CancellationException) {
                 throw e

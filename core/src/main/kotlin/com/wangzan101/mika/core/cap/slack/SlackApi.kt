@@ -127,19 +127,13 @@ class SlackApi(
         firstTs
     }
 
-    suspend fun updateMessage(
-        rawBotToken: String,
-        channelId: String,
-        ts: String,
-        text: String,
-    ): Unit = withContext(Dispatchers.IO) {
+    suspend fun deleteMessage(rawBotToken: String, channelId: String, ts: String): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawBotToken)
         val payload = buildJsonObject {
             put("channel", channelId)
             put("ts", ts)
-            put("text", text.take(MAX_MESSAGE_CHARS))
         }.toString()
-        postJson("$baseUrl/chat.update", token, payload)
+        postJson("$baseUrl/chat.delete", token, payload)
     }
 
     suspend fun uploadImage(

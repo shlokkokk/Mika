@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="notif_channel_prepare">백그라운드 준비</string>
     <string name="notif_preparing">Mika가 준비 중이에요</string>

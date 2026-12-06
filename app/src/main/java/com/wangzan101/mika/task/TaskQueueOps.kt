@@ -10,6 +10,7 @@ import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Channel
 import com.wangzan101.mika.core.run.Delivery
+import com.wangzan101.mika.core.run.RunDeliveryIds
 import com.wangzan101.mika.core.run.SendOutcome
 import com.wangzan101.mika.settings.FeatureFlags
 import kotlinx.coroutines.CoroutineStart
@@ -124,7 +125,7 @@ internal fun TaskService.acceptChannel(run: TaskRun) {
     val peer = run.channelPeer ?: return
     scope.launch(start = CoroutineStart.UNDISPATCHED) {
         outbox.deliver(channelFor(peer), peer,
-            Delivery.Notice("accepted:${run.key}", peer.threadId, tr(R.string.channel_task_accepted)))
+            Delivery.Notice(RunDeliveryIds.accepted(run.key), peer.threadId, tr(R.string.channel_task_accepted)))
     }
 }
 

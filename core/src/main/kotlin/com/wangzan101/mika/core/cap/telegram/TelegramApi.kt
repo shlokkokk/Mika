@@ -135,10 +135,9 @@ private data class SendMessageRequest(
 )
 
 @Serializable
-private data class EditMessageTextRequest(
+private data class DeleteMessageRequest(
     @SerialName("chat_id") val chatId: Long,
     @SerialName("message_id") val messageId: Long,
-    val text: String,
 )
 
 @Serializable
@@ -227,18 +226,12 @@ class TelegramApi(
         return firstMessageId
     }
 
-    suspend fun editMessageText(botToken: String, chatId: Long, messageId: Long, text: String) {
-        val payload = json.encodeToString(
-            EditMessageTextRequest.serializer(),
-            EditMessageTextRequest(chatId, messageId, text),
-        )
-        val body = executePostJson(botToken, "editMessageText", payload)
-        val env = json.decodeFromString(
-            TelegramEnvelope.serializer(TelegramMessage.serializer()),
-            body,
-        )
+    suspend fun deleteMessage(botToken: String, chatId: Long, messageId: Long) {
+        val payload = json.encodeToString(DeleteMessageRequest.serializer(), DeleteMessageRequest(chatId, messageId))
+        val body = executePostJson(botToken, "deleteMessage", payload)
+        val env = json.decodeFromString(TelegramEnvelope.serializer(Boolean.serializer()), body)
         if (!env.ok) {
-            throw TelegramApiException(env.errorCode ?: -1, env.description ?: "Telegram editMessageText failed")
+            throw TelegramApiException(env.errorCode ?: -1, env.description ?: "Telegram deleteMessage failed")
         }
     }
 

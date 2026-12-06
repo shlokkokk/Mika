@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="notif_channel_prepare">Фоновая настройка</string>
     <string name="notif_preparing">Mika готовится к работе</string>

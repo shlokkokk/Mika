@@ -221,22 +221,14 @@ class DiscordApi(
         firstMessageId
     }
 
-    suspend fun editMessage(
-        rawToken: String,
-        channelId: String,
-        messageId: String,
-        text: String,
-    ): Unit = withContext(Dispatchers.IO) {
+    suspend fun deleteMessage(rawToken: String, channelId: String, messageId: String): Unit = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
-        val payload = buildJsonObject {
-            put("content", text.take(MAX_MESSAGE_CHARS))
-        }.toString()
         executeJsonWithRateLimit(
             Request.Builder()
                 .url("$baseUrl/channels/$channelId/messages/$messageId")
                 .header("Authorization", "Bot $token")
                 .header("User-Agent", USER_AGENT)
-                .patch(payload.toRequestBody(jsonMedia))
+                .delete()
                 .build(),
         )
     }

@@ -2,6 +2,7 @@ package com.wangzan101.mika.telegram
 
 import android.util.Log
 import com.wangzan101.mika.channel.ChannelInbox
+import com.wangzan101.mika.channel.ChannelPlaceholders
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
@@ -19,7 +20,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Telegram Bot API channel adapter implementing [Channel]. Enforces strict private-chat
@@ -40,7 +40,7 @@ class TelegramChannel(
     override val supportsImages = true
     @Volatile private var sink: ChannelInputSink? = null
     private val pollLock = Mutex()
-    private val acceptedPlaceholders = ConcurrentHashMap<String, Long>()
+    private val placeholders = ChannelPlaceholders<Long>()
     private val inbox = ChannelInbox(ID, activeAsk) { peer, notice ->
         reportImageFailure?.invoke(peer, notice) ?: send(peer, notice)
     }
@@ -72,28 +72,9 @@ class TelegramChannel(
                 if (delivery is Delivery.Progress) {
                     runCatching { api.sendChatAction(account.botToken, account.ownerChatId, "typing") }
                 }
-                if (delivery is Delivery.Result || delivery is Delivery.Ask) {
-                    val placeholderId = acceptedPlaceholders.remove(peer.threadId)
-                    val edited = placeholderId != null &&
-                        text.isNotBlank() &&
-                        text.length <= TelegramApi.MAX_MESSAGE_CHARS &&
-                        try {
-                            api.editMessageText(account.botToken, account.ownerChatId, placeholderId, text)
-                            true
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            false
-                        }
-                    if (!edited) {
-                        api.sendMessage(account.botToken, account.ownerChatId, text)
-                    }
-                } else {
-                    val sentId = api.sendMessage(account.botToken, account.ownerChatId, text)
-                    if (delivery is Delivery.Notice && delivery.id.startsWith("accepted:") && sentId != null) {
-                        acceptedPlaceholders[peer.threadId] = sentId
-                    }
-                }
+                val sentId = api.sendMessage(account.botToken, account.ownerChatId, text)
+                placeholders.sent(delivery, sentId)
+                placeholders.retire(delivery) { api.deleteMessage(account.botToken, account.ownerChatId, it) }
                 SendOutcome.Delivered
             } catch (e: CancellationException) {
                 throw e

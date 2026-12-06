@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="notif_channel_prepare">Thiết lập nền</string>
     <string name="notif_preparing">Mika đang chuẩn bị</string>
