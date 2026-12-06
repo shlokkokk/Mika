@@ -444,7 +444,7 @@ handle_obstacle #1a00c1e71b3c
 phone_observe #7f08ffaddb70
 phone_list_elements #882ee52750e8
 phone_screenshot #0c4d626da2f6
-phone_tap #3ac6fe34c137
+phone_tap #9f8a25255402
 phone_scroll #967be325c8da
 phone_swipe #1414183e8db3
 phone_type_text #c862584c1212

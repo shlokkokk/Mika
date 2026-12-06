@@ -513,7 +513,7 @@ handle_obstacle #31695598de59
 phone_observe #7f08ffaddb70
 phone_list_elements #882ee52750e8
 phone_screenshot #0c4d626da2f6
-phone_tap #3ac6fe34c137
+phone_tap #9f8a25255402
 phone_scroll #967be325c8da
 phone_swipe #1414183e8db3
 phone_type_text #c862584c1212
@@ -547,7 +547,7 @@ phone_calendar_bulk_insert #ae1734f60217
 web_observe #f143964e72d8
 web_list_elements #1dbb87dad0e8
 web_screenshot #74284da40819
-web_tap #a9046df3f2ce
+web_tap #35bb0a3c01e2
 web_scroll #76e32ddd38c2
 web_swipe #5208b3e54b7d
 web_type_text #86998cbc7a89

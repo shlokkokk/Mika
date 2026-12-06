@@ -237,6 +237,7 @@
     <string name="mcp_manage_reauthorize">重新登入</string>
     <string name="mcp_manage_replace">更換憑證</string>
     <string name="mcp_manage_replace_hint">留空表示保留目前值。</string>
+    <string name="mcp_manage_replace_single_hint">輸入新憑證以替換目前值。</string>
     <string name="mcp_manage_edit">編輯詳細資料</string>
     <string name="mcp_manage_delete_note">刪除會從 Mika 移除該伺服器及其儲存的憑證,但不會撤銷你在該服務官網授予的存取權限。</string>
     <string name="mcp_custom_headers">請求標頭</string>

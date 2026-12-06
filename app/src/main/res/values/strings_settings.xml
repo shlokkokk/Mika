@@ -254,6 +254,7 @@
     <string name="mcp_manage_reauthorize">Sign in again</string>
     <string name="mcp_manage_replace">Replace credentials</string>
     <string name="mcp_manage_replace_hint">Leave a field blank to keep the current value.</string>
+    <string name="mcp_manage_replace_single_hint">Enter a new credential to replace the current value.</string>
     <string name="mcp_manage_edit">Edit details</string>
     <string name="mcp_manage_delete_note">Deleting removes this server and its saved credentials from Mika. It does not revoke access you granted on the service\'s own site.</string>
     <string name="mcp_custom_headers">Request headers</string>

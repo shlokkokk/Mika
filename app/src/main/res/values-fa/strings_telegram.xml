@@ -1,6 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="telegram_title">Telegram</string>
-    <string name="telegram_intro">با ربات شخصی خود بدون نیاز به سرور واسط، از طریق گفت‌وگوی خصوصی Telegram به Mika پیام دهید.</string>
+    <string name="telegram_intro">با ربات خصوصی خودتان از Telegram در هر دستگاهی با Mika گفتگو کنید. هیچ پیامی از سرور مشترک عبور نمی‌کند.</string>
 
     <string name="telegram_status_connected">متصل</string>
     <string name="telegram_status_connecting">در حال اتصال</string>
@@ -21,22 +22,22 @@
     <string name="telegram_setup_guide_label">راه‌اندازی سریع</string>
     <string name="telegram_setup_guide_note">هر کاربر ربات خصوصی خود را اجرا می‌کند تا پیام‌ها هرگز از سرور مشترک عبور نکنند.</string>
     <string name="telegram_step1_title">1. ساخت ربات با @BotFather</string>
-    <string name="telegram_step1_sub">@BotFather را در Telegram باز کنید، /newbot بفرستید و دو مرحله را کامل کنید</string>
+    <string name="telegram_step1_sub">باز کردن را بزنید (‎/newbot خودکار کپی می‌شود)، آن را به ‎@BotFather بفرستید، یک نام و سپس یک نام کاربری یکتا با پایان ‎_bot (مثلاً my_mika_bot) انتخاب کنید.</string>
     <string name="telegram_open_botfather">باز کردن</string>
     <string name="telegram_step2_title">2. کپی توکن HTTP API</string>
-    <string name="telegram_step2_sub">پایین جای‌گذاری کنید و بررسی و اتصال را بزنید تا با یک لمس یا QR متصل شود</string>
+    <string name="telegram_step2_sub">توکن API که ‎@BotFather می‌فرستد را کپی و پایین جای‌گذاری کنید و «تأیید و جفت‌سازی» را بزنید.</string>
 
     <string name="telegram_token_label">توکن ربات</string>
     <string name="telegram_bot_token">توکن API</string>
     <string name="telegram_paste">جای‌گذاری</string>
-    <string name="telegram_token_privacy_note">توکن ربات روی دستگاه با Android Keystore رمزنگاری شده و فقط مستقیم به api.telegram.org ارسال می‌شود.</string>
+    <string name="telegram_token_privacy_note">به‌صورت امن در گوشی شما ذخیره می‌شود و فقط مستقیماً به Telegram ارسال می‌گردد.</string>
     <string name="telegram_verify_and_pair">بررسی و اتصال</string>
     <string name="telegram_verifying">در حال بررسی ربات…</string>
     <string name="telegram_token_invalid">این شبیه یک توکن معتبر ربات Telegram نیست (فرمت مورد انتظار: 123456789:ABC…)</string>
     <string name="telegram_verify_failed">بررسی توکن ربات ممکن نشد. شبکه و توکن را بررسی کنید.</string>
 
     <string name="telegram_pair_step2_label">اتصال حساب Telegram</string>
-    <string name="telegram_pair_qr_hint">باز کردن در Telegram را بزنید (یا این کد QR را از دستگاه دیگر اسکن کنید) و Start را فشار دهید.</string>
+    <string name="telegram_pair_qr_hint">پایین «باز کردن در Telegram» را بزنید (یا با دستگاه دیگر QR را اسکن کنید) و Start را بزنید تا ربات فقط به حساب شما قفل شود.</string>
     <string name="telegram_open_in_telegram">باز کردن در Telegram</string>
     <string name="telegram_copy_pair_link">کپی لینک</string>
     <string name="telegram_pair_failed">اتصال ناموفق بود یا زمان تمام شد. دوباره تلاش کنید.</string>
@@ -45,7 +46,7 @@
     <string name="telegram_connection">اتصال</string>
     <string name="telegram_receive">دریافت پیام‌های Telegram</string>
     <string name="telegram_allow_unlock">اجازه بازگشایی قفل از راه دور</string>
-    <string name="telegram_allow_unlock_sub">به‌طور پیش‌فرض خاموش است. به کارهای گفت‌وگوی خصوصی Telegram اجازه می‌دهد با اطلاعات ذخیره‌شده صفحه را روشن و باز کنند.</string>
+    <string name="telegram_allow_unlock_sub">به‌طور پیش‌فرض خاموش است. اگر هنگام پیام در Telegram صفحه گوشی قفل باشد، به Mika اجازه می‌دهد با پین یا رمز ذخیره‌شده صفحه را باز کند.</string>
     <string name="telegram_allow_unlock_foot">پیش از روشن کردن بازگشایی از راه دور، یک PIN یا رمز قفل صفحه در %1$s › %2$s › %3$s ذخیره کنید.</string>
     <string name="telegram_bot_label">ربات</string>
     <string name="telegram_owner_label">مالک متصل</string>
@@ -63,7 +64,7 @@
     <string name="telegram_cap_images">ارسال و دریافت تصویر</string>
     <string name="telegram_cap_long_replies">تقسیم خودکار پاسخ‌های طولانی (بیش از 4096 نویسه)</string>
     <string name="telegram_cap_phone">خودکارسازی گوشی و بازگشایی از راه دور</string>
-    <string name="telegram_footer">فقط پیام‌های خصوصی یک‌به‌یک از شناسه کاربری متصل‌شده پذیرفته می‌شوند؛ گروه‌ها و سایر کاربران نادیده گرفته می‌شوند.</string>
+    <string name="telegram_footer">فقط گفتگوی خصوصی دونفره: فقط حساب Telegram جفت‌شده شما می‌تواند با Mika گفتگو کند؛ گروه‌ها و دیگران نادیده گرفته می‌شوند.</string>
 
     <string name="telegram_notif_title">Mika Telegram فعال است</string>
     <string name="telegram_notif_body">در حال گوش دادن به دستورهای خصوصی حساب Telegram متصل</string>

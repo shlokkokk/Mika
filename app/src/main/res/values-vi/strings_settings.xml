@@ -237,6 +237,7 @@
     <string name="mcp_manage_reauthorize">Đăng nhập lại</string>
     <string name="mcp_manage_replace">Thay thế thông tin xác thực</string>
     <string name="mcp_manage_replace_hint">Để trống một trường để giữ giá trị hiện tại.</string>
+    <string name="mcp_manage_replace_single_hint">Nhập thông tin xác thực mới để thay thế giá trị hiện tại.</string>
     <string name="mcp_manage_edit">Sửa chi tiết</string>
     <string name="mcp_manage_delete_note">Xóa sẽ loại bỏ máy chủ này và thông tin xác thực đã lưu của nó khỏi Mika. Nó không thu hồi quyền truy cập bạn đã cấp trên trang web riêng của dịch vụ.</string>
     <string name="mcp_custom_headers">Tiêu đề yêu cầu</string>

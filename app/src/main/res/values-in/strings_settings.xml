@@ -237,6 +237,7 @@
     <string name="mcp_manage_reauthorize">Masuk lagi</string>
     <string name="mcp_manage_replace">Ganti kredensial</string>
     <string name="mcp_manage_replace_hint">Biarkan kolom kosong untuk mempertahankan nilai saat ini.</string>
+    <string name="mcp_manage_replace_single_hint">Masukkan kredensial baru untuk mengganti nilai saat ini.</string>
     <string name="mcp_manage_edit">Edit detail</string>
     <string name="mcp_manage_delete_note">Menghapus akan menghapus server ini dan kredensial tersimpannya dari Mika. Ini tidak mencabut akses yang Anda berikan di situs resmi layanan.</string>
     <string name="mcp_custom_headers">Header permintaan</string>

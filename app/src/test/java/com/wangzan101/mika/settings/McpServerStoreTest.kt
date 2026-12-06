@@ -656,4 +656,45 @@ class McpServerStoreTest {
         assertEquals(null, s.oauthTokens(old.id))
         assertEquals(1, s.servers.value.size)
     }
+
+    @Test fun removeClearsHealth() = runBlocking {
+        val server = MockWebServer().also { it.start() }
+        try {
+            scriptTools(server, "search")
+            val s = store()
+            val added = s.add("demo", "https://localhost/mcp").getOrThrow()
+            val config = added.copy(url = server.url("/mcp").newBuilder().host("127.0.0.1").build().toString(), allowLocalHttp = true)
+            s.update(config).getOrThrow()
+            s.test(config).getOrThrow()
+            assertTrue(s.health.value.containsKey(config.id))
+
+            s.remove(config.id)
+            assertFalse(s.health.value.containsKey(config.id))
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test fun updateConnectionFieldClearsStaleHealth() = runBlocking {
+        val server = MockWebServer().also { it.start() }
+        try {
+            scriptTools(server, "search")
+            val s = store()
+            val added = s.add("demo", "https://localhost/mcp").getOrThrow()
+            val config = added.copy(url = server.url("/mcp").newBuilder().host("127.0.0.1").build().toString(), allowLocalHttp = true)
+            s.update(config).getOrThrow()
+            s.test(config).getOrThrow()
+            assertTrue(s.health.value.containsKey(config.id))
+
+            // Changing display name only preserves cached health.
+            s.update(config.copy(name = "Demo Renamed")).getOrThrow()
+            assertTrue(s.health.value.containsKey(config.id))
+
+            // Changing URL invalidates stale health.
+            s.update(config.copy(name = "Demo Renamed", url = "https://other.example/mcp")).getOrThrow()
+            assertFalse(s.health.value.containsKey(config.id))
+        } finally {
+            server.shutdown()
+        }
+    }
 }

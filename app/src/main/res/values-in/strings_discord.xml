@@ -2,7 +2,7 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">Kendalikan Mika lewat DM Discord pribadi dengan bot sendiri</string>
-    <string name="discord_intro">Hubungkan bot Discord pribadi Anda untuk mengirim tugas dan gambar ke Mika lewat DM pribadi tanpa server perantara.</string>
+    <string name="discord_intro">Ngobrol dengan Mika lewat DM pribadi Discord pakai bot milik Anda sendiri. Tidak ada yang lewat server bersama.</string>
     <string name="discord_entry_unbound">Belum terhubung</string>
     <string name="discord_entry_paused">Dijeda</string>
     <string name="discord_entry_connected">Terhubung</string>
@@ -31,16 +31,16 @@
     <string name="discord_status_paused_detail">Penerimaan pesan Discord dimatikan.</string>
     <string name="discord_status_auth_failed">Token bot tidak valid</string>
     <string name="discord_status_network_error">Jaringan tidak tersedia</string>
-    <string name="discord_status_network_error_detail">Menunggu koneksi internet untuk terhubung kembali ke Discord Gateway.</string>
+    <string name="discord_status_network_error_detail">Menunggu internet untuk terhubung kembali ke Discord.</string>
     <string name="discord_status_connecting">Menghubungkan…</string>
-    <string name="discord_status_connecting_detail">Menghubungkan ke Discord Gateway…</string>
+    <string name="discord_status_connecting_detail">Menghubungkan ke Discord…</string>
     <string name="discord_account_section">Akun &amp; Izin</string>
     <string name="discord_bot_label">Bot</string>
     <string name="discord_owner_label">Pemilik terpasang</string>
     <string name="discord_receive_title">Terima pesan Discord</string>
-    <string name="discord_receive_subtitle">Jaga koneksi Discord Gateway tetap aktif di latar belakang</string>
+    <string name="discord_receive_subtitle">Jaga Discord tetap terhubung di latar belakang agar Mika bisa menerima DM Anda</string>
     <string name="discord_unlock_title">Buka kunci layar jarak jauh</string>
-    <string name="discord_unlock_subtitle">Izinkan tugas dari DM terpasang membuka kunci perangkat ini</string>
+    <string name="discord_unlock_subtitle">Mati secara default. Jika ponsel terkunci saat Anda DM Mika, izinkan Mika membuka layar dengan PIN atau sandi tersimpan.</string>
     <string name="discord_actions_section">Tindakan</string>
     <string name="discord_send_test">Kirim pesan uji</string>
     <string name="discord_sending_test">Mengirim uji…</string>
@@ -60,20 +60,20 @@
     <string name="discord_notif_turn_off">Matikan</string>
     <string name="discord_open_short">Buka</string>
     <string name="discord_step1_item1_title">1. Buat aplikasi &amp; bot Discord</string>
-    <string name="discord_step1_item1_sub">Developer Portal → New Application → Bot → Reset Token</string>
+    <string name="discord_step1_item1_sub">Ketuk Buka, masuk, klik New Application, buka tab Bot, lalu ketuk Reset Token → Copy.</string>
     <string name="discord_step1_item3_title">2. Tempel Bot Token</string>
-    <string name="discord_step1_item3_sub">Tempel di bawah dan ketuk Verifikasi (DM tidak butuh izin server)</string>
-    <string name="discord_pair_step1_title">1. Tambahkan bot ke server dulu</string>
-    <string name="discord_pair_step1_sub">Discord memblokir DM sebelum berbagi server atau mengotorisasi aplikasi. Ketuk Tambah bot, atau Add App → Authorize di Discord.</string>
+    <string name="discord_step1_item3_sub">Tempel token di bawah dan ketuk Verifikasi (DM tidak membutuhkan izin server).</string>
+    <string name="discord_pair_step1_title">1. Tambahkan bot ke server pribadi dulu</string>
+    <string name="discord_pair_step1_sub">Discord memblokir DM sebelum berbagi server atau mengotorisasi aplikasi. Ketuk Tambah bot, pilih server pribadi, lalu ketuk Authorize.</string>
     <string name="discord_add_bot_short">Tambah bot</string>
     <string name="discord_pair_step2_title">2. Salin kode pemasangan</string>
     <string name="discord_pair_step3_title">3. Buka DM bot &amp; kirim</string>
-    <string name="discord_pair_step3_sub">Kode disalin otomatis. Ketuk Message di Discord, tempel, dan kirim.</string>
+    <string name="discord_pair_step3_sub">Kode disalin otomatis. Di Discord ketuk Message, tempel, dan kirim.</string>
     <string name="discord_open_dm_short">Buka DM</string>
     <string name="discord_cap_text">Pesan teks &amp; balasan lanjutan</string>
     <string name="discord_cap_images">Gambar &amp; tangkapan layar</string>
     <string name="discord_cap_long_replies">Balasan panjang (bagi otomatis)</string>
     <string name="discord_cap_phone">Tugas ponsel jarak jauh</string>
     <string name="discord_supported">Didukung</string>
-    <string name="discord_footer">Sangat pribadi: hanya DM dari ID pengguna Discord Anda yang diterima; saluran server diabaikan. Token dienkripsi dengan Android Keystore dan dikecualikan dari cadangan.</string>
+    <string name="discord_footer">Hanya DM pribadi: hanya akun Discord Anda yang terpasang yang dapat menghubungi Mika; saluran server dan orang lain diabaikan. Token disimpan aman di ponsel Anda.</string>
 </resources>

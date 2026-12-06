@@ -322,6 +322,27 @@ class WebScreen(
         }
     }
 
+    override suspend fun longPressRef(ref: String, snapshotId: String, holdMs: Long): ActionResult {
+        val tab = when (val r = ready()) { is Ready.Fail -> return r.result; is Ready.Tab -> r.tab }
+        val t = resolve(tab, ref, snapshotId) ?: return STALE
+        val p = when (val hit = reachable(tab, t)) {
+            is Reach.Point -> hit
+            is Reach.Blocked -> return hit.result
+        }
+        return verified(tab, t.relocatedTo) {
+            input(tab).hold(p.x, p.y, holdMs)
+            true
+        }
+    }
+
+    override suspend fun longPressXY(x: Int, y: Int, holdMs: Long): ActionResult {
+        val tab = when (val r = ready()) { is Ready.Fail -> return r.result; is Ready.Tab -> r.tab }
+        return verified(tab) {
+            input(tab).hold(x, y, holdMs)
+            true
+        }
+    }
+
     override suspend fun swipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Long): ActionResult {
         val tab = when (val r = ready()) { is Ready.Fail -> return r.result; is Ready.Tab -> r.tab }
         return verified(tab) {

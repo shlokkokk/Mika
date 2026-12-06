@@ -2,7 +2,7 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Управление Mika через личные сообщения Slack (Socket Mode)</string>
-    <string name="slack_intro">Подключите личное приложение Slack через Socket Mode для отправки задач и изображений в ЛС без публичного сервера.</string>
+    <string name="slack_intro">Общайтесь с Mika в личных сообщениях Slack через собственное приложение. Публичный сервер не нужен.</string>
     <string name="slack_entry_unbound">Не подключено</string>
     <string name="slack_entry_paused">Пауза</string>
     <string name="slack_entry_connected">Подключено</string>
@@ -36,16 +36,16 @@
     <string name="slack_status_auth_failed">Неверные токены Slack</string>
     <string name="slack_status_socket_disabled">Socket Mode отключён</string>
     <string name="slack_status_network_error">Сеть недоступна</string>
-    <string name="slack_status_network_error_detail">Ожидание интернета для переподключения к Slack Socket Mode.</string>
+    <string name="slack_status_network_error_detail">Ожидание интернета для переподключения к Slack.</string>
     <string name="slack_status_connecting">Подключение…</string>
-    <string name="slack_status_connecting_detail">Подключение к Slack Socket Mode…</string>
+    <string name="slack_status_connecting_detail">Подключение к Slack…</string>
     <string name="slack_account_section">Workspace и права</string>
     <string name="slack_workspace_label">Workspace</string>
     <string name="slack_owner_label">Владелец</string>
     <string name="slack_receive_title">Принимать сообщения Slack</string>
-    <string name="slack_receive_subtitle">Поддерживать соединение Slack Socket Mode в фоне</string>
+    <string name="slack_receive_subtitle">Поддерживать подключение к Slack в фоне для приёма ваших ЛС</string>
     <string name="slack_unlock_title">Удалённая разблокировка экрана</string>
-    <string name="slack_unlock_subtitle">Разрешить задачам из привязанного ЛС Slack разблокировать устройство</string>
+    <string name="slack_unlock_subtitle">Выключено по умолчанию. Если экран заблокирован при сообщении в Slack, Mika сможет разблокировать его сохранённым PIN-кодом или паролем.</string>
     <string name="slack_actions_section">Действия</string>
     <string name="slack_send_test">Отправить тестовое сообщение</string>
     <string name="slack_sending_test">Отправка…</string>
@@ -66,12 +66,12 @@
     <string name="slack_notif_body">Ожидание ваших личных сообщений Slack</string>
     <string name="slack_notif_turn_off">Выключить</string>
     <string name="slack_open_short">Открыть</string>
-    <string name="slack_step1_item1_title">1. Скопируйте App Manifest</string>
-    <string name="slack_step1_item1_sub">Готовый JSON-манифест для Socket Mode</string>
-    <string name="slack_step1_item2_title">2. Создайте и установите Slack-приложение</string>
-    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
-    <string name="slack_step1_item3_title">3. Скопируйте App и Bot токены</string>
-    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) и Bot Token (xoxb-)</string>
+    <string name="slack_step1_item1_title">1. Скопируйте готовую настройку</string>
+    <string name="slack_step1_item1_sub">Копирует готовую конфигурацию Slack-приложения, чтобы не выставлять права вручную.</string>
+    <string name="slack_step1_item2_title">2. Создайте и установите приложение</string>
+    <string name="slack_step1_item2_sub">Нажмите «Открыть» → Create New App → From a manifest, выберите пространство, вставьте настройку и нажмите Install to Workspace.</string>
+    <string name="slack_step1_item3_title">3. Вставьте оба токена</string>
+    <string name="slack_step1_item3_sub">В Basic Information → App-Level Tokens создайте xapp- токен с connections:write. В OAuth &amp; Permissions скопируйте xoxb- токен.</string>
     <string name="slack_tokens_label">Токены App и Bot</string>
     <string name="slack_pair_step1_title">1. Скопируйте код привязки</string>
     <string name="slack_pair_step2_title">2. Откройте ЛС в Slack и отправьте</string>
@@ -82,5 +82,5 @@
     <string name="slack_cap_long_replies">Длинные ответы (авторазделение)</string>
     <string name="slack_cap_phone">Удалённые задачи на телефоне</string>
     <string name="slack_supported">Поддерживается</string>
-    <string name="slack_footer">Строго приватно: принимаются только ЛС от привязанного ID Slack; каналы и чужие сообщения игнорируются. Токены зашифрованы в Android Keystore и исключены из резервных копий.</string>
+    <string name="slack_footer">Только личные сообщения: писать Mika может только ваш привязанный аккаунт Slack; каналы и другие люди игнорируются. Токены надёжно хранятся на телефоне.</string>
 </resources>

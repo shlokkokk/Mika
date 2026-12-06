@@ -249,6 +249,7 @@
     <string name="mcp_manage_reauthorize">Войти снова</string>
     <string name="mcp_manage_replace">Заменить учётные данные</string>
     <string name="mcp_manage_replace_hint">Оставьте поле пустым, чтобы сохранить текущее значение.</string>
+    <string name="mcp_manage_replace_single_hint">Введите новые учётные данные, чтобы заменить текущее значение.</string>
     <string name="mcp_manage_edit">Изменить данные</string>
     <string name="mcp_manage_delete_note">Удаление убирает этот сервер и сохранённые учётные данные из Mika. Оно не отзывает доступ, выданный на официальном сайте сервиса.</string>
     <string name="mcp_custom_headers">Заголовки запроса</string>

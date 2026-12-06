@@ -237,6 +237,7 @@
     <string name="mcp_manage_reauthorize">再ログイン</string>
     <string name="mcp_manage_replace">認証情報を変更</string>
     <string name="mcp_manage_replace_hint">空欄のままにすると現在の値を保持します。</string>
+    <string name="mcp_manage_replace_single_hint">現在の値を置き換える新しい認証情報を入力してください。</string>
     <string name="mcp_manage_edit">詳細を編集</string>
     <string name="mcp_manage_delete_note">削除すると Mika からこのサーバーと保存された認証情報が削除されます。サービス公式サイトで許可したアクセスは取り消されません。</string>
     <string name="mcp_custom_headers">リクエストヘッダー</string>

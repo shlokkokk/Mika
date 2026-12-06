@@ -2,7 +2,7 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">Controle a Mika por DM privada com seu próprio bot</string>
-    <string name="discord_intro">Conecte seu bot pessoal do Discord para enviar tarefas e imagens à Mika por DM privada, sem servidores intermediários.</string>
+    <string name="discord_intro">Converse com a Mika por DMs privadas no Discord usando seu próprio bot. Nada passa por um servidor compartilhado.</string>
     <string name="discord_entry_unbound">Desconectado</string>
     <string name="discord_entry_paused">Pausado</string>
     <string name="discord_entry_connected">Conectado</string>
@@ -31,16 +31,16 @@
     <string name="discord_status_paused_detail">O recebimento de mensagens do Discord está desativado.</string>
     <string name="discord_status_auth_failed">Token de bot inválido</string>
     <string name="discord_status_network_error">Rede indisponível</string>
-    <string name="discord_status_network_error_detail">Aguardando conexão com a internet para reconectar ao Discord Gateway.</string>
+    <string name="discord_status_network_error_detail">Aguardando internet para reconectar ao Discord.</string>
     <string name="discord_status_connecting">Conectando…</string>
-    <string name="discord_status_connecting_detail">Conectando ao Discord Gateway…</string>
+    <string name="discord_status_connecting_detail">Conectando ao Discord…</string>
     <string name="discord_account_section">Conta e permissões</string>
     <string name="discord_bot_label">Bot</string>
     <string name="discord_owner_label">Dono pareado</string>
     <string name="discord_receive_title">Receber mensagens do Discord</string>
-    <string name="discord_receive_subtitle">Manter o Discord Gateway conectado em segundo plano</string>
+    <string name="discord_receive_subtitle">Mantenha o Discord conectado em segundo plano para receber suas DMs</string>
     <string name="discord_unlock_title">Desbloqueio remoto de tela</string>
-    <string name="discord_unlock_subtitle">Permitir que tarefas da sua DM pareada acordem e desbloqueiem este dispositivo</string>
+    <string name="discord_unlock_subtitle">Desativado por padrão. Se o celular estiver bloqueado quando você mandar DM para a Mika, permite desbloquear a tela com seu PIN ou senha salvos.</string>
     <string name="discord_actions_section">Ações</string>
     <string name="discord_send_test">Enviar mensagem de teste</string>
     <string name="discord_sending_test">Enviando teste…</string>
@@ -60,20 +60,20 @@
     <string name="discord_notif_turn_off">Desativar</string>
     <string name="discord_open_short">Abrir</string>
     <string name="discord_step1_item1_title">1. Crie um app e bot no Discord</string>
-    <string name="discord_step1_item1_sub">Developer Portal → New Application → Bot → Reset Token</string>
+    <string name="discord_step1_item1_sub">Toque em Abrir, entre na conta, clique em New Application, abra a aba Bot e toque em Reset Token → Copy.</string>
     <string name="discord_step1_item3_title">2. Cole seu Bot Token</string>
-    <string name="discord_step1_item3_sub">Cole abaixo e toque em Verificar Bot Token (DMs não precisam de permissão de servidor)</string>
-    <string name="discord_pair_step1_title">1. Adicione o bot a um servidor primeiro</string>
-    <string name="discord_pair_step1_sub">O Discord bloqueia DMs até compartilhar um servidor ou autorizar o app. Toque em Adicionar, ou Add App → Authorize no Discord.</string>
+    <string name="discord_step1_item3_sub">Cole o token abaixo e toque em Verificar Bot Token (DMs não precisam de permissões de servidor).</string>
+    <string name="discord_pair_step1_title">1. Adicione o bot a um servidor privado primeiro</string>
+    <string name="discord_pair_step1_sub">O Discord bloqueia DMs até compartilhar um servidor ou autorizar o app. Toque em Adicionar, escolha um servidor privado e toque em Authorize.</string>
     <string name="discord_add_bot_short">Adicionar</string>
     <string name="discord_pair_step2_title">2. Copie o código</string>
     <string name="discord_pair_step3_title">3. Abra a DM e envie</string>
-    <string name="discord_pair_step3_sub">Copia o código ao abrir. Toque em Message no Discord, cole e envie.</string>
+    <string name="discord_pair_step3_sub">Copia o código automaticamente. No Discord, toque em Message, cole e envie.</string>
     <string name="discord_open_dm_short">Abrir DM</string>
     <string name="discord_cap_text">Mensagens de texto e respostas</string>
     <string name="discord_cap_images">Imagens e capturas de tela</string>
     <string name="discord_cap_long_replies">Respostas longas (divisão auto)</string>
     <string name="discord_cap_phone">Tarefas remotas no celular</string>
     <string name="discord_supported">Compatível</string>
-    <string name="discord_footer">Estritamente privado: apenas DMs do seu ID pareado do Discord são aceitas; canais de servidor são ignorados. O token é criptografado com Android Keystore e excluído de backups.</string>
+    <string name="discord_footer">Apenas DMs privadas: somente sua conta pareada do Discord pode falar com a Mika; canais de servidor e outros usuários são ignorados. O token é salvo com segurança no celular.</string>
 </resources>

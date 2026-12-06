@@ -237,6 +237,7 @@
     <string name="mcp_manage_reauthorize">다시 로그인</string>
     <string name="mcp_manage_replace">자격 증명 교체</string>
     <string name="mcp_manage_replace_hint">비워 두면 현재 값이 유지됩니다.</string>
+    <string name="mcp_manage_replace_single_hint">현재 값을 교체할 새 자격 증명을 입력하세요.</string>
     <string name="mcp_manage_edit">세부 정보 편집</string>
     <string name="mcp_manage_delete_note">삭제하면 Mika에서 이 서버와 저장된 자격 증명이 제거됩니다. 서비스 공식 사이트에서 부여한 액세스는 취소되지 않습니다.</string>
     <string name="mcp_custom_headers">요청 헤더</string>

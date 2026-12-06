@@ -1,6 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="telegram_title">Telegram</string>
-    <string name="telegram_intro">Envía tareas a Mika desde un chat privado de Telegram usando tu propio bot personal, sin servidor intermedio.</string>
+    <string name="telegram_intro">Habla con Mika desde Telegram en cualquier dispositivo con tu propio bot privado. Nada pasa por un servidor compartido.</string>
 
     <string name="telegram_status_connected">Conectado</string>
     <string name="telegram_status_connecting">Conectando</string>
@@ -21,15 +22,15 @@
     <string name="telegram_setup_guide_label">Configuración rápida</string>
     <string name="telegram_setup_guide_note">Cada usuario usa su propio bot privado para que los mensajes no pasen por ningún servidor compartido.</string>
     <string name="telegram_step1_title">1. Crea un bot con @BotFather</string>
-    <string name="telegram_step1_sub">Abre @BotFather en Telegram, envía /newbot y sigue los dos pasos</string>
+    <string name="telegram_step1_sub">Pulsa Abrir (copia /newbot por ti), envíalo a @BotFather, elige un nombre y luego un usuario único terminado en _bot (ej. my_mika_bot).</string>
     <string name="telegram_open_botfather">Abrir</string>
     <string name="telegram_step2_title">2. Copia el token HTTP API</string>
-    <string name="telegram_step2_sub">Pégalo abajo y pulsa Verificar y vincular para enlazarlo con un toque o QR</string>
+    <string name="telegram_step2_sub">Copia el token que te envíe @BotFather, pégalo abajo y pulsa Verificar y vincular.</string>
 
     <string name="telegram_token_label">Token del bot</string>
     <string name="telegram_bot_token">Token API</string>
     <string name="telegram_paste">Pegar</string>
-    <string name="telegram_token_privacy_note">Tu token se cifra en el dispositivo con Android Keystore y solo se envía directamente a api.telegram.org.</string>
+    <string name="telegram_token_privacy_note">Se guarda de forma segura en tu teléfono y solo se envía directamente a Telegram.</string>
     <string name="telegram_verify_and_pair">Verificar y vincular</string>
     <string name="telegram_verifying">Verificando bot…</string>
     <string name="telegram_token_invalid">No parece un token válido de bot de Telegram (formato esperado: 123456789:ABC…)</string>
@@ -45,7 +46,7 @@
     <string name="telegram_connection">Conexión</string>
     <string name="telegram_receive">Recibir mensajes de Telegram</string>
     <string name="telegram_allow_unlock">Permitir desbloqueo remoto</string>
-    <string name="telegram_allow_unlock_sub">Desactivado por defecto. Permite que las tareas desde tu chat privado de Telegram enciendan y desbloqueen la pantalla con tu credencial guardada.</string>
+    <string name="telegram_allow_unlock_sub">Desactivado por defecto. Si tu teléfono está bloqueado cuando escribes a Mika por Telegram, permite desbloquear la pantalla con tu PIN o contraseña guardados.</string>
     <string name="telegram_allow_unlock_foot">Guarda un PIN o contraseña de bloqueo en %1$s › %2$s › %3$s antes de activar el desbloqueo remoto.</string>
     <string name="telegram_bot_label">Bot</string>
     <string name="telegram_owner_label">Propietario vinculado</string>
@@ -63,7 +64,7 @@
     <string name="telegram_cap_images">Enviar y recibir imágenes</string>
     <string name="telegram_cap_long_replies">Dividir respuestas largas (4096+ caracteres)</string>
     <string name="telegram_cap_phone">Automatización y desbloqueo remoto</string>
-    <string name="telegram_footer">Solo se aceptan mensajes privados 1 a 1 de tu ID de usuario vinculado; los grupos y otros usuarios se ignoran.</string>
+    <string name="telegram_footer">Solo chat privado 1 a 1: solo tu cuenta vinculada de Telegram puede hablar con Mika; los grupos y otras personas se ignoran.</string>
 
     <string name="telegram_notif_title">Mika Telegram activo</string>
     <string name="telegram_notif_body">Escuchando comandos privados de tu cuenta vinculada de Telegram</string>

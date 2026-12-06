@@ -2,7 +2,7 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">تحكم في Mika عبر رسائل Slack الخاصة باستخدام Socket Mode</string>
-    <string name="slack_intro">اربط تطبيق Slack الشخصي عبر Socket Mode لإرسال المهام والصور في رسالة خاصة دون الحاجة لخادم عام.</string>
+    <string name="slack_intro">تحدّث مع Mika في رسالة Slack خاصة باستخدام تطبيقك الشخصي. لا حاجة لأي خادم عام.</string>
     <string name="slack_entry_unbound">غير متصل</string>
     <string name="slack_entry_paused">متوقف مؤقتًا</string>
     <string name="slack_entry_connected">متصل</string>
@@ -36,16 +36,16 @@
     <string name="slack_status_auth_failed">رموز Slack غير صالحة</string>
     <string name="slack_status_socket_disabled">تم تعطيل Socket Mode</string>
     <string name="slack_status_network_error">الشبكة غير متاحة</string>
-    <string name="slack_status_network_error_detail">بانتظار الإنترنت لإعادة الاتصال بـ Slack Socket Mode.</string>
+    <string name="slack_status_network_error_detail">بانتظار الإنترنت لإعادة الاتصال بـ Slack.</string>
     <string name="slack_status_connecting">جارٍ الاتصال…</string>
-    <string name="slack_status_connecting_detail">جارٍ الاتصال بـ Slack Socket Mode…</string>
+    <string name="slack_status_connecting_detail">جارٍ الاتصال بـ Slack…</string>
     <string name="slack_account_section">مساحة العمل والأذونات</string>
     <string name="slack_workspace_label">مساحة العمل</string>
     <string name="slack_owner_label">المالك المرتبط</string>
     <string name="slack_receive_title">استقبال رسائل Slack</string>
-    <string name="slack_receive_subtitle">إبقاء اتصال Slack Socket Mode نشطًا في الخلفية</string>
+    <string name="slack_receive_subtitle">أبقِ Slack متصلاً في الخلفية لتستقبل Mika رسائلك الخاصة</string>
     <string name="slack_unlock_title">فتح قفل الشاشة عن بُعد</string>
-    <string name="slack_unlock_subtitle">السماح للمهام المرسلة من رسائلك الخاصة في Slack بفتح قفل الجهاز</string>
+    <string name="slack_unlock_subtitle">متوقف افتراضياً. إذا كان هاتفك مقفلاً عند مراسلة Mika في Slack، يسمح لها بفتح الشاشة برمز PIN أو كلمة المرور المحفوظة.</string>
     <string name="slack_actions_section">إجراءات</string>
     <string name="slack_send_test">إرسال رسالة تجريبية</string>
     <string name="slack_sending_test">جارٍ الإرسال…</string>
@@ -66,12 +66,12 @@
     <string name="slack_notif_body">بانتظار رسائل Slack الخاصة بك</string>
     <string name="slack_notif_turn_off">إيقاف</string>
     <string name="slack_open_short">فتح</string>
-    <string name="slack_step1_item1_title">1. انسخ App Manifest</string>
-    <string name="slack_step1_item1_sub">ملف JSON مُعد مسبقاً لوضع Socket Mode</string>
+    <string name="slack_step1_item1_title">1. انسخ إعداد التطبيق</string>
+    <string name="slack_step1_item1_sub">ينسخ إعداد Slack الجاهز حتى لا تضطر لضبط الأذونات يدوياً.</string>
     <string name="slack_step1_item2_title">2. أنشئ وثبّت تطبيق Slack</string>
-    <string name="slack_step1_item2_sub">Slack Apps ← Create New App ← From a manifest ← Install to Workspace</string>
-    <string name="slack_step1_item3_title">3. انسخ رمزي App و Bot</string>
-    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) و Bot Token (xoxb-)</string>
+    <string name="slack_step1_item2_sub">اضغط فتح ← Create New App ← From a manifest، اختر مساحة العمل، الصق الإعداد واضغط Install to Workspace.</string>
+    <string name="slack_step1_item3_title">3. الصق الرمزين</string>
+    <string name="slack_step1_item3_sub">من Basic Information ← App-Level Tokens أنشئ رمز xapp- مع connections:write، ومن OAuth &amp; Permissions انسخ رمز xoxb-.</string>
     <string name="slack_tokens_label">رموز App و Bot</string>
     <string name="slack_pair_step1_title">1. انسخ رمز الاقتران</string>
     <string name="slack_pair_step2_title">2. افتح DM في Slack وأرسل</string>
@@ -82,5 +82,5 @@
     <string name="slack_cap_long_replies">الردود الطويلة (تقسيم تلقائي)</string>
     <string name="slack_cap_phone">مهام الهاتف عن بُعد</string>
     <string name="slack_supported">مدعوم</string>
-    <string name="slack_footer">خصوصية تامة: تُقبل فقط الرسائل الخاصة من معرّف Slack المقترن؛ وتُتجاهل القنوات والآخرون. الرموز مشفّرة عبر Android Keystore ومستبعدة من النسخ الاحتياطي.</string>
+    <string name="slack_footer">رسائل خاصة فقط: حسابك المقترن في Slack فقط يمكنه مخاطبة Mika؛ القنوات والآخرون يتم تجاهلهم. رموزك محفوظة بأمان على هاتفك.</string>
 </resources>

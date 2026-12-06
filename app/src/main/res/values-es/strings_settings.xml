@@ -245,6 +245,7 @@
     <string name="mcp_manage_reauthorize">Volver a iniciar sesión</string>
     <string name="mcp_manage_replace">Reemplazar credenciales</string>
     <string name="mcp_manage_replace_hint">Deja un campo en blanco para conservar el valor actual.</string>
+    <string name="mcp_manage_replace_single_hint">Introduce una nueva credencial para reemplazar el valor actual.</string>
     <string name="mcp_manage_edit">Editar detalles</string>
     <string name="mcp_manage_delete_note">Eliminar quita este servidor y sus credenciales guardadas de Mika. No revoca el acceso que concediste en el sitio oficial del servicio.</string>
     <string name="mcp_custom_headers">Cabeceras de solicitud</string>

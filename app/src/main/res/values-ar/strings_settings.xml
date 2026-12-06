@@ -257,6 +257,7 @@
     <string name="mcp_manage_reauthorize">تسجيل الدخول مجددًا</string>
     <string name="mcp_manage_replace">استبدال بيانات الاعتماد</string>
     <string name="mcp_manage_replace_hint">اترك الحقل فارغًا للاحتفاظ بالقيمة الحالية.</string>
+    <string name="mcp_manage_replace_single_hint">أدخل بيانات اعتماد جديدة لاستبدال القيمة الحالية.</string>
     <string name="mcp_manage_edit">تعديل التفاصيل</string>
     <string name="mcp_manage_delete_note">الحذف يزيل هذا الخادم وبيانات الاعتماد المحفوظة من Mika، لكنه لا يلغي الوصول الذي منحته في الموقع الرسمي للخدمة.</string>
     <string name="mcp_custom_headers">ترويسات الطلب</string>

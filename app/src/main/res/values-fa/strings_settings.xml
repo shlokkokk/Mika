@@ -252,6 +252,7 @@
     <string name="mcp_manage_reauthorize">ورود دوباره</string>
     <string name="mcp_manage_replace">جایگزینی اعتبارنامه</string>
     <string name="mcp_manage_replace_hint">برای نگه‌داشتن مقدار فعلی، فیلد را خالی بگذارید.</string>
+    <string name="mcp_manage_replace_single_hint">برای جایگزینی مقدار فعلی، اعتبارنامه جدید وارد کنید.</string>
     <string name="mcp_manage_edit">ویرایش جزئیات</string>
     <string name="mcp_manage_delete_note">حذف، این سرور و اعتبارنامه‌های ذخیره‌شده را از Mika حذف می‌کند، اما دسترسی‌ای را که در سایت رسمی سرویس داده‌اید لغو نمی‌کند.</string>
     <string name="mcp_custom_headers">سرآیندهای درخواست</string>

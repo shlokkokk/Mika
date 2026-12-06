@@ -2,7 +2,7 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Socket Mode を使って Slack DM から Mika を操作</string>
-    <string name="slack_intro">公開サーバー不要の Slack Socket Mode で個人用 Slack アプリを接続し、プライベート DM からタスクや画像を送信できます。</string>
+    <string name="slack_intro">自分専用の Slack アプリを使ってプライベート DM で Mika とチャットできます。公開サーバーは不要です。</string>
     <string name="slack_entry_unbound">未接続</string>
     <string name="slack_entry_paused">一時停止</string>
     <string name="slack_entry_connected">接続済み</string>
@@ -36,16 +36,16 @@
     <string name="slack_status_auth_failed">Slack トークンが無効です</string>
     <string name="slack_status_socket_disabled">Socket Mode が無効です</string>
     <string name="slack_status_network_error">ネットワーク未接続</string>
-    <string name="slack_status_network_error_detail">Slack Socket Mode に再接続するためインターネット接続を待機しています。</string>
+    <string name="slack_status_network_error_detail">Slack へ再接続するためインターネット接続を待機しています。</string>
     <string name="slack_status_connecting">接続中…</string>
-    <string name="slack_status_connecting_detail">Slack Socket Mode に接続中…</string>
+    <string name="slack_status_connecting_detail">Slack に接続中…</string>
     <string name="slack_account_section">ワークスペースと権限</string>
     <string name="slack_workspace_label">ワークスペース</string>
     <string name="slack_owner_label">ペアリング済みオーナー</string>
     <string name="slack_receive_title">Slack メッセージを受信</string>
-    <string name="slack_receive_subtitle">バックグラウンドで Slack Socket Mode 接続を維持</string>
+    <string name="slack_receive_subtitle">DM を受け取れるようバックグラウンドで Slack に接続します</string>
     <string name="slack_unlock_title">リモート画面ロック解除</string>
-    <string name="slack_unlock_subtitle">ペアリングされた Slack DM からのタスクによるロック解除を許可</string>
+    <string name="slack_unlock_subtitle">初期設定ではオフです。Slack DM から依頼した時に画面がロックされていれば、保存済みの PIN・パスワードでロック解除します。</string>
     <string name="slack_actions_section">操作</string>
     <string name="slack_send_test">テストメッセージを送信</string>
     <string name="slack_sending_test">送信中…</string>
@@ -66,12 +66,12 @@
     <string name="slack_notif_body">プライベート Slack DM を受信待機中</string>
     <string name="slack_notif_turn_off">オフにする</string>
     <string name="slack_open_short">開く</string>
-    <string name="slack_step1_item1_title">1. App Manifest をコピー</string>
-    <string name="slack_step1_item1_sub">Socket Mode 設定済みの JSON マニフェスト</string>
+    <string name="slack_step1_item1_title">1. 設定ファイルをコピー</string>
+    <string name="slack_step1_item1_sub">権限を自動設定する Slack アプリ設定をコピーします。</string>
     <string name="slack_step1_item2_title">2. Slack アプリを作成＆インストール</string>
-    <string name="slack_step1_item2_sub">Slack Apps → Create New App → From a manifest → Install to Workspace</string>
-    <string name="slack_step1_item3_title">3. App・Bot トークンをコピー</string>
-    <string name="slack_step1_item3_sub">App-Level Token (xapp-, connections:write) と Bot Token (xoxb-)</string>
+    <string name="slack_step1_item2_sub">「開く」→ Create New App → From a manifest でワークスペースを選び、設定を貼り付けて Install to Workspace を押します。</string>
+    <string name="slack_step1_item3_title">3. 2 つのトークンを貼り付け</string>
+    <string name="slack_step1_item3_sub">Basic Information → App-Level Tokens で connections:write 付きの xapp- トークンを作成し、OAuth &amp; Permissions から xoxb- トークンをコピーします。</string>
     <string name="slack_tokens_label">App・Bot トークン</string>
     <string name="slack_pair_step1_title">1. ペアリングコードをコピー</string>
     <string name="slack_pair_step2_title">2. Slack DM を開いて送信</string>
@@ -82,5 +82,5 @@
     <string name="slack_cap_long_replies">長文返信（自動分割）</string>
     <string name="slack_cap_phone">リモート端末タスク</string>
     <string name="slack_supported">対応済み</string>
-    <string name="slack_footer">厳格なプライバシー：ペアリング済みの Slack ユーザー ID からの DM のみ受信し、チャンネルや他人は無視します。トークンは Android Keystore で暗号化されバックアップから除外されます。</string>
+    <string name="slack_footer">個人 DM 専用：ペアリングしたあなたの Slack アカウントのみ応答し、チャンネルや他人は無視されます。トークンは端末内に安全に保存されます。</string>
 </resources>
