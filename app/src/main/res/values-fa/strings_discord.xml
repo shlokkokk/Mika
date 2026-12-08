@@ -75,5 +75,11 @@
     <string name="discord_cap_long_replies">پاسخ‌های طولانی (تقسیم خودکار)</string>
     <string name="discord_cap_phone">کارهای از راه دور گوشی</string>
     <string name="discord_supported">پشتیبانی می‌شود</string>
-    <string name="discord_footer">فقط پیام خصوصی: فقط حساب Discord جفت‌شده شما می‌تواند با Mika گفتگو کند؛ کانال‌های سرور و دیگران نادیده گرفته می‌شوند. توکن با امنیت در گوشی ذخیره می‌شود.</string>
+    <string name="discord_footer">پیام خصوصی: اینجا فقط حساب Discord جفت‌شده شما می‌تواند با Mika گفتگو کند. کانال‌های سرور و دیگران نادیده گرفته می‌شوند، مگر اینکه «سرورها و گروه‌ها» را روشن کنید. توکن ربات با امنیت در گوشی ذخیره می‌شود.</string>
+    <string name="discord_group_step1_title">1. ربات را به سرور اضافه کنید</string>
+    <string name="discord_group_step1_sub">اگر هنوز آنجا نیست، از همان پیوند «افزودن ربات» هنگام جفت‌سازی استفاده کنید و آن سرور را انتخاب کنید.</string>
+    <string name="discord_group_step2_title">2. اجازه خواندن و نوشتن در کانال بدهید</string>
+    <string name="discord_group_step2_sub">ربات باید کانال را ببیند و بتواند در آن پیام بفرستد (تنظیمات کانال ← مجوزها). بیشتر سرورها از قبل اجازه می‌دهند.</string>
+    <string name="discord_group_step3_title">3. ربات را منشن کنید</string>
+    <string name="discord_group_step3_sub">در آن کانال بنویسید @نام_ربات و کاری که می‌خواهید. Mika در کانال پاسخ می‌دهد.</string>
 </resources>

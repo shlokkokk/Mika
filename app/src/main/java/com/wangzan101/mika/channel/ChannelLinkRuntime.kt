@@ -7,6 +7,7 @@ import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.MemoryOwnerIdentity
+import com.wangzan101.mika.core.run.OwnerIdentity
 import com.wangzan101.mika.settings.FeatureFlags
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -45,7 +46,33 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
     protected val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     protected val owners = MemoryOwnerIdentity()
     protected val app get() = context.applicationContext as MikaApp
-    private val taskGateway by lazy { channelTaskGateway(context, owners) { channel } }
+    /** 网关认的身份:私聊看绑定的主人;群里那一轮看群聊开关(见 [ChannelGroups])。 */
+    private val identity = object : OwnerIdentity {
+        override fun isOwner(peer: ChannelPeer) =
+            if (peer.group != null) groups?.accepts(peer) == true else owners.isOwner(peer)
+    }
+    private val taskGateway by lazy { channelTaskGateway(context, identity) { channel } }
+
+    /** 群聊、服务器频道里 @Mika 的开关和身份判定;不支持群聊的渠道为 null。 */
+    protected open val groups: ChannelGroups? = null
+
+    /** 群聊开关;不支持群聊的渠道一直是全关。 */
+    val groupPolicy: StateFlow<ChannelGroupPolicy> by lazy { groups?.policy ?: MutableStateFlow(ChannelGroupPolicy()).asStateFlow() }
+
+    override fun allowsPhoneTasks(peer: ChannelPeer): Boolean = groups?.allowsPhoneTasks(peer) ?: (peer.group == null)
+
+    override fun isOwnerSender(peer: ChannelPeer): Boolean = groups?.isOwner(peer) ?: (peer.group == null)
+
+    /**
+     * 改群聊开关。收不收群消息变了时重连一次:Discord 的网关意图、Slack 的 @ 事件是连上时定的。
+     * 只重连正在监听的会话,用户的接收开关不动。
+     */
+    fun setGroupPolicy(policy: ChannelGroupPolicy) {
+        val groups = groups ?: return
+        val wasListening = groups.policy.value.allowGroupMentions
+        groups.set(policy)
+        if (groups.policy.value.allowGroupMentions != wasListening) restartMonitor()
+    }
 
     private var registration: AutoCloseable? = null
     private var monitor: Job? = null
@@ -133,6 +160,7 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
         stop()
         ownerPeer()?.let(owners::unbind)
         clearBinding()
+        groups?.clear()
         context.stopService(Intent(context, service))
         setState(ChannelConnectionState.NeedsBinding)
     }

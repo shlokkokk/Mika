@@ -75,5 +75,11 @@
     <string name="discord_cap_long_replies">Uzun yanıtlar (otomatik bölme)</string>
     <string name="discord_cap_phone">Uzaktan telefon görevleri</string>
     <string name="discord_supported">Destekleniyor</string>
-    <string name="discord_footer">Yalnızca özel DM’ler: Mika ile sadece eşleştirilmiş Discord hesabınız konuşabilir; sunucu kanalları ve diğer kişiler yok sayılır. Token telefonunuzda güvenle saklanır.</string>
+    <string name="discord_footer">Özel DM’ler: burada Mika ile yalnızca eşleştirilmiş Discord hesabınız konuşabilir. «Sunucular ve gruplar» açılmadıkça sunucu kanalları ve diğer kişiler yok sayılır. Bot token’ınız telefonunuzda güvenle saklanır.</string>
+    <string name="discord_group_step1_title">1. Botu sunucunuza ekleyin</string>
+    <string name="discord_group_step1_sub">Henüz orada değilse, eşleştirmede kullandığınız Bot ekle bağlantısıyla o sunucuyu seçin.</string>
+    <string name="discord_group_step2_title">2. Kanalı okuyup yazabilmesini sağlayın</string>
+    <string name="discord_group_step2_sub">Bot kanalı görebilmeli ve oraya mesaj gönderebilmeli (kanal ayarları → İzinler). Çoğu sunucuda bu zaten açıktır.</string>
+    <string name="discord_group_step3_title">3. Botu etiketleyin</string>
+    <string name="discord_group_step3_sub">O kanalda botun adını @ ile yazıp ne istediğinizi ekleyin. Mika kanalda yanıt verir.</string>
 </resources>

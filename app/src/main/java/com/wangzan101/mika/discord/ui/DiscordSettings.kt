@@ -491,7 +491,7 @@ fun DiscordSettingsScreen(
                 )
             }
 
-            val groupPolicy by runtime.groupPolicyFlow.collectAsState()
+            val groupPolicy by runtime.groupPolicy.collectAsState()
             ChannelGroupMentionSection(
                 policy = groupPolicy,
                 onPolicyChange = { next ->
@@ -502,7 +502,6 @@ fun DiscordSettingsScreen(
                     stringResource(R.string.discord_group_step2_title) to stringResource(R.string.discord_group_step2_sub),
                     stringResource(R.string.discord_group_step3_title) to stringResource(R.string.discord_group_step3_sub),
                 ),
-                setupNote = stringResource(R.string.discord_group_admin_warn),
             )
         }
 

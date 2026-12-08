@@ -75,5 +75,11 @@
     <string name="discord_cap_long_replies">长回复自动分段</string>
     <string name="discord_cap_phone">远程控制手机任务</string>
     <string name="discord_supported">已支持</string>
-    <string name="discord_footer">仅限私聊：只有你配对的 Discord 账号能和 Mika 对话，所有服务器频道和其他人都会被忽略。机器人令牌安全保存在本地。</string>
+    <string name="discord_footer">私聊：只有你配对的 Discord 账号能在这里和 Mika 对话。服务器频道和其他人都会被忽略，除非你打开了「服务器与群聊」。机器人令牌安全保存在本地。</string>
+    <string name="discord_group_step1_title">1. 把机器人加进服务器</string>
+    <string name="discord_group_step1_sub">如果还没加，用配对时的那个「添加机器人」链接，选这个服务器。</string>
+    <string name="discord_group_step2_title">2. 让它能看、能发这个频道</string>
+    <string name="discord_group_step2_sub">机器人要能看到这个频道、能在里面发消息（频道设置 → 权限）。大多数服务器默认就可以。</string>
+    <string name="discord_group_step3_title">3. 在频道里 @机器人</string>
+    <string name="discord_group_step3_sub">在那个频道发送「@你的机器人 + 要办的事」。Mika 会回在频道里。</string>
 </resources>

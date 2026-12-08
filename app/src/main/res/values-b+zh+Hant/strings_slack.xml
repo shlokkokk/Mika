@@ -82,5 +82,11 @@
     <string name="slack_cap_long_replies">長回覆自動分段</string>
     <string name="slack_cap_phone">遠端控制手機任務</string>
     <string name="slack_supported">已支援</string>
-    <string name="slack_footer">僅限私訊：只有你配對的 Slack 帳號能與 Mika 對話，工作區頻道與他人皆會被忽略。權杖安全儲存在本機。</string>
+    <string name="slack_footer">私訊：只有你配對的 Slack 帳號能在這裡與 Mika 對話。工作區頻道與其他人都會被忽略，除非你開啟了「伺服器與群組」。權杖安全儲存在本機。</string>
+    <string name="slack_group_step1_title">1. 讓 App 收得到 @</string>
+    <string name="slack_group_step1_sub">用 Mika 提供的設定新建的 App 已經可以。舊 App：在 Slack App 後台的 OAuth &amp; Permissions 加上 app_mentions:read，在 Event Subscriptions 加上 app_mention，再點 Reinstall to Workspace。</string>
+    <string name="slack_group_step2_title">2. 把 App 邀請進頻道</string>
+    <string name="slack_group_step2_sub">在頻道裡傳送 /invite @Mika（換成你的 App 名稱）。</string>
+    <string name="slack_group_step3_title">3. @App</string>
+    <string name="slack_group_step3_sub">傳送「@Mika + 要辦的事」。Mika 會在你那則訊息下的討論串裡回覆。</string>
 </resources>

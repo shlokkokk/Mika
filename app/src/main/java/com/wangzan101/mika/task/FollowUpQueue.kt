@@ -103,6 +103,7 @@ class FileFollowUpQueueStore(private val file: File) : FollowUpQueueStore {
                     put("channelId", peer.channelId)
                     put("peerId", peer.peerId)
                     put("threadId", peer.threadId)
+                    peer.group?.let { put("group", it) }
                 }) }
                 put("channelMessageId", q.channelMessageId)
             }
@@ -130,6 +131,7 @@ class FileFollowUpQueueStore(private val file: File) : FollowUpQueueStore {
                 peer.getValue("channelId").jsonPrimitive.content,
                 peer.getValue("peerId").jsonPrimitive.content,
                 peer.getValue("threadId").jsonPrimitive.content,
+                peer["group"]?.jsonPrimitive?.contentOrNull,
             )
         }.getOrNull()
     }

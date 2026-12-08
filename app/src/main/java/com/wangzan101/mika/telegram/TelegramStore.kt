@@ -1,9 +1,6 @@
 package com.wangzan101.mika.telegram
 
-import com.wangzan101.mika.channel.ChannelGroupPolicy
-import com.wangzan101.mika.channel.ChannelGroupPolicyStore
-import com.wangzan101.mika.channel.groupSenderId
-import com.wangzan101.mika.channel.isGroupPeer
+import com.wangzan101.mika.channel.ChannelGroups
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.workspace.AtomicFiles
@@ -54,6 +51,8 @@ class TelegramStore(
     private val credentials = File(dir, "account.enc")
     private val stateFile = File(dir, "state.json")
     @Volatile private var account: TelegramAccount? = readAccount()
+    /** 群里 @Mika 的开关;主人是绑定的那个 Telegram 用户。 */
+    val groups = ChannelGroups(File(dir, "group_policy.json")) { account?.ownerUserId?.toString() }
     private var state = readState()
     private val _allowUnlock = MutableStateFlow(readUnlockAllowed())
     private var revocationPending = false
@@ -75,15 +74,8 @@ class TelegramStore(
         account = value
     }
 
-    private val groupPolicyStore = ChannelGroupPolicyStore(File(dir, "group_policy.json"))
-
-    @Synchronized fun groupPolicy(): ChannelGroupPolicy = groupPolicyStore.read()
-
-    @Synchronized fun setGroupPolicy(policy: ChannelGroupPolicy) = groupPolicyStore.write(policy)
-
     @Synchronized fun clear() {
         setUnlockAllowed(false)
-        groupPolicyStore.clear()
         account = null
         state = TelegramState()
         credentials.delete()
@@ -153,8 +145,8 @@ class TelegramStore(
         if ((expectedAccount != null && expectedAccount != current) || !state.enabled || peer.channelId != TelegramChannel.ID) {
             return false
         }
-        return if (peer.isGroupPeer()) {
-            groupPolicy().allowsGroupMessage(peer.groupSenderId() == ownerId)
+        return if (peer.group != null) {
+            groups.accepts(peer)
         } else {
             peer.peerId == ownerId && state.threads[ownerId] == peer.threadId
         }

@@ -3,8 +3,13 @@ package com.wangzan101.mika.core.run
 import com.wangzan101.mika.core.action.ConfirmChoice
 import kotlinx.serialization.Serializable
 
+/**
+ * 渠道里的一方。私聊:[peerId] 是对方、[threadId] 是这段对话。
+ * 群聊里 @Mika 的一轮:[group] 是群(频道)的 id,回复发到那里;[peerId] 是发言人;[threadId] 按「群 + 发言人」分开,
+ * 每个人的任务、提问、停止各在各的对话里,别人的消息答不了、停不了、也取消不了另一个人的。私聊时 [group] 为 null。
+ */
 @Serializable
-data class ChannelPeer(val channelId: String, val peerId: String, val threadId: String)
+data class ChannelPeer(val channelId: String, val peerId: String, val threadId: String, val group: String? = null)
 
 sealed interface Delivery {
     val id: String

@@ -82,5 +82,11 @@
     <string name="slack_cap_long_replies">Respuestas largas (división auto)</string>
     <string name="slack_cap_phone">Tareas remotas del teléfono</string>
     <string name="slack_supported">Compatible</string>
-    <string name="slack_footer">Solo DMs privados: solo tu cuenta vinculada de Slack puede hablar con Mika; los canales y otros usuarios se ignoran. Tus tokens se guardan de forma segura en tu teléfono.</string>
+    <string name="slack_footer">DMs privados: aquí solo tu cuenta vinculada de Slack puede hablar con Mika. Los canales del espacio de trabajo y otras personas se ignoran, salvo que actives Servidores y grupos. Tus tokens se guardan de forma segura en tu teléfono.</string>
+    <string name="slack_group_step1_title">1. Deja que la app reciba menciones</string>
+    <string name="slack_group_step1_sub">Las apps creadas con la configuración de Mika ya pueden. Si tu app es anterior: en Slack App Settings añade app_mentions:read en OAuth &amp; Permissions y app_mention en Event Subscriptions, y toca Reinstall to Workspace.</string>
+    <string name="slack_group_step2_title">2. Invita la app al canal</string>
+    <string name="slack_group_step2_sub">En el canal, envía /invite @Mika (con el nombre de tu app).</string>
+    <string name="slack_group_step3_title">3. Menciona la app</string>
+    <string name="slack_group_step3_sub">Escribe @Mika y lo que necesitas. Mika responde en un hilo bajo tu mensaje.</string>
 </resources>

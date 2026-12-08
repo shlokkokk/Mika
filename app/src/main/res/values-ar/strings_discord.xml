@@ -75,5 +75,11 @@
     <string name="discord_cap_long_replies">الردود الطويلة (تقسيم تلقائي)</string>
     <string name="discord_cap_phone">مهام الهاتف عن بُعد</string>
     <string name="discord_supported">مدعوم</string>
-    <string name="discord_footer">رسائل خاصة فقط: حسابك المقترن في Discord فقط يمكنه مخاطبة Mika؛ قنوات الخادم والآخرون يتم تجاهلهم. الرمز محفوظ بأمان على هاتفك.</string>
+    <string name="discord_footer">رسائل خاصة: هنا يستطيع حسابك المقترن في Discord فقط التحدث مع Mika. تُتجاهل قنوات الخادم والآخرون ما لم تشغّل «الخوادم والمجموعات». رمز البوت محفوظ بأمان على هاتفك.</string>
+    <string name="discord_group_step1_title">1. أضف البوت إلى خادمك</string>
+    <string name="discord_group_step1_sub">إن لم يكن هناك بعد، استخدم رابط «إضافة البوت» نفسه الذي استخدمته عند الإقران واختر ذلك الخادم.</string>
+    <string name="discord_group_step2_title">2. اسمح له بالقراءة والكتابة في القناة</string>
+    <string name="discord_group_step2_sub">يجب أن يرى البوت القناة ويرسل الرسائل فيها (إعدادات القناة ← الأذونات). معظم الخوادم تسمح بذلك مسبقًا.</string>
+    <string name="discord_group_step3_title">3. اذكر البوت</string>
+    <string name="discord_group_step3_sub">في تلك القناة، اكتب @اسم_البوت وما تحتاجه. يرد Mika في القناة.</string>
 </resources>

@@ -71,6 +71,7 @@ class TelegramRuntime(
     override val remoteUnlock = true
     override val titleRes = R.string.telegram_title
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
+    override val groups get() = store.groups
     fun acknowledge(messageId: String) = store.acknowledge(messageId)
 
     override val tag = TAG

@@ -83,6 +83,7 @@ class DiscordRuntime(
     override val remoteUnlock = true
     override val titleRes = R.string.discord_title
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
+    override val groups get() = store.groups
 
     override val tag = TAG
     override val sessionRestartMs = SESSION_RESTART_MS
@@ -101,7 +102,9 @@ class DiscordRuntime(
 
     override suspend fun runSession(connected: () -> Unit) {
         val account = store.current()?.takeIf { it.enabled } ?: return
-        resume = gateway.runSession(api.getGatewayUrl(account.botToken), account.botToken, resume) { event ->
+        // 群聊开关开着才订服务器消息;开关一变就重连(setGroupPolicy),续接状态随之清掉,按新意图重新登录
+        resume = gateway.runSession(api.getGatewayUrl(account.botToken), account.botToken, resume,
+            includeGuilds = groupPolicy.value.allowGroupMentions) { event ->
             when (event) {
                 is DiscordGateway.Event.Connected -> {
                     connected()

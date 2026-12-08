@@ -82,5 +82,11 @@
     <string name="slack_cap_long_replies">长回复自动分段</string>
     <string name="slack_cap_phone">远程控制手机任务</string>
     <string name="slack_supported">已支持</string>
-    <string name="slack_footer">仅限私聊：只有你配对的 Slack 账号能和 Mika 对话，工作区频道与其他人都会被忽略。令牌安全保存在本地。</string>
+    <string name="slack_footer">私聊：只有你配对的 Slack 账号能在这里和 Mika 对话。工作区频道和其他人都会被忽略，除非你打开了「服务器与群聊」。令牌安全保存在本地。</string>
+    <string name="slack_group_step1_title">1. 让应用收得到 @</string>
+    <string name="slack_group_step1_sub">用 Mika 提供的配置新建的应用已经可以。旧应用：在 Slack 应用后台的 OAuth &amp; Permissions 里加上 app_mentions:read，在 Event Subscriptions 里加上 app_mention，再点 Reinstall to Workspace。</string>
+    <string name="slack_group_step2_title">2. 把应用邀请进频道</string>
+    <string name="slack_group_step2_sub">在频道里发送 /invite @Mika（换成你的应用名）。</string>
+    <string name="slack_group_step3_title">3. @应用</string>
+    <string name="slack_group_step3_sub">发送「@Mika + 要办的事」。Mika 会在你那条消息下面的消息列里回复。</string>
 </resources>

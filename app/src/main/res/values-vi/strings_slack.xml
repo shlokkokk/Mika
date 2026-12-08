@@ -82,5 +82,11 @@
     <string name="slack_cap_long_replies">Phản hồi dài (tự động chia)</string>
     <string name="slack_cap_phone">Tác vụ điện thoại từ xa</string>
     <string name="slack_supported">Hỗ trợ</string>
-    <string name="slack_footer">Chỉ DM riêng tư: chỉ tài khoản Slack đã ghép nối của bạn mới nói chuyện được với Mika; kênh và người khác bị bỏ qua. Token được lưu an toàn trên điện thoại.</string>
+    <string name="slack_footer">DM riêng tư: ở đây chỉ tài khoản Slack đã ghép nối của bạn mới nói chuyện được với Mika. Kênh trong không gian làm việc và người khác bị bỏ qua, trừ khi bạn bật Máy chủ &amp; nhóm. Token được lưu an toàn trên điện thoại.</string>
+    <string name="slack_group_step1_title">1. Cho ứng dụng nhận lượt nhắc tên</string>
+    <string name="slack_group_step1_sub">Ứng dụng tạo từ cấu hình của Mika đã nhận được sẵn. Với ứng dụng cũ: trong Slack App Settings, thêm app_mentions:read ở OAuth &amp; Permissions và app_mention ở Event Subscriptions, rồi chạm Reinstall to Workspace.</string>
+    <string name="slack_group_step2_title">2. Mời ứng dụng vào kênh</string>
+    <string name="slack_group_step2_sub">Trong kênh, gửi /invite @Mika (tên ứng dụng của bạn).</string>
+    <string name="slack_group_step3_title">3. Nhắc tên ứng dụng</string>
+    <string name="slack_group_step3_sub">Viết @Mika kèm việc cần làm. Mika trả lời trong chuỗi tin nhắn bên dưới tin của bạn.</string>
 </resources>

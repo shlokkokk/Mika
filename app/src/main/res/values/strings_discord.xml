@@ -75,5 +75,11 @@
     <string name="discord_cap_long_replies">Long replies (auto-split)</string>
     <string name="discord_cap_phone">Remote phone tasks</string>
     <string name="discord_supported">Supported</string>
-    <string name="discord_footer">Private DMs only: only your paired Discord account can talk to Mika here; server channels and other users are ignored. Your bot token is saved safely on your phone.</string>
+    <string name="discord_footer">Private DMs: only your paired Discord account can talk to Mika here. Server channels and other people are ignored unless you turn on Servers &amp; groups. Your bot token is saved safely on your phone.</string>
+    <string name="discord_group_step1_title">1. Add the bot to your server</string>
+    <string name="discord_group_step1_sub">If it isn’t in the server yet, use the same Add bot link as when pairing and pick that server.</string>
+    <string name="discord_group_step2_title">2. Let it read and post in the channel</string>
+    <string name="discord_group_step2_sub">The bot needs to see the channel and send messages there (channel settings → Permissions). Most servers allow this already.</string>
+    <string name="discord_group_step3_title">3. @mention the bot</string>
+    <string name="discord_group_step3_sub">In that channel, write @your_bot and what you need. Mika replies in the channel.</string>
 </resources>

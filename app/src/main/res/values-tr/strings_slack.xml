@@ -82,5 +82,11 @@
     <string name="slack_cap_long_replies">Uzun yanıtlar (otomatik bölme)</string>
     <string name="slack_cap_phone">Uzaktan telefon görevleri</string>
     <string name="slack_supported">Destekleniyor</string>
-    <string name="slack_footer">Yalnızca özel DM’ler: Mika ile sadece eşleştirilmiş Slack hesabınız konuşabilir; kanallar ve diğer kişiler yok sayılır. Token’larınız telefonunuzda güvenle saklanır.</string>
+    <string name="slack_footer">Özel DM’ler: burada Mika ile yalnızca eşleştirilmiş Slack hesabınız konuşabilir. «Sunucular ve gruplar» açılmadıkça çalışma alanı kanalları ve diğer kişiler yok sayılır. Token’larınız telefonunuzda güvenle saklanır.</string>
+    <string name="slack_group_step1_title">1. Uygulamanın etiketleri almasını sağlayın</string>
+    <string name="slack_group_step1_sub">Mika’nın kurulum ayarıyla oluşturulan uygulamalar zaten alır. Eski bir uygulamada: Slack App Settings’te OAuth &amp; Permissions altına app_mentions:read, Event Subscriptions altına app_mention ekleyin ve Reinstall to Workspace’e dokunun.</string>
+    <string name="slack_group_step2_title">2. Uygulamayı kanala davet edin</string>
+    <string name="slack_group_step2_sub">Kanalda /invite @Mika gönderin (uygulamanızın adıyla).</string>
+    <string name="slack_group_step3_title">3. Uygulamayı etiketleyin</string>
+    <string name="slack_group_step3_sub">Mika’yı @ ile etiketleyip ne istediğinizi yazın. Mika mesajınızın altındaki yazışmada yanıt verir.</string>
 </resources>

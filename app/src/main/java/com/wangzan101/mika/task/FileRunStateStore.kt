@@ -70,6 +70,7 @@ class FileRunStateStore(
             put("runSucceeded", r.runSucceeded)
             r.channelPeer?.let { peer -> put("channelPeer", buildJsonObject {
                 put("channelId", peer.channelId); put("peerId", peer.peerId); put("threadId", peer.threadId)
+                peer.group?.let { put("group", it) }
             }) }
             put("channelMessageId", r.channelMessageId)
             put("userText", r.userText)
@@ -90,7 +91,8 @@ class FileRunStateStore(
         val peer = o["channelPeer"] as? JsonObject ?: return null
         return runCatching {
             ChannelPeer(peer.getValue("channelId").jsonPrimitive.content,
-                peer.getValue("peerId").jsonPrimitive.content, peer.getValue("threadId").jsonPrimitive.content)
+                peer.getValue("peerId").jsonPrimitive.content, peer.getValue("threadId").jsonPrimitive.content,
+                peer["group"]?.jsonPrimitive?.contentOrNull)
         }.getOrNull()
     }
 

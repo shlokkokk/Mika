@@ -75,5 +75,11 @@
     <string name="discord_cap_long_replies">Respuestas largas (división auto)</string>
     <string name="discord_cap_phone">Tareas remotas del teléfono</string>
     <string name="discord_supported">Compatible</string>
-    <string name="discord_footer">Solo DMs privados: solo tu cuenta vinculada de Discord puede hablar con Mika; los canales de servidor y otros usuarios se ignoran. El token se guarda de forma segura en tu teléfono.</string>
+    <string name="discord_footer">DMs privados: aquí solo tu cuenta vinculada de Discord puede hablar con Mika. Los canales de servidor y otras personas se ignoran, salvo que actives Servidores y grupos. El token del bot se guarda de forma segura en tu teléfono.</string>
+    <string name="discord_group_step1_title">1. Añade el bot a tu servidor</string>
+    <string name="discord_group_step1_sub">Si aún no está, usa el mismo enlace Añadir bot que al vincular y elige ese servidor.</string>
+    <string name="discord_group_step2_title">2. Deja que lea y escriba en el canal</string>
+    <string name="discord_group_step2_sub">El bot tiene que poder ver el canal y enviar mensajes ahí (ajustes del canal → Permisos). La mayoría de los servidores ya lo permiten.</string>
+    <string name="discord_group_step3_title">3. Menciona al bot</string>
+    <string name="discord_group_step3_sub">En ese canal, escribe @tu_bot y lo que necesitas. Mika responde en el canal.</string>
 </resources>

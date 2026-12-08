@@ -33,7 +33,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
-import com.wangzan101.mika.channel.ChannelGroupPolicy
 import com.wangzan101.mika.channel.ui.ChannelGroupMentionSection
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
 import com.wangzan101.mika.core.cap.telegram.TelegramBotInfo
@@ -461,11 +460,10 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 Text(stringResource(R.string.telegram_unbind), color = c.bad)
             }
 
-            var groupPolicy by remember { mutableStateOf(runtime.groupPolicy()) }
+            val groupPolicy by runtime.groupPolicy.collectAsState()
             ChannelGroupMentionSection(
                 policy = groupPolicy,
                 onPolicyChange = { next ->
-                    groupPolicy = next
                     scope.launch { withContext(Dispatchers.IO) { runtime.setGroupPolicy(next) } }
                 },
                 setupSteps = listOf(

@@ -82,5 +82,11 @@
     <string name="slack_cap_long_replies">الردود الطويلة (تقسيم تلقائي)</string>
     <string name="slack_cap_phone">مهام الهاتف عن بُعد</string>
     <string name="slack_supported">مدعوم</string>
-    <string name="slack_footer">رسائل خاصة فقط: حسابك المقترن في Slack فقط يمكنه مخاطبة Mika؛ القنوات والآخرون يتم تجاهلهم. رموزك محفوظة بأمان على هاتفك.</string>
+    <string name="slack_footer">رسائل خاصة: هنا يستطيع حسابك المقترن في Slack فقط التحدث مع Mika. تُتجاهل قنوات مساحة العمل والآخرون ما لم تشغّل «الخوادم والمجموعات». رموزك محفوظة بأمان على هاتفك.</string>
+    <string name="slack_group_step1_title">1. اسمح للتطبيق باستلام الإشارات</string>
+    <string name="slack_group_step1_sub">التطبيقات المنشأة من إعداد Mika تستطيع ذلك بالفعل. للتطبيق الأقدم: في Slack App Settings أضف app_mentions:read ضمن OAuth &amp; Permissions و app_mention ضمن Event Subscriptions، ثم اضغط Reinstall to Workspace.</string>
+    <string name="slack_group_step2_title">2. ادعُ التطبيق إلى القناة</string>
+    <string name="slack_group_step2_sub">في القناة، أرسل /invite @Mika (باسم تطبيقك).</string>
+    <string name="slack_group_step3_title">3. اذكر التطبيق</string>
+    <string name="slack_group_step3_sub">اكتب @Mika وما تحتاجه. يرد Mika في سلسلة تحت رسالتك.</string>
 </resources>

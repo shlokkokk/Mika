@@ -75,5 +75,11 @@
     <string name="discord_cap_long_replies">長回覆自動分段</string>
     <string name="discord_cap_phone">遠端控制手機任務</string>
     <string name="discord_supported">已支援</string>
-    <string name="discord_footer">僅限私訊：只有你配對的 Discord 帳號能與 Mika 對話，所有伺服器頻道與他人皆會被忽略。權杖安全儲存在本機。</string>
+    <string name="discord_footer">私訊：只有你配對的 Discord 帳號能在這裡與 Mika 對話。伺服器頻道與其他人都會被忽略，除非你開啟了「伺服器與群組」。權杖安全儲存在本機。</string>
+    <string name="discord_group_step1_title">1. 把機器人加進伺服器</string>
+    <string name="discord_group_step1_sub">如果還沒加，用配對時的那個「新增機器人」連結，選這個伺服器。</string>
+    <string name="discord_group_step2_title">2. 讓它能看、能發這個頻道</string>
+    <string name="discord_group_step2_sub">機器人要能看到這個頻道、能在裡面發訊息（頻道設定 → 權限）。大多數伺服器預設就可以。</string>
+    <string name="discord_group_step3_title">3. 在頻道裡 @機器人</string>
+    <string name="discord_group_step3_sub">在那個頻道傳送「@你的機器人 + 要辦的事」。Mika 會回在頻道裡。</string>
 </resources>

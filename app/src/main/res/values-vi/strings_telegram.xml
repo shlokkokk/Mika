@@ -64,10 +64,16 @@
     <string name="telegram_cap_images">Gửi &amp; nhận hình ảnh</string>
     <string name="telegram_cap_long_replies">Tự động chia nhỏ phản hồi dài (4096+ ký tự)</string>
     <string name="telegram_cap_phone">Tự động hóa điện thoại &amp; mở khóa từ xa</string>
-    <string name="telegram_footer">Chỉ trò chuyện riêng 1-1: chỉ tài khoản Telegram đã ghép nối của bạn mới nói chuyện được với Mika; nhóm chat và người khác bị bỏ qua.</string>
+    <string name="telegram_footer">Trò chuyện riêng: ở đây chỉ tài khoản Telegram đã ghép nối của bạn mới nói chuyện được với Mika. Nhóm chat và người khác bị bỏ qua, trừ khi bạn bật Máy chủ &amp; nhóm.</string>
 
     <string name="telegram_notif_title">Mika Telegram đang hoạt động</string>
     <string name="telegram_notif_body">Đang lắng nghe lệnh riêng từ tài khoản Telegram đã ghép nối</string>
     <string name="telegram_turn_off">Tắt</string>
     <string name="telegram_image_receive_failed">Không nhận được hình ảnh. Tác vụ chưa bắt đầu; vui lòng gửi lại ít ảnh hoặc ảnh nhỏ hơn.</string>
+    <string name="telegram_group_step1_title">1. Thêm bot vào nhóm</string>
+    <string name="telegram_group_step1_sub">Trong nhóm Telegram, chạm vào tên nhóm → Thêm thành viên, tìm bot của bạn và thêm vào.</string>
+    <string name="telegram_group_step2_title">2. Cho bot thấy lượt nhắc tên</string>
+    <string name="telegram_group_step2_sub">Gửi /setprivacy cho @BotFather, chọn bot của bạn rồi chọn Disable. Hoặc thay vào đó, đặt bot làm quản trị viên nhóm.</string>
+    <string name="telegram_group_step3_title">3. Nhắc tên bot</string>
+    <string name="telegram_group_step3_sub">Viết @bot_của_bạn kèm việc cần làm, hoặc trả lời một tin nhắn của bot. Mika trả lời ngay trong nhóm.</string>
 </resources>

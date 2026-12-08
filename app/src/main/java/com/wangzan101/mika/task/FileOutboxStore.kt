@@ -34,7 +34,7 @@ class FileOutboxStore(
                 val id = o.getValue("id").jsonPrimitive.content
                 val threadId = o.getValue("threadId").jsonPrimitive.content
                 val peer = ChannelPeer(o.getValue("channelId").jsonPrimitive.content,
-                    o.getValue("peerId").jsonPrimitive.content, threadId)
+                    o.getValue("peerId").jsonPrimitive.content, threadId, o["group"]?.jsonPrimitive?.contentOrNull)
                 val text = o["text"]?.jsonPrimitive?.contentOrNull.orEmpty()
                 val delivery: Delivery = when (o.getValue("kind").jsonPrimitive.content) {
                     "ask" -> Delivery.Ask(id, threadId, o.getValue("askId").jsonPrimitive.content,
@@ -74,6 +74,7 @@ class FileOutboxStore(
             val d = r.delivery
             put("id", d.id); put("threadId", d.threadId)
             put("channelId", r.peer.channelId); put("peerId", r.peer.peerId)
+            r.peer.group?.let { put("group", it) }
             put("state", r.state.name)
             when (d) {
                 is Delivery.Ask -> {

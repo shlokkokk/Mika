@@ -82,5 +82,11 @@
     <string name="slack_cap_long_replies">Balasan panjang (bagi otomatis)</string>
     <string name="slack_cap_phone">Tugas ponsel jarak jauh</string>
     <string name="slack_supported">Didukung</string>
-    <string name="slack_footer">Hanya DM pribadi: hanya akun Slack Anda yang terpasang yang dapat menghubungi Mika; saluran dan orang lain diabaikan. Token Anda disimpan aman di ponsel.</string>
+    <string name="slack_footer">DM pribadi: di sini hanya akun Slack Anda yang terpasang yang bisa berbicara dengan Mika. Saluran workspace dan orang lain diabaikan, kecuali Anda mengaktifkan Server &amp; grup. Token Anda disimpan aman di ponsel.</string>
+    <string name="slack_group_step1_title">1. Biarkan aplikasi menerima mention</string>
+    <string name="slack_group_step1_sub">Aplikasi yang dibuat dari konfigurasi Mika sudah bisa. Untuk aplikasi lama: di Slack App Settings, tambahkan app_mentions:read di OAuth &amp; Permissions dan app_mention di Event Subscriptions, lalu ketuk Reinstall to Workspace.</string>
+    <string name="slack_group_step2_title">2. Undang aplikasi ke saluran</string>
+    <string name="slack_group_step2_sub">Di saluran, kirim /invite @Mika (nama aplikasi Anda).</string>
+    <string name="slack_group_step3_title">3. Mention aplikasi</string>
+    <string name="slack_group_step3_sub">Tulis @Mika dan apa yang Anda perlukan. Mika menjawab di utas di bawah pesan Anda.</string>
 </resources>

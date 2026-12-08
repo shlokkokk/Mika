@@ -64,10 +64,16 @@
     <string name="telegram_cap_images">Görsel gönderme ve alma</string>
     <string name="telegram_cap_long_replies">Uzun yanıtları otomatik bölme (4096+ karakter)</string>
     <string name="telegram_cap_phone">Telefon otomasyonu ve uzaktan kilit açma</string>
-    <string name="telegram_footer">Yalnızca birebir özel sohbet: Mika ile sadece eşleştirilmiş Telegram hesabınız konuşabilir; gruplar ve diğer kişiler yok sayılır.</string>
+    <string name="telegram_footer">Özel sohbetler: burada Mika ile yalnızca eşleştirilmiş Telegram hesabınız konuşabilir. «Sunucular ve gruplar» açılmadıkça gruplar ve diğer kişiler yok sayılır.</string>
 
     <string name="telegram_notif_title">Mika Telegram etkin</string>
     <string name="telegram_notif_body">Eşleştirilmiş Telegram hesabından gelen özel komutlar dinleniyor</string>
     <string name="telegram_turn_off">Kapat</string>
     <string name="telegram_image_receive_failed">Görseller alınamadı. Görev başlatılmadı; lütfen daha az veya daha küçük görsel gönderin.</string>
+    <string name="telegram_group_step1_title">1. Botu gruba ekleyin</string>
+    <string name="telegram_group_step1_sub">Telegram grubunda grup adına dokunun → Üye ekle, botunuzu arayıp ekleyin.</string>
+    <string name="telegram_group_step2_title">2. Botun etiketleri görmesini sağlayın</string>
+    <string name="telegram_group_step2_sub">\@BotFather’a /setprivacy gönderin, botunuzu seçin ve Disable’ı seçin. Ya da bunun yerine botu grup yöneticisi yapın.</string>
+    <string name="telegram_group_step3_title">3. Botu etiketleyin</string>
+    <string name="telegram_group_step3_sub">Botun adını @ ile yazıp ne istediğinizi ekleyin ya da botun bir mesajını yanıtlayın. Mika grupta yanıt verir.</string>
 </resources>

@@ -82,5 +82,11 @@
     <string name="slack_cap_long_replies">پاسخ‌های طولانی (تقسیم خودکار)</string>
     <string name="slack_cap_phone">کارهای از راه دور گوشی</string>
     <string name="slack_supported">پشتیبانی می‌شود</string>
-    <string name="slack_footer">فقط پیام خصوصی: فقط حساب Slack جفت‌شده شما می‌تواند با Mika گفتگو کند؛ کانال‌ها و دیگران نادیده گرفته می‌شوند. توکن‌ها با امنیت در گوشی ذخیره می‌شوند.</string>
+    <string name="slack_footer">پیام خصوصی: اینجا فقط حساب Slack جفت‌شده شما می‌تواند با Mika گفتگو کند. کانال‌های فضای کاری و دیگران نادیده گرفته می‌شوند، مگر اینکه «سرورها و گروه‌ها» را روشن کنید. توکن‌ها با امنیت در گوشی ذخیره می‌شوند.</string>
+    <string name="slack_group_step1_title">1. بگذارید برنامه منشن‌ها را دریافت کند</string>
+    <string name="slack_group_step1_sub">برنامه‌هایی که با پیکربندی Mika ساخته شده‌اند از قبل می‌توانند. برای برنامه قدیمی: در Slack App Settings، app_mentions:read را در OAuth &amp; Permissions و app_mention را در Event Subscriptions اضافه کنید و Reinstall to Workspace را بزنید.</string>
+    <string name="slack_group_step2_title">2. برنامه را به کانال دعوت کنید</string>
+    <string name="slack_group_step2_sub">در کانال، /invite @Mika را بفرستید (با نام برنامه خود).</string>
+    <string name="slack_group_step3_title">3. برنامه را منشن کنید</string>
+    <string name="slack_group_step3_sub">بنویسید @Mika و کاری که می‌خواهید. Mika در رشته زیر پیام شما پاسخ می‌دهد.</string>
 </resources>

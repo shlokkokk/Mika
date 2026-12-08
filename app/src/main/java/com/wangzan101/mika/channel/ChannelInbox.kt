@@ -33,7 +33,8 @@ data class PendingChannelMessage(
  * - 带图的消息在收图前后提问换了,就只确认收下,不当回答;
  * - 图片收不下来、消息类型不支持([isUnsupported])的消息只回一条 [Delivery.Notice] 再确认,不起任务。
  *
- * 各渠道只在确认了是已绑定的主人之后才把消息交到这里,别人的消息照旧在渠道里忽略。
+ * 各渠道只在确认了是已绑定的主人(或群聊开关让收的群里那一方)之后才把消息交到这里,别人的消息照旧在渠道里忽略。
+ * 群里每个发言人各有一条线(见 ChannelPeer.group),提问编号、停止、取消都只在自己那条线上,碰不到别人的任务。
  */
 class ChannelInbox(
     private val channelId: String,

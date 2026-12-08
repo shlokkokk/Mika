@@ -85,6 +85,7 @@ class SlackRuntime(
     override val remoteUnlock = true
     override val titleRes = R.string.slack_title
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
+    override val groups get() = store.groups
 
     override val tag = TAG
     override val sessionRestartMs = SESSION_RESTART_MS
@@ -114,7 +115,9 @@ class SlackRuntime(
                 }
             }
             try {
-                socket.runSession(api.openSocketConnection(account.appToken)) { event ->
+                // 群聊开关开着才收频道里 @Mika 的事件;开关一变就重连(setGroupPolicy)
+                socket.runSession(api.openSocketConnection(account.appToken),
+                    includeMentions = groupPolicy.value.allowGroupMentions) { event ->
                     when (event) {
                         is SlackSocket.Event.Connected -> connected()
                         is SlackSocket.Event.Message -> channel.stageIncoming(event.message, account)

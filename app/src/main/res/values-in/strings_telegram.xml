@@ -64,10 +64,16 @@
     <string name="telegram_cap_images">Kirim &amp; terima gambar</string>
     <string name="telegram_cap_long_replies">Pisahkan balasan panjang otomatis (4096+ karakter)</string>
     <string name="telegram_cap_phone">Otomatisasi ponsel &amp; buka kunci jarak jauh</string>
-    <string name="telegram_footer">Hanya obrolan pribadi 1-lawan-1: hanya akun Telegram Anda yang terpasang yang dapat menghubungi Mika; grup dan orang lain diabaikan.</string>
+    <string name="telegram_footer">Obrolan pribadi: di sini hanya akun Telegram Anda yang terpasang yang bisa berbicara dengan Mika. Grup dan orang lain diabaikan, kecuali Anda mengaktifkan Server &amp; grup.</string>
 
     <string name="telegram_notif_title">Mika Telegram aktif</string>
     <string name="telegram_notif_body">Mendengarkan perintah pribadi dari akun Telegram tertaut</string>
     <string name="telegram_turn_off">Matikan</string>
     <string name="telegram_image_receive_failed">Gambar gagal diterima. Tidak ada tugas dimulai; kirim ulang gambar lebih sedikit atau lebih kecil.</string>
+    <string name="telegram_group_step1_title">1. Tambahkan bot ke grup</string>
+    <string name="telegram_group_step1_sub">Di grup Telegram, ketuk nama grup → Tambah anggota, cari bot Anda lalu tambahkan.</string>
+    <string name="telegram_group_step2_title">2. Biarkan bot melihat mention</string>
+    <string name="telegram_group_step2_sub">Kirim /setprivacy ke @BotFather, pilih bot Anda, lalu pilih Disable. Atau jadikan bot admin grup sebagai gantinya.</string>
+    <string name="telegram_group_step3_title">3. Mention bot</string>
+    <string name="telegram_group_step3_sub">Tulis @bot_anda dan apa yang Anda perlukan, atau balas salah satu pesannya. Mika menjawab di grup.</string>
 </resources>

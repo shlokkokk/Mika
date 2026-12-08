@@ -2,10 +2,7 @@ package com.wangzan101.mika.discord
 
 import android.content.Context
 import android.util.Log
-import com.wangzan101.mika.channel.ChannelGroupPolicy
-import com.wangzan101.mika.channel.ChannelGroupPolicyStore
-import com.wangzan101.mika.channel.groupSenderId
-import com.wangzan101.mika.channel.isGroupPeer
+import com.wangzan101.mika.channel.ChannelGroups
 import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.workspace.AtomicFiles
@@ -66,6 +63,9 @@ class DiscordStore internal constructor(
 
     private var state = readState()
 
+    /** 群里 @Mika 的开关;主人是绑定的那个用户。 */
+    val groups = ChannelGroups(File(dir, "group_policy.json")) { _account.value?.ownerUserId }
+
     @Synchronized fun current(): DiscordAccount? = _account.value
 
     /** 换了主人或机器人就从空收件箱重新开始;同一账号重新绑定保留未处理的消息。 */
@@ -91,12 +91,12 @@ class DiscordStore internal constructor(
         return acc.ownerUserId == userId && acc.dmChannelId == channelId
     }
 
-    /** 已绑定、打开着,且是主人的私信对话。 */
+    /** 已绑定、打开着,且是主人的私信对话,或群聊开关还让收的群里那一方。 */
     @Synchronized fun accepts(peer: ChannelPeer): Boolean {
         val acc = _account.value ?: return false
         if (!acc.enabled || peer.channelId != DiscordChannel.ID) return false
-        return if (peer.isGroupPeer()) {
-            groupPolicy().allowsGroupMessage(peer.groupSenderId() == acc.ownerUserId)
+        return if (peer.group != null) {
+            groups.accepts(peer)
         } else {
             isOwner(peer.peerId, peer.threadId)
         }
@@ -161,26 +161,13 @@ class DiscordStore internal constructor(
         )
     }
 
-    private val groupPolicyStore = ChannelGroupPolicyStore(File(dir, "group_policy.json"))
-    private val _groupPolicy = MutableStateFlow(groupPolicyStore.read())
-    val groupPolicyFlow: StateFlow<ChannelGroupPolicy> = _groupPolicy.asStateFlow()
-
-    @Synchronized fun groupPolicy(): ChannelGroupPolicy = _groupPolicy.value
-
-    @Synchronized fun setGroupPolicy(policy: ChannelGroupPolicy) {
-        groupPolicyStore.write(policy)
-        _groupPolicy.value = groupPolicyStore.read()
-    }
-
     @Synchronized fun clear() {
         accountFile.delete()
         stateFile.delete()
         unlockFile.delete()
-        groupPolicyStore.clear()
         state = DiscordState()
         _account.value = null
         _unlockAllowed.value = false
-        _groupPolicy.value = ChannelGroupPolicy()
     }
 
     private fun readAccount(): DiscordAccount? = runCatching {

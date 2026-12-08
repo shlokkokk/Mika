@@ -37,6 +37,8 @@ class SlackSocket(
     /** [onEvent] 先记下收到的消息再返回;耗时处理由调用方另行调度,避免延误确认。抛错时不确认,由 Slack 重试。 */
     suspend fun runSession(
         socketUrl: String,
+        /** 也收频道里 @机器人 的事件(app_mention);群聊开关关着时只收私信。 */
+        includeMentions: Boolean = false,
         onEvent: suspend (Event) -> Unit,
     ) = withContext(Dispatchers.IO) {
         val frames = Channel<String>(Channel.UNLIMITED)
@@ -75,7 +77,7 @@ class SlackSocket(
                 val obj = runCatching { json.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: continue
                 val type = obj["type"]?.jsonPrimitive?.contentOrNull
                 if (type == "events_api") {
-                    messageOf(obj)?.let { onEvent(Event.Message(it)) }
+                    messageOf(obj, includeMentions)?.let { onEvent(Event.Message(it)) }
                 }
                 val envelopeId = obj["envelope_id"]?.jsonPrimitive?.contentOrNull
                 if (!envelopeId.isNullOrBlank()) {
@@ -104,15 +106,21 @@ class SlackSocket(
         }
     }
 
-    private fun messageOf(envelope: JsonObject): SlackMessage? {
+    /**
+     * 私信里的消息(message.im),以及 [includeMentions] 时频道里 @机器人 的消息(app_mention)。
+     * 频道里的普通消息事件(用户自己多订了 message.channels 时会来)一概不要:@ 到的那条已经作为 app_mention 来过。
+     */
+    private fun messageOf(envelope: JsonObject, includeMentions: Boolean): SlackMessage? {
         val payload = envelope["payload"] as? JsonObject ?: return null
         val event = payload["event"] as? JsonObject ?: return null
-        if (event["channel_type"]?.jsonPrimitive?.contentOrNull != "im") return null
         val channelId = event["channel"]?.jsonPrimitive?.contentOrNull ?: return null
-        return slackImMessageOf(
-            json, event, channelId,
-            eventId = payload["event_id"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() },
-            teamId = payload["team_id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-        )
+        val eventId = payload["event_id"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+        val teamId = payload["team_id"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        return when {
+            event["type"]?.jsonPrimitive?.contentOrNull == SLACK_MENTION ->
+                if (includeMentions) slackMessageOf(json, event, channelId, eventId, teamId, type = SLACK_MENTION, channelType = SLACK_MENTION) else null
+            event["channel_type"]?.jsonPrimitive?.contentOrNull == "im" -> slackImMessageOf(json, event, channelId, eventId, teamId)
+            else -> null
+        }
     }
 }

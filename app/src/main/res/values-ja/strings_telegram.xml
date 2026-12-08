@@ -64,10 +64,16 @@
     <string name="telegram_cap_images">画像の送受信</string>
     <string name="telegram_cap_long_replies">長文返信の自動分割（4096文字以上）</string>
     <string name="telegram_cap_phone">スマホ自動操作とリモートロック解除</string>
-    <string name="telegram_footer">1 対 1 の個人チャット専用：ペアリングしたあなたの Telegram アカウントのみ応答し、グループや他の人は無視されます。</string>
+    <string name="telegram_footer">個人チャット：ここで Mika と話せるのはペアリングしたあなたの Telegram アカウントだけです。「サーバーとグループ」をオンにしない限り、グループや他の人は無視されます。</string>
 
     <string name="telegram_notif_title">Mika Telegram 稼働中</string>
     <string name="telegram_notif_body">ペアリング済み Telegram アカウントからのコマンドを待機中</string>
     <string name="telegram_turn_off">オフにする</string>
     <string name="telegram_image_receive_failed">画像を受信できなかったためタスクを開始しませんでした。枚数やサイズを減らして再送してください。</string>
+    <string name="telegram_group_step1_title">1. ボットをグループに追加</string>
+    <string name="telegram_group_step1_sub">Telegram のグループでグループ名 → メンバーを追加 をタップし、ボットを検索して追加します。</string>
+    <string name="telegram_group_step2_title">2. ボットがメンションを読めるようにする</string>
+    <string name="telegram_group_step2_sub">\@BotFather に /setprivacy を送り、ボットを選んで Disable を選びます。代わりにボットをグループの管理者にしても構いません。</string>
+    <string name="telegram_group_step3_title">3. グループでボットをメンション</string>
+    <string name="telegram_group_step3_sub">「@ボット名 ＋ 用件」を送るか、ボットのメッセージに返信します。Mika はグループ内で返信します。</string>
 </resources>

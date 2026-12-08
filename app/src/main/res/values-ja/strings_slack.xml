@@ -82,5 +82,11 @@
     <string name="slack_cap_long_replies">長文返信（自動分割）</string>
     <string name="slack_cap_phone">リモート端末タスク</string>
     <string name="slack_supported">対応済み</string>
-    <string name="slack_footer">個人 DM 専用：ペアリングしたあなたの Slack アカウントのみ応答し、チャンネルや他人は無視されます。トークンは端末内に安全に保存されます。</string>
+    <string name="slack_footer">個人 DM：ここで Mika と話せるのはペアリングしたあなたの Slack アカウントだけです。「サーバーとグループ」をオンにしない限り、ワークスペースのチャンネルや他の人は無視されます。トークンは端末内に安全に保存されます。</string>
+    <string name="slack_group_step1_title">1. アプリがメンションを受け取れるようにする</string>
+    <string name="slack_group_step1_sub">Mika の設定から作ったアプリならそのままで大丈夫です。以前のアプリは、Slack App Settings の OAuth &amp; Permissions に app_mentions:read、Event Subscriptions に app_mention を追加し、Reinstall to Workspace をタップします。</string>
+    <string name="slack_group_step2_title">2. アプリをチャンネルに招待</string>
+    <string name="slack_group_step2_sub">チャンネルで /invite @Mika（あなたのアプリ名）を送ります。</string>
+    <string name="slack_group_step3_title">3. アプリをメンション</string>
+    <string name="slack_group_step3_sub">「@Mika ＋ 用件」を送ります。Mika はあなたのメッセージのスレッドで返信します。</string>
 </resources>

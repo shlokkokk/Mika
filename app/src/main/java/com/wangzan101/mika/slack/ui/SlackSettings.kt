@@ -539,7 +539,7 @@ fun SlackSettingsScreen(
                 )
             }
 
-            val groupPolicy by runtime.groupPolicyFlow.collectAsState()
+            val groupPolicy by runtime.groupPolicy.collectAsState()
             ChannelGroupMentionSection(
                 policy = groupPolicy,
                 onPolicyChange = { next ->

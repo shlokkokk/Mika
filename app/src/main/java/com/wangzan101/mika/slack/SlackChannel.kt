@@ -1,10 +1,12 @@
 package com.wangzan101.mika.slack
 
 import android.util.Log
+import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
 import com.wangzan101.mika.channel.ChannelPlaceholders
 import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.agent.AttachmentLines
+import com.wangzan101.mika.core.cap.slack.SLACK_MENTION
 import com.wangzan101.mika.core.cap.slack.SlackApi
 import com.wangzan101.mika.core.cap.slack.SlackMessage
 import com.wangzan101.mika.core.run.Channel
@@ -21,8 +23,8 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Slack 私信渠道:只收主人在和应用的私信里发的消息。收件规则(提问编号、停止、图片收不下来)
- * 走共用的 [ChannelInbox],和微信、Telegram、Discord 一致。
+ * Slack 渠道:私信只收主人在和应用的私信里发的消息;频道里只收 @Mika 的消息(app_mention),而且要群聊开关让收
+ * ([SlackStore.groups])。收件规则(提问编号、停止、图片收不下来)走共用的 [ChannelInbox],和微信、Telegram、Discord 一致。
  */
 class SlackChannel(
     private val api: SlackApi,
@@ -73,7 +75,7 @@ class SlackChannel(
                             return@withContext SendOutcome.Failed
                         }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
-                        api.uploadImage(account.botToken, peer.threadId, bytes, fileName)
+                        api.uploadImage(account.botToken, targetOf(peer), bytes, fileName)
                     }
 
                     is Delivery.Result -> sendText(account, peer, delivery.text, threadTs)
@@ -81,7 +83,7 @@ class SlackChannel(
                     is Delivery.Progress -> sendText(account, peer, delivery.text, threadTs)
                     is Delivery.Notice -> placeholders.sent(delivery, sendText(account, peer, delivery.text, threadTs))
                 }
-                placeholders.retire(delivery) { api.deleteMessage(account.botToken, peer.threadId, it) }
+                placeholders.retire(delivery) { api.deleteMessage(account.botToken, targetOf(peer), it) }
                 SendOutcome.Delivered
             } catch (e: Exception) {
                 sendOutcomeOf(e).also { Log.w(TAG, "Slack delivery send $it", e) }
@@ -92,15 +94,29 @@ class SlackChannel(
     private suspend fun sendText(account: SlackAccount, peer: ChannelPeer, text: String, threadTs: String?): String? {
         val body = text.trim()
         if (body.isEmpty()) return null
-        return api.postMessage(account.botToken, peer.threadId, body, threadTs)
+        return api.postMessage(account.botToken, targetOf(peer), body, threadTs)
+    }
+
+    /** 发到哪个 Slack 会话:群里那一轮回到那个频道(挂在 @Mika 那条消息的消息列里),私聊回到私信。 */
+    private fun targetOf(peer: ChannelPeer): String = peer.group ?: peer.threadId
+
+    /**
+     * 这条消息是谁、在哪说的,以及要办的事(频道里去掉 @Mika 之后的那段)。私信要是主人的;
+     * 频道里要 @ 到 Mika、开关让收,还得带了点东西(只 @ 一下不算)。都不是时为 null,这条什么也不做。
+     */
+    private fun addressed(message: SlackMessage, account: SlackAccount): Pair<ChannelPeer, String>? = when (message.channelType) {
+        "im" -> ChannelPeer(ID, message.userId, message.channelId) to message.text.trim()
+        SLACK_MENTION -> ChannelGroupMentions.extractUserIdMention(message.text, account.botUserId)
+            ?.takeIf { it.isNotEmpty() || message.files.isNotEmpty() }
+            ?.let { body -> store.groups.peer(ID, message.userId, message.channelId)?.let { it to body } }
+        else -> null
     }
 
     /** 只验证和落盘，成功返回后 Socket 才确认。下载和投递留给收件协程。 */
     internal fun stageIncoming(message: SlackMessage, account: SlackAccount) {
-        if (message.channelType != "im" || message.userId == account.botUserId) return
-        val peer = ChannelPeer(ID, message.userId, message.channelId)
+        if (message.userId == account.botUserId) return
+        val (peer, text) = addressed(message, account) ?: return
         if (store.current() != account || !store.accepts(peer)) return
-        val text = message.text.trim()
         if (isPairingCommand(text)) return
         checkNotNull(sink) { "Slack inbox is not registered" }
         store.stage(SlackIncoming(message, inbox.inputAskId(peer.threadId)), peer, account)
@@ -133,12 +149,10 @@ class SlackChannel(
 
     private suspend fun finishIncoming(incoming: SlackIncoming, account: SlackAccount, input: ChannelInputSink) {
         val message = incoming.message
-        val peer = ChannelPeer(ID, message.userId, message.channelId)
-        if (!store.accepts(peer)) {
+        val (peer, text) = addressed(message, account)?.takeIf { store.accepts(it.first) } ?: run {
             store.discard(incoming, account)
             return
         }
-        val text = message.text.trim()
         val askId = incoming.askId
         val hasImages = message.files.any { it.isImage() }
         val pending = if (inbox.isUnsupported(text, hasImages, otherAttachments = message.files.any { !it.isImage() })) {

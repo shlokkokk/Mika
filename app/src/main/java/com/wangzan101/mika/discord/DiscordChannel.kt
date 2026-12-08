@@ -1,6 +1,7 @@
 package com.wangzan101.mika.discord
 
 import android.util.Log
+import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
 import com.wangzan101.mika.channel.ChannelPlaceholders
 import com.wangzan101.mika.channel.PendingChannelMessage
@@ -19,8 +20,8 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Discord 机器人私信渠道:只收主人在私信里发的消息。收件规则(提问编号、停止、图片收不下来)
- * 走共用的 [ChannelInbox],和微信、Telegram 一致。
+ * Discord 机器人渠道:私信只收主人的;服务器频道里只收 @Mika 的消息,而且要群聊开关让收([DiscordStore.groups])。
+ * 收件规则(提问编号、停止、图片收不下来)走共用的 [ChannelInbox],和微信、Telegram 一致。
  */
 class DiscordChannel(
     private val api: DiscordApi,
@@ -70,11 +71,11 @@ class DiscordChannel(
                             return@withContext SendOutcome.Failed
                         }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
-                        api.sendPhoto(account.botToken, peer.threadId, bytes, fileName)
+                        api.sendPhoto(account.botToken, targetOf(peer), bytes, fileName)
                     }
 
                     is Delivery.Progress -> {
-                        runCatching { api.sendTyping(account.botToken, peer.threadId) }
+                        runCatching { api.sendTyping(account.botToken, targetOf(peer)) }
                         sendText(account, peer, delivery.text, replyTo)
                     }
 
@@ -82,7 +83,7 @@ class DiscordChannel(
                     is Delivery.Ask -> sendText(account, peer, delivery.text, replyTo)
                     is Delivery.Notice -> placeholders.sent(delivery, sendText(account, peer, delivery.text, replyTo))
                 }
-                placeholders.retire(delivery) { api.deleteMessage(account.botToken, peer.threadId, it) }
+                placeholders.retire(delivery) { api.deleteMessage(account.botToken, targetOf(peer), it) }
                 SendOutcome.Delivered
             } catch (e: Exception) {
                 sendOutcomeOf(e).also { Log.w(TAG, "Discord delivery send $it", e) }
@@ -93,19 +94,35 @@ class DiscordChannel(
     private suspend fun sendText(account: DiscordAccount, peer: ChannelPeer, text: String, replyTo: String?): String? {
         val body = text.trim()
         if (body.isEmpty()) return null
-        return api.sendMessage(account.botToken, peer.threadId, body, replyTo)
+        return api.sendMessage(account.botToken, targetOf(peer), body, replyTo)
     }
 
-    /** 网关收到的一条私信。没开始接收(还没登记到网关)时不处理,也不标记,留给重连后的补发。 */
+    /** 发到哪个 Discord 频道:群里那一轮回到那个服务器频道,私聊回到私信频道。 */
+    private fun targetOf(peer: ChannelPeer): String = peer.group ?: peer.threadId
+
+    /**
+     * 网关收到的一条消息。没开始接收(还没登记到网关)时不处理,也不标记,留给重连后的补发。
+     * 服务器频道里没 @Mika、或开关不让收的消息直接忽略:不落盘、不确认、不回话。
+     */
     suspend fun handleIncoming(message: DiscordMessage) {
         val input = sink ?: return
-        if (message.author.bot || message.guildId != null) return
-        if (!store.isOwner(message.author.id, message.channelId)) return
-        val peer = ChannelPeer(ID, message.author.id, message.channelId)
+        if (message.author.bot) return
+        val peer: ChannelPeer
+        val body: String
+        if (message.guildId == null) {
+            if (!store.isOwner(message.author.id, message.channelId)) return
+            peer = ChannelPeer(ID, message.author.id, message.channelId)
+            body = message.content.trim()
+        } else {
+            val account = store.current() ?: return
+            body = ChannelGroupMentions.extractUserIdMention(message.content, account.botUserId) ?: return
+            peer = store.groups.peer(ID, message.author.id, message.channelId) ?: return
+            // 只 @ 了一下,什么也没带:不是要办的事
+            if (body.isEmpty() && message.attachments.isEmpty() && message.referencedMessage == null) return
+        }
         if (!store.accepts(peer) || store.hasMessage(message.id)) return
 
-        val body = message.content.trim()
-        val text = composePromptText(message)
+        val text = composePromptText(message, body)
         val hasImages = message.imageAttachments().isNotEmpty()
         if (isPairingCommand(body)) {
             store.acknowledge(message.id)
@@ -171,8 +188,8 @@ class DiscordChannel(
     private suspend fun dispatch(pending: PendingChannelMessage, input: ChannelInputSink) =
         inbox.dispatch(pending, input, acknowledge = { store.acknowledge(pending.messageId) })
 
-    private fun composePromptText(message: DiscordMessage): String {
-        val body = message.content.trim()
+    /** 服务器频道里的 [body] 是去掉 @Mika 之后的那段。 */
+    private fun composePromptText(message: DiscordMessage, body: String = message.content.trim()): String {
         val quoted = message.referencedMessage?.content?.trim()?.takeIf { it.isNotEmpty() } ?: return body
         return if (body.isEmpty()) quoted else "> $quoted\n\n$body"
     }

@@ -75,5 +75,11 @@
     <string name="discord_cap_long_replies">Balasan panjang (bagi otomatis)</string>
     <string name="discord_cap_phone">Tugas ponsel jarak jauh</string>
     <string name="discord_supported">Didukung</string>
-    <string name="discord_footer">Hanya DM pribadi: hanya akun Discord Anda yang terpasang yang dapat menghubungi Mika; saluran server dan orang lain diabaikan. Token disimpan aman di ponsel Anda.</string>
+    <string name="discord_footer">DM pribadi: di sini hanya akun Discord Anda yang terpasang yang bisa berbicara dengan Mika. Saluran server dan orang lain diabaikan, kecuali Anda mengaktifkan Server &amp; grup. Token bot disimpan aman di ponsel Anda.</string>
+    <string name="discord_group_step1_title">1. Tambahkan bot ke server</string>
+    <string name="discord_group_step1_sub">Jika belum ada di sana, pakai tautan Tambah bot yang sama seperti saat memasangkan, lalu pilih server itu.</string>
+    <string name="discord_group_step2_title">2. Izinkan bot membaca dan menulis di saluran</string>
+    <string name="discord_group_step2_sub">Bot perlu bisa melihat saluran dan mengirim pesan di sana (pengaturan saluran → Izin). Sebagian besar server sudah mengizinkannya.</string>
+    <string name="discord_group_step3_title">3. Mention bot</string>
+    <string name="discord_group_step3_sub">Di saluran itu, tulis @bot_anda dan apa yang Anda perlukan. Mika menjawab di saluran.</string>
 </resources>

@@ -64,10 +64,16 @@
     <string name="telegram_cap_images">收發圖片附件</string>
     <string name="telegram_cap_long_replies">超長回覆自動分段（4096+ 字元）</string>
     <string name="telegram_cap_phone">手機自動化與遠端解鎖</string>
-    <string name="telegram_footer">僅限一對一私訊：只有你配對的 Telegram 帳號能與 Mika 對話，群組與其他人皆會被忽略。</string>
+    <string name="telegram_footer">私訊：只有你配對的 Telegram 帳號能在這裡與 Mika 對話。群組與其他人都會被忽略，除非你開啟了「伺服器與群組」。</string>
 
     <string name="telegram_notif_title">Mika Telegram 運行中</string>
     <string name="telegram_notif_body">正在監聽來自已配對 Telegram 帳號的私訊指令</string>
     <string name="telegram_turn_off">關閉</string>
     <string name="telegram_image_receive_failed">圖片接收失敗，本次未啟動任務，請減少圖片數量或大小後重試。</string>
+    <string name="telegram_group_step1_title">1. 把機器人加進群組</string>
+    <string name="telegram_group_step1_sub">在 Telegram 群組裡點群組名稱 → 新增成員，搜尋你的機器人並加入。</string>
+    <string name="telegram_group_step2_title">2. 讓機器人看得到 @</string>
+    <string name="telegram_group_step2_sub">傳 /setprivacy 給 @BotFather，選你的機器人，再選 Disable。也可以改成把機器人設為群組管理員。</string>
+    <string name="telegram_group_step3_title">3. 在群組裡 @機器人</string>
+    <string name="telegram_group_step3_sub">傳送「@你的機器人 + 要辦的事」，或直接回覆它的訊息。Mika 會回在群組裡。</string>
 </resources>

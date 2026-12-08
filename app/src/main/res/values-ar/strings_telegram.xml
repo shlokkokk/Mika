@@ -64,10 +64,16 @@
     <string name="telegram_cap_images">إرسال واستقبال الصور</string>
     <string name="telegram_cap_long_replies">تقسيم الردود الطويلة تلقائيًا (أكثر من 4096 حرفًا)</string>
     <string name="telegram_cap_phone">أتمتة الهاتف وفتح القفل عن بُعد</string>
-    <string name="telegram_footer">محادثة خاصة فردية فقط: حسابك المقترن في Telegram فقط يمكنه مخاطبة Mika؛ المجموعات والآخرون يتم تجاهلهم.</string>
+    <string name="telegram_footer">الدردشات الخاصة: هنا يستطيع حسابك المقترن في Telegram فقط التحدث مع Mika. تُتجاهل المجموعات والآخرون ما لم تشغّل «الخوادم والمجموعات».</string>
 
     <string name="telegram_notif_title">Mika Telegram نشط</string>
     <string name="telegram_notif_body">جارٍ الاستماع للأوامر الخاصة من حساب Telegram المربوط</string>
     <string name="telegram_turn_off">إيقاف</string>
     <string name="telegram_image_receive_failed">تعذر استلام الصور ولم تبدأ أي مهمة. يرجى إعادة إرسال صور أقل أو أصغر.</string>
+    <string name="telegram_group_step1_title">1. أضف البوت إلى المجموعة</string>
+    <string name="telegram_group_step1_sub">في مجموعة Telegram، اضغط على اسم المجموعة ← إضافة أعضاء، وابحث عن البوت وأضفه.</string>
+    <string name="telegram_group_step2_title">2. اسمح للبوت برؤية الإشارات</string>
+    <string name="telegram_group_step2_sub">أرسل /setprivacy إلى @BotFather، واختر البوت ثم Disable. أو بدلًا من ذلك اجعل البوت مشرفًا في المجموعة.</string>
+    <string name="telegram_group_step3_title">3. اذكر البوت</string>
+    <string name="telegram_group_step3_sub">اكتب @اسم_البوت وما تحتاجه، أو رد على إحدى رسائله. يرد Mika في المجموعة.</string>
 </resources>

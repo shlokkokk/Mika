@@ -1,15 +1,19 @@
 package com.wangzan101.mika.channel
 
 import com.wangzan101.mika.core.run.ChannelPeer
-import com.wangzan101.mika.core.run.OwnerIdentity
 import com.wangzan101.mika.core.workspace.AtomicFiles
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * Per-channel settings for receiving `@mention` messages in servers or group chats.
- * Defaults to all `false` (DMs only, fail-closed).
+ * 群聊、服务器频道里 @Mika 的三个开关,默认全关(只收主人私信)。
+ * - [allowGroupMentions]:群里 @Mika 时回复(只认主人);
+ * - [allowAnyone]:群里别人 @Mika 也回复;
+ * - [allowNonOwnerPhoneTasks]:别人也能让 Mika 用手机办事。关着时别人只能聊天,碰不到主人的手机和资料。
  */
 @Serializable
 data class ChannelGroupPolicy(
@@ -17,66 +21,71 @@ data class ChannelGroupPolicy(
     val allowAnyone: Boolean = false,
     val allowNonOwnerPhoneTasks: Boolean = false,
 ) {
-    /** Whether an inbound `@mention` from a server or group chat may be processed. */
+    /** 群里这条 @Mika 的消息收不收。 */
     fun allowsGroupMessage(isOwner: Boolean): Boolean =
         allowGroupMentions && (isOwner || allowAnyone)
 
-    /** Whether phone automation and local tools may run for this sender in a group/server. */
+    /** 群里这个人能不能让 Mika 用手机和主人的资料办事;不能时只聊天。 */
     fun allowsPhoneTasks(isOwner: Boolean): Boolean =
         isOwner || (allowGroupMentions && allowAnyone && allowNonOwnerPhoneTasks)
-}
 
-/** Atomic on-disk store for [ChannelGroupPolicy], defaulting to fail-closed when missing or unreadable. */
-class ChannelGroupPolicyStore(private val file: File) {
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-
-    @Synchronized
-    fun read(): ChannelGroupPolicy {
-        if (!file.exists()) return ChannelGroupPolicy()
-        return runCatching { json.decodeFromString(ChannelGroupPolicy.serializer(), file.readText()) }
-            .getOrDefault(ChannelGroupPolicy())
-    }
-
-    @Synchronized
-    fun write(policy: ChannelGroupPolicy) {
-        val normalized = when {
-            !policy.allowGroupMentions -> ChannelGroupPolicy()
-            !policy.allowAnyone -> policy.copy(allowNonOwnerPhoneTasks = false)
-            else -> policy
-        }
-        AtomicFiles.write(file, json.encodeToString(ChannelGroupPolicy.serializer(), normalized), durable = true)
-    }
-
-    @Synchronized
-    fun clear() {
-        runCatching { file.delete() }
+    /** 上层开关关了,下层跟着关。 */
+    fun normalized(): ChannelGroupPolicy = when {
+        !allowGroupMentions -> ChannelGroupPolicy()
+        !allowAnyone -> copy(allowNonOwnerPhoneTasks = false)
+        else -> this
     }
 }
-
-const val GROUP_PEER_PREFIX = "group:"
-
-fun ChannelPeer.isGroupPeer(): Boolean = peerId.startsWith(GROUP_PEER_PREFIX)
-
-fun ChannelPeer.groupSenderId(): String = peerId.removePrefix(GROUP_PEER_PREFIX)
 
 /**
- * Wraps a DM [OwnerIdentity] so group/server `@mention` peers are authorized according to [policy].
+ * 一个渠道的群聊开关和群里的身份判定,Telegram、Discord、Slack 共用。开关存在渠道目录下的 [file],
+ * 读不出来按全关算。[ownerId] 是已绑定主人在这个平台上的用户 id。
  */
-fun groupAwareOwnerIdentity(
-    dmOwners: OwnerIdentity,
-    policy: () -> ChannelGroupPolicy,
-    ownerUserId: () -> String?,
-): OwnerIdentity = object : OwnerIdentity {
-    override fun isOwner(peer: ChannelPeer): Boolean =
-        if (peer.isGroupPeer()) policy().allowsGroupMessage(peer.groupSenderId() == ownerUserId())
-        else dmOwners.isOwner(peer)
+class ChannelGroups(private val file: File, private val ownerId: () -> String?) {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val _policy = MutableStateFlow(read())
+    val policy: StateFlow<ChannelGroupPolicy> = _policy.asStateFlow()
+
+    @Synchronized fun set(next: ChannelGroupPolicy) {
+        val value = next.normalized()
+        file.parentFile?.mkdirs()
+        AtomicFiles.write(file, json.encodeToString(ChannelGroupPolicy.serializer(), value), durable = true)
+        _policy.value = value
+    }
+
+    @Synchronized fun clear() {
+        file.delete()
+        _policy.value = ChannelGroupPolicy()
+    }
+
+    /** 这一方是不是主人:私聊一律算(私聊的主人由各渠道自己核对),群里看发言人是不是绑定的那个人。 */
+    fun isOwner(peer: ChannelPeer): Boolean = peer.group == null || peer.peerId == ownerId()
+
+    /** 群里的这一方现在还收不收(开关随时可能被关掉)。私聊不归这里管,返回 false。 */
+    fun accepts(peer: ChannelPeer): Boolean = peer.group != null && _policy.value.allowsGroupMessage(isOwner(peer))
+
+    /** 能不能用手机和主人的资料办事;私聊(主人)一律能。 */
+    fun allowsPhoneTasks(peer: ChannelPeer): Boolean = peer.group == null || _policy.value.allowsPhoneTasks(isOwner(peer))
+
+    /** 群里 [senderId] 在 [groupId] 里 @Mika 的那一方;开关不让收时为 null。 */
+    fun peer(channelId: String, senderId: String, groupId: String): ChannelPeer? =
+        groupPeer(channelId, senderId, groupId).takeIf(::accepts)
+
+    private fun read(): ChannelGroupPolicy = runCatching {
+        if (!file.isFile) ChannelGroupPolicy()
+        else json.decodeFromString(ChannelGroupPolicy.serializer(), file.readText()).normalized()
+    }.getOrDefault(ChannelGroupPolicy())
 }
 
-/** Shared helpers for detecting and stripping bot `@mention` prefixes in server/group messages. */
+/** 群里一个人 @Mika 的那一方:回复发到群里,对话按「群 + 发言人」分开(见 [ChannelPeer])。 */
+fun groupPeer(channelId: String, senderId: String, groupId: String): ChannelPeer =
+    ChannelPeer(channelId, senderId, "$channelId-group_${groupId}_$senderId", group = groupId)
+
+/** 认出群里叫 Mika 的消息,去掉 @ 标记后剩下的才是要办的事。 */
 object ChannelGroupMentions {
     /**
-     * Extracts text addressed to a Discord or Slack bot via `<@botUserId>` (or `<@!botUserId>`).
-     * Returns `null` if the bot was not mentioned or no prompt text remains after stripping.
+     * Discord、Slack 的 `<@机器人id>`(Discord 还有 `<@!id>`):没 @ 到时为 null;
+     * @ 到了就去掉标记返回其余文字,只 @ 了一下、只带了图时为空串。
      */
     fun extractUserIdMention(text: String, botUserId: String?): String? {
         val id = botUserId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -84,12 +93,11 @@ object ChannelGroupMentions {
         val nickTag = "<@!$id>"
         if (!text.contains(plainTag) && !text.contains(nickTag)) return null
         return collapseWhitespace(text.replace(plainTag, " ").replace(nickTag, " "))
-            .takeIf { it.isNotEmpty() }
     }
 
     /**
-     * Extracts text addressed to a Telegram bot in a group via `@botUsername` or a reply to the bot.
-     * Returns `null` if neither applies or no prompt text remains.
+     * Telegram 群里的 `@机器人用户名`,或者是在回复机器人的消息:都不是时为 null;
+     * 是的话返回去掉 @ 之后的文字(可能为空串)。
      */
     fun extractTelegramGroupText(text: String, botUsername: String?, isReplyToBot: Boolean): String? {
         val username = botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotEmpty() }
@@ -117,31 +125,16 @@ object ChannelGroupMentions {
                     pos = idx + 1
                 }
             }
-            if (matched) {
-                return collapseWhitespace(out.toString()).takeIf { it.isNotEmpty() }
-            }
+            if (matched) return collapseWhitespace(out.toString())
         }
-        if (isReplyToBot) {
-            return text.trim().takeIf { it.isNotEmpty() }
-        }
-        return null
+        return if (isReplyToBot) text.trim() else null
     }
 
     private fun isIdentChar(c: Char): Boolean =
         c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' || c == '_'
 
-    private fun collapseWhitespace(raw: String): String = buildString(raw.length) {
-        var inSpace = false
-        for (c in raw.trim()) {
-            if (c.isWhitespace()) {
-                if (!inSpace) {
-                    append(' ')
-                    inSpace = true
-                }
-            } else {
-                append(c)
-                inSpace = false
-            }
-        }
-    }
+    private val extraSpaces = Regex("[ \\t]{2,}")
+
+    /** 去掉标记后留下的多余空格并起来;换行照留,分行写的要求不被压成一行。 */
+    private fun collapseWhitespace(raw: String): String = raw.replace(extraSpaces, " ").trim()
 }

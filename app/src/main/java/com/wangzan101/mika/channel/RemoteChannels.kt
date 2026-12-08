@@ -20,8 +20,13 @@ interface ChannelRuntime {
     val remoteUnlock: Boolean get() = false
     /** 实际解锁时每次复核:当前绑定、开关、主人与线程都对得上才行。 */
     fun canUnlock(peer: ChannelPeer): Boolean = false
-    /** Whether phone automation and local tools are allowed for [peer] (false runs chat-only). */
-    fun allowsPhoneTasks(peer: ChannelPeer): Boolean = true
+    /**
+     * 这一方能不能让 Mika 用手机和主人的资料(记忆、资料卡、技能……)办事。私聊的主人一律能;
+     * 群里别人 @Mika 而主人没打开「别人也能用手机」时不能,那一轮只聊天(见 RunSpec.guest)。
+     */
+    fun allowsPhoneTasks(peer: ChannelPeer): Boolean = peer.group == null
+    /** 发这条消息的是不是主人:私聊一律是;群里看发言人是不是绑定的那个人。 */
+    fun isOwnerSender(peer: ChannelPeer): Boolean = peer.group == null
     /** 已绑定并打开时拉起保活服务;完全退出期间什么也不做。 */
     fun ensureRunning()
     /** 保活服务每次启动时调:已绑定、打开且没在退出就开始(或继续)监听并返回 true,否则返回 false 让服务停下。 */

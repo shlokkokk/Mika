@@ -11,6 +11,8 @@ import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.RunDeliveryIds
 import com.wangzan101.mika.core.run.SendOutcome
+import com.wangzan101.mika.channel.ChannelGroupPolicy
+import com.wangzan101.mika.channel.groupPeer
 import com.wangzan101.mika.settings.KeyCipher
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
@@ -66,12 +68,12 @@ class DiscordStoreAndChannelTest {
         val notices = mutableListOf<Delivery.Notice>()
     }
 
-    private fun harness(ask: Delivery.Ask? = null, failImages: Boolean = false): Harness {
+    private fun harness(ask: Delivery.Ask? = null, failImages: Boolean = false, asks: (String) -> Delivery.Ask? = { ask }): Harness {
         val store = DiscordStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
         lateinit var h: Harness
         val channel = DiscordChannel(
             DiscordApi(OkHttpClient()), store, images(failImages), { 1024L }, { "images failed" },
-            activeAsk = { ask },
+            activeAsk = asks,
             reportImageFailure = { _, notice -> h.notices += notice },
         )
         h = Harness(store, channel)
@@ -251,5 +253,75 @@ class DiscordStoreAndChannelTest {
         val h = harness()
         h.channel.catchUp()
         assertTrue(h.received.isEmpty())
+    }
+
+    private val stranger = DiscordUser("stranger", "bob")
+
+    private fun guild(id: String, author: DiscordUser, text: String, image: Boolean = false) =
+        dm(id, text, image = image).copy(channelId = "chan1", guildId = "guild1", author = author)
+
+    @Test fun guildMessagesAreIgnoredAndNotSavedWhileTogglesAreOff() = runTest {
+        val h = harness()
+        h.channel.handleIncoming(guild("g1", owner, "<@bot1> check battery"))
+        assertTrue(h.received.isEmpty())
+        assertFalse(h.store.hasMessage("g1"))
+
+        // 开了以后,没 @ 的群消息也不记
+        h.store.groups.set(ChannelGroupPolicy(allowGroupMentions = true))
+        h.channel.handleIncoming(guild("g2", owner, "just chatting"))
+        assertTrue(h.received.isEmpty())
+        assertFalse(h.store.hasMessage("g2"))
+    }
+
+    /** 群里一人一条对话线:主人的任务在等回答时,别人的话不会被当成回答,别人说「停」也只停自己那条。 */
+    @Test fun guildMentionsAreKeyedPerSenderSoStrangersCannotAnswerOrStopOwnersTask() = runTest {
+        val ownerThread = groupPeer(DiscordChannel.ID, "owner1", "chan1").threadId
+        val ask = Delivery.Ask("d1", ownerThread, "ask-1", Delivery.Ask.Kind.Input, "Which one?")
+        val h = harness(asks = { thread -> ask.takeIf { thread == ownerThread } })
+        h.store.groups.set(ChannelGroupPolicy(allowGroupMentions = true, allowAnyone = true))
+
+        h.channel.handleIncoming(guild("g1", stranger, "<@bot1> the second one"))
+        h.channel.handleIncoming(guild("g2", stranger, "<@!bot1> /stop"))
+        h.channel.handleIncoming(guild("g3", owner, "<@bot1> the first one"))
+
+        val (a, b, c) = h.received.map { it as ChannelInput.Text }
+        assertEquals("the second one", a.text)
+        assertNull(a.replyToAskId)
+        assertEquals("/stop", b.text)
+        assertTrue(a.peer.threadId == b.peer.threadId && a.peer.threadId != ownerThread)
+        assertEquals(ownerThread, c.peer.threadId)
+        assertEquals("ask-1", c.replyToAskId)
+        assertTrue(h.received.all { it.peer.group == "chan1" })
+    }
+
+    @Test fun ownerOnlyModeIgnoresOthersAndImageOnlyMentionStillCounts() = runTest {
+        val h = harness()
+        h.store.groups.set(ChannelGroupPolicy(allowGroupMentions = true))
+        h.channel.handleIncoming(guild("g1", stranger, "<@bot1> hi"))
+        h.channel.handleIncoming(guild("g2", owner, "<@bot1>"))
+        assertTrue(h.received.isEmpty())
+
+        h.channel.handleIncoming(guild("g3", owner, "<@bot1>", image = true))
+        assertEquals(1, h.received.size)
+        assertTrue((h.received[0] as ChannelInput.Text).text.contains("/workspace/inbox/discord_g3.png"))
+    }
+
+    @Test fun groupRepliesGoToTheGuildChannel() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val store = DiscordStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
+            val channel = DiscordChannel(
+                DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/')),
+                store, images(false), { 1024L }, { "images failed" },
+            )
+            store.groups.set(ChannelGroupPolicy(allowGroupMentions = true, allowAnyone = true))
+            val peer = groupPeer(DiscordChannel.ID, "stranger", "chan1")
+            server.enqueue(MockResponse().setBody("""{"id":"m1","channel_id":"chan1"}"""))
+            assertEquals(SendOutcome.Delivered, channel.send(peer, Delivery.Result(RunDeliveryIds.result("run-1"), peer.threadId, "Hello")))
+            assertEquals("/api/v10/channels/chan1/messages", server.takeRequest().path)
+        } finally {
+            server.shutdown()
+        }
     }
 }

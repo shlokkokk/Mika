@@ -64,10 +64,16 @@
     <string name="telegram_cap_images">Enviar y recibir imágenes</string>
     <string name="telegram_cap_long_replies">Dividir respuestas largas (4096+ caracteres)</string>
     <string name="telegram_cap_phone">Automatización y desbloqueo remoto</string>
-    <string name="telegram_footer">Solo chat privado 1 a 1: solo tu cuenta vinculada de Telegram puede hablar con Mika; los grupos y otras personas se ignoran.</string>
+    <string name="telegram_footer">Chats privados: aquí solo tu cuenta vinculada de Telegram puede hablar con Mika. Los grupos y otras personas se ignoran, salvo que actives Servidores y grupos.</string>
 
     <string name="telegram_notif_title">Mika Telegram activo</string>
     <string name="telegram_notif_body">Escuchando comandos privados de tu cuenta vinculada de Telegram</string>
     <string name="telegram_turn_off">Desactivar</string>
     <string name="telegram_image_receive_failed">No se pudieron recibir las imágenes. No se inició la tarea; reenvía menos imágenes o más pequeñas.</string>
+    <string name="telegram_group_step1_title">1. Añade el bot al grupo</string>
+    <string name="telegram_group_step1_sub">En el grupo de Telegram, toca el nombre del grupo → Añadir miembros, busca tu bot y añádelo.</string>
+    <string name="telegram_group_step2_title">2. Deja que el bot vea las menciones</string>
+    <string name="telegram_group_step2_sub">Envía /setprivacy a @BotFather, elige tu bot y selecciona Disable. O, en su lugar, haz al bot administrador del grupo.</string>
+    <string name="telegram_group_step3_title">3. Menciona al bot</string>
+    <string name="telegram_group_step3_sub">Escribe @tu_bot y lo que necesitas, o responde a uno de sus mensajes. Mika responde en el grupo.</string>
 </resources>

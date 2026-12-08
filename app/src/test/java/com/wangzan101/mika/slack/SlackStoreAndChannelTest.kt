@@ -1,5 +1,7 @@
 package com.wangzan101.mika.slack
 
+import com.wangzan101.mika.channel.ChannelGroupPolicy
+import com.wangzan101.mika.core.cap.slack.SLACK_MENTION
 import com.wangzan101.mika.core.cap.slack.SlackApi
 import com.wangzan101.mika.core.cap.slack.SlackFile
 import com.wangzan101.mika.core.cap.slack.SlackMessage
@@ -261,6 +263,48 @@ class SlackStoreAndChannelTest {
             val request = server.takeRequest()
             assertTrue(request.path!!.startsWith("/api/conversations.history?channel=D_DM&oldest=1700000000.000100"))
             assertEquals(listOf("seen live", "first", "second"), received.map { (it as ChannelInput.Text).text })
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    private fun mention(id: String, user: String, text: String, ts: String) =
+        dm(id, text).copy(channelId = "C_TEAM", channelType = SLACK_MENTION, userId = user, ts = ts)
+
+    @Test fun channelMentionsAreIgnoredAndNotSavedWhileTogglesAreOff() = runTest {
+        val h = harness()
+        h.receive(mention("Ev1", "U_OWNER", "<@U_BOT> check battery", "300.1"))
+        assertTrue(h.received.isEmpty())
+        assertTrue(h.store.pending().isEmpty())
+    }
+
+    /** 频道里一人一条对话线(别人回答不了、停不了主人的任务),回复发回频道、挂在那条消息下面。 */
+    @Test fun channelMentionsAreKeyedPerSenderAndRepliesGoBackToTheChannelThread() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val store = SlackStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
+            store.groups.set(ChannelGroupPolicy(allowGroupMentions = true, allowAnyone = true))
+            val received = mutableListOf<ChannelInput.Text>()
+            val channel = SlackChannel(
+                SlackApi(OkHttpClient(), baseUrl = server.url("/api").toString().trimEnd('/')),
+                store, images(false), { 1024L }, { "images failed" },
+            )
+            channel.start(ChannelInputSink { if (it is ChannelInput.Text) received += it })
+            val account = checkNotNull(store.current())
+            channel.stageIncoming(mention("Ev1", "U_OWNER", "<@U_BOT> check battery", "300.1"), account)
+            channel.stageIncoming(mention("Ev2", "U_BOB", "<@U_BOT> /stop", "300.2"), account)
+            channel.stageIncoming(mention("Ev3", "U_BOB", "<@U_BOT>", "300.3"), account)
+            channel.drainIncoming(account)
+
+            assertEquals(listOf("check battery", "/stop"), received.map { it.text })
+            val (owner, bob) = received.map { it.peer }
+            assertTrue(owner.group == "C_TEAM" && bob.group == "C_TEAM" && owner.threadId != bob.threadId)
+
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"301.1"}"""))
+            assertEquals(SendOutcome.Delivered, channel.send(owner, Delivery.Result(RunDeliveryIds.result("run-1"), owner.threadId, "All good")))
+            val post = server.takeRequest().body.readUtf8()
+            assertTrue(post, post.contains("\"channel\":\"C_TEAM\"") && post.contains("\"thread_ts\":\"300.1\""))
         } finally {
             server.shutdown()
         }

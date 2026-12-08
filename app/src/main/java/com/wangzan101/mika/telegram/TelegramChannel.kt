@@ -1,6 +1,7 @@
 package com.wangzan101.mika.telegram
 
 import android.util.Log
+import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
 import com.wangzan101.mika.channel.ChannelPlaceholders
 import com.wangzan101.mika.core.agent.AttachmentLines
@@ -22,8 +23,9 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Telegram Bot API channel adapter implementing [Channel]. Enforces strict private-chat
- * owner-only access, supports image send/receive + quoted replies, and delegates routing
+ * Telegram Bot API channel adapter implementing [Channel]. Private chats accept only the paired owner;
+ * groups accept messages that @mention (or reply to) the bot when the group switches allow it
+ * ([TelegramStore.groups]). Supports image send/receive + quoted replies, and delegates routing
  * and task execution to the shared [com.wangzan101.mika.core.run.ChannelGateway].
  */
 class TelegramChannel(
@@ -69,12 +71,13 @@ class TelegramChannel(
             val started = System.nanoTime()
             val outcome = try {
                 if (!store.accepts(peer, account)) return@withContext SendOutcome.Failed
+                val chat = chatOf(peer, account)
                 if (delivery is Delivery.Progress) {
-                    runCatching { api.sendChatAction(account.botToken, account.ownerChatId, "typing") }
+                    runCatching { api.sendChatAction(account.botToken, chat, "typing") }
                 }
-                val sentId = api.sendMessage(account.botToken, account.ownerChatId, text)
+                val sentId = api.sendMessage(account.botToken, chat, text)
                 placeholders.sent(delivery, sentId)
-                placeholders.retire(delivery) { api.deleteMessage(account.botToken, account.ownerChatId, it) }
+                placeholders.retire(delivery) { api.deleteMessage(account.botToken, chat, it) }
                 SendOutcome.Delivered
             } catch (e: Exception) {
                 sendOutcomeOf(e)
@@ -97,7 +100,7 @@ class TelegramChannel(
             }
             if (!store.accepts(peer, account)) return@withContext SendOutcome.Failed
             try {
-                api.sendPhoto(account.botToken, account.ownerChatId, bytes, "mika-image.png")
+                api.sendPhoto(account.botToken, chatOf(peer, account), bytes, "mika-image.png")
                 SendOutcome.Delivered
             } catch (e: Exception) {
                 sendOutcomeOf(e)
@@ -118,16 +121,30 @@ class TelegramChannel(
         for (update in updates) {
             if (update.updateId + 1 > nextOffset) nextOffset = update.updateId + 1
             val message = update.message ?: continue
-            if (message.chat.type != "private") continue
             val sender = message.from ?: continue
-            if (sender.isBot || sender.id != account.ownerUserId) continue
+            if (sender.isBot) continue
+            val peer: ChannelPeer
+            val body: String
+            when (message.chat.type) {
+                "private" -> {
+                    if (sender.id != account.ownerUserId) continue
+                    peer = store.messagePeer(account) ?: return@withLock null
+                    body = message.userText()
+                }
+                "group", "supergroup" -> {
+                    // 群里只认 @Mika 或回复 Mika 的消息;别的消息不落盘、不回话
+                    body = ChannelGroupMentions.extractTelegramGroupText(message.userText(), account.botUsername,
+                        isReplyToBot = message.replyToMessage?.from?.id == account.botId) ?: continue
+                    peer = store.groups.peer(ID, sender.id.toString(), message.chat.id.toString()) ?: continue
+                }
+                else -> continue
+            }
 
             val messageId = "tg-${message.chat.id}-${message.messageId}"
-            val peer = store.messagePeer(account) ?: return@withLock null
             if (store.hasMessage(messageId)) continue
             if (store.account() != account || sink !== input || !store.enabled()) return@withLock null
 
-            val rawText = composePromptText(message)
+            val rawText = composePromptText(message, body)
             val askId = inbox.inputAskId(peer.threadId)
             val unsupported = inbox.isUnsupported(rawText,
                 hasImages = directImageOf(message) != null, otherAttachments = message.hasNonImageAttachment())
@@ -179,8 +196,8 @@ class TelegramChannel(
         updates
     }
 
-    private fun composePromptText(message: TelegramMessage): String {
-        val body = message.userText()
+    /** 群里的 [body] 是去掉 @Mika 之后的那段。 */
+    private fun composePromptText(message: TelegramMessage, body: String = message.userText()): String {
         val quoted = message.replyToMessage?.userText()?.takeIf { it.isNotBlank() } ?: return body
         return if (body.isBlank()) quoted else "$body\n\n[Quoted: $quoted]"
     }
@@ -206,6 +223,9 @@ class TelegramChannel(
         val ext = mime.substringAfter("image/").substringBefore(';').ifBlank { "jpg" }
         return DownloadTelegramImage(doc.fileId, if (ext == "jpeg") "jpg" else ext)
     }
+
+    /** 群里那一轮回到群里,私聊回到主人的私聊。 */
+    private fun chatOf(peer: ChannelPeer, account: TelegramAccount): Long = peer.group?.toLong() ?: account.ownerChatId
 
     private fun current(account: TelegramAccount, input: ChannelInputSink) =
         store.account() == account && sink === input && store.enabled()

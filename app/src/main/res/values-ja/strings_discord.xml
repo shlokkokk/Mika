@@ -75,5 +75,11 @@
     <string name="discord_cap_long_replies">長文返信（自動分割）</string>
     <string name="discord_cap_phone">リモート端末タスク</string>
     <string name="discord_supported">対応済み</string>
-    <string name="discord_footer">個人 DM 専用：ペアリングしたあなたの Discord アカウントのみ応答し、サーバーチャンネルや他人は無視されます。トークンは端末内に安全に保存されます。</string>
+    <string name="discord_footer">個人 DM：ここで Mika と話せるのはペアリングしたあなたの Discord アカウントだけです。「サーバーとグループ」をオンにしない限り、サーバーのチャンネルや他の人は無視されます。トークンは端末内に安全に保存されます。</string>
+    <string name="discord_group_step1_title">1. ボットをサーバーに追加</string>
+    <string name="discord_group_step1_sub">まだなら、ペアリング時と同じ「ボットを追加」リンクでそのサーバーを選びます。</string>
+    <string name="discord_group_step2_title">2. チャンネルの閲覧・投稿を許可</string>
+    <string name="discord_group_step2_sub">ボットがそのチャンネルを見られて、メッセージを送れる必要があります（チャンネル設定 → 権限）。多くのサーバーでは最初から許可されています。</string>
+    <string name="discord_group_step3_title">3. チャンネルでボットをメンション</string>
+    <string name="discord_group_step3_sub">そのチャンネルで「@ボット名 ＋ 用件」を送ります。Mika はチャンネル内で返信します。</string>
 </resources>
