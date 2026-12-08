@@ -106,6 +106,10 @@
     <string name="routes_clear_all">Borrar todas</string>
     <string name="routes_clear_title">¿Borrar todas las rutas guardadas?</string>
     <string name="routes_clear_body">Tras borrarlas, Mika volverá a resolver las cosas paso a paso la próxima vez. Los demás ajustes no se ven afectados.</string>
+    <string name="routes_disabled_note">En pausa tras fallar varias veces. No se usará sola hasta que la reactives.</string>
+    <string name="routes_enable">Reactivar</string>
+    <string name="routes_delete_title">¿Eliminar esta ruta?</string>
+    <string name="routes_delete_body">Se eliminará «%1$s». Las demás rutas se mantienen; la próxima vez Mika resolverá esto paso a paso.</string>
     <string name="clear">Borrar</string>
     <string name="net_proxy">Proxy de red</string>
     <string name="net_proxy_row_sub">Para las llamadas al modelo, las actualizaciones, el navegador integrado y los comandos</string>
@@ -245,6 +249,10 @@
     <string name="mcp_manage_reauthorize">Volver a iniciar sesión</string>
     <string name="mcp_manage_replace">Reemplazar credenciales</string>
     <string name="mcp_manage_replace_hint">Deja un campo en blanco para conservar el valor actual.</string>
+    <string name="mcp_manage_replace_single_hint">Introduce una nueva credencial para reemplazar el valor actual.</string>
+    <string name="mcp_manage_clear_token">Borrar token guardado</string>
+    <string name="mcp_clear_token_title">¿Borrar el token de acceso guardado?</string>
+    <string name="mcp_clear_token_body">Quita de este teléfono el token de acceso guardado para este servidor. Las próximas solicitudes se conectarán sin token.</string>
     <string name="mcp_manage_edit">Editar detalles</string>
     <string name="mcp_manage_delete_note">Eliminar quita este servidor y sus credenciales guardadas de Mika. No revoca el acceso que concediste en el sitio oficial del servicio.</string>
     <string name="mcp_custom_headers">Cabeceras de solicitud</string>
@@ -308,7 +316,7 @@
         <item quantity="other">%1$d MB</item>
     </plurals>
     <string name="settings_workspace_size_limit">Límite por espacio de trabajo</string>
-    <string name="settings_workspace_size_limit_sub">Espacio del espacio de trabajo para adjuntos del chat e importaciones de archivos del dispositivo. Por defecto, 4 GB.</string>
+    <string name="settings_workspace_size_limit_sub">Espacio para cada espacio de trabajo; cuenta todo lo que se guarda en él: archivos creados en el sandbox, adjuntos del chat, importaciones de archivos del dispositivo, imágenes de apps de chat y archivos enviados desde un ordenador. Por defecto, 4 GB.</string>
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="one">%1$d GB</item>
         <item quantity="many">%1$d GB</item>

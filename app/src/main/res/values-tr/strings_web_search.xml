@@ -8,6 +8,7 @@
     <string name="web_search_note_exa">Bir API anahtarı gerekir. Sonuçlar Exa aramasından (api.exa.ai) gelir.</string>
     <string name="web_search_note_deepseek">Bir API anahtarı gerekir (sohbet için aynısı çalışır). Sonuçlar DeepSeek aramasından (api.deepseek.com) gelir.</string>
     <string name="web_search_note_searxng">Kendi SearXNG örneğiniz; anahtar yok. Örnek, JSON çıktısına izin vermeli (settings.yml\'de search.formats\'a json ekleyin).</string>
+    <string name="web_search_note_ollama">Ücretsiz bir Ollama hesabından API anahtarı gerekir. Sonuçlar Ollama web aramasından (ollama.com) gelir; web sayfaları da önce Ollama üzerinden okunur.</string>
     <string name="web_search_api_key_required">API anahtarı (gerekli)</string>
     <string name="web_search_missing_key">%1$s çalışmak için bir API anahtarı gerektirir.</string>
     <string name="web_search_get_key">API anahtarı al</string>

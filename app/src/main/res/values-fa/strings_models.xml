@@ -290,6 +290,7 @@
     <string name="models_group_members">اعضا</string>
     <string name="models_group_member_count">%1$d مدل</string>
     <string name="models_group_no_members">هنوز عضوی نیست. دست‌کم یک مدل اضافه کنید.</string>
+    <string name="models_group_all_members_added">همه مدل‌های در دسترس از قبل در این گروه هستند.</string>
     <string name="models_group_priority">اولویت %1$d</string>
     <string name="models_group_up">بالا</string>
     <string name="models_group_down">پایین</string>
@@ -334,4 +335,9 @@
     <string name="model_fallback_move_down">انتقال به پایین</string>
     <string name="model_fallback_move_up_desc">انتقال پشتیبان شمارهٔ %1$d به بالا</string>
     <string name="model_fallback_move_down_desc">انتقال پشتیبان شمارهٔ %1$d به پایین</string>
+    <string name="provider_edit_url_title">ویرایش نشانی پایه</string>
+    <string name="provider_url_edit_hint">مثال: http://machine.local:11434/v1</string>
+    <string name="provider_url_invalid">یک نشانی معتبر http:// یا https:// وارد کنید</string>
+    <string name="provider_url_duplicate">ارائه‌دهنده‌ای با این نشانی از قبل وجود دارد</string>
+    <string name="provider_url_save_failed">نشانی ذخیره نشد؛ دوباره تلاش کنید</string>
 </resources>

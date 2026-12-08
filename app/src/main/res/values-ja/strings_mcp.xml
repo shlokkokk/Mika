@@ -39,6 +39,7 @@
     <string name="mcp_port_invalid">1024～65535 の整数を入力してください。</string>
     <string name="mcp_port_apply">適用</string>
     <string name="mcp_network_scope">Wi-Fi とプライベートネットワークからのアクセスを許可します。リクエストにはすべてトークンが必要です。</string>
+    <string name="mcp_network_plaintext">ネットワークアクセスは暗号化されていない HTTP を使うため、同じネットワーク上の他の端末に通信内容を見られる可能性があります。自宅や自分のテザリングなど、信頼できるネットワークでのみオンにしてください。</string>
     <string name="mcp_cli_install">1. パソコンを準備</string>
     <string name="mcp_cli_install_sub">インストールガイドをパソコンの AI に送るか、パソコンで自分で手順を進めてください。</string>
     <string name="mcp_copy_install">インストールガイドをコピー</string>

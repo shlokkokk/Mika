@@ -100,6 +100,22 @@ class CapsuleLauncherTest {
         assertEquals(ArcItem.Hide, items.last())
     }
 
+    @Test fun unseenResultStaysInTheArcAfterIdle() {
+        val done = CardRun(CapsuleRun("a", "c-a", TaskState.Succeeded("好了"), goal = "订周六的票\n两张"), CapsuleKind.Done, "")
+        val items = CapsuleLauncher.items(idle, null, CapsuleLauncher.DEFAULT, emptyList(), canTalk = true, unseen = listOf(done))
+        assertEquals(ArcItem.Result(CapsuleKind.Done, "订周六的票 两张", "c-a"), items[0])
+        assertEquals("看结果 · 订周六的票 两张 · 办好了", CapsuleLauncher.statusLabel((items[0] as ArcItem.Result).status))
+        assertEquals(CapsuleLauncher.DEFAULT, slots(items))
+        // 有新的一件在跑:进度在上,结果跟着
+        val running = CapsuleView.Shown(CapsuleKind.Running, "正在做", count = 1, runKey = "b")
+        val busy = CapsuleLauncher.items(running, "买牙膏", CapsuleLauncher.DEFAULT, emptyList(), canTalk = true, unseen = listOf(done))
+        assertEquals(listOf(ArcItem.Status(CapsuleKind.Running, "买牙膏"), ArcItem.Result(CapsuleKind.Done, "订周六的票 两张", "c-a")), busy.take(2))
+        // 胶囊此刻说的就是那件(还没停完):只有状态入口,不重复
+        val lingering = CapsuleView.Shown(CapsuleKind.Done, "办好了", runKey = "a")
+        val once = CapsuleLauncher.items(lingering, "订周六的票", CapsuleLauncher.DEFAULT, emptyList(), canTalk = true, unseen = listOf(done))
+        assertTrue(once.none { it is ArcItem.Result })
+    }
+
     @Test fun noticeStatusCarriesCount() {
         val view = CapsuleView.Shown(CapsuleKind.Notice, "", count = 3)
         val items = CapsuleLauncher.items(view, null, CapsuleLauncher.DEFAULT, emptyList(), canTalk = true)

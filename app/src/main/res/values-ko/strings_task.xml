@@ -58,7 +58,7 @@
     <string name="task_running">실행 중</string>
     <string name="chip_thinking">생각 중</string>
     <string name="chip_take_over">직접 조작 필요</string>
-    <string name="channel_task_accepted">확인했어요. 작업이 등록됐어요.</string>
+    <string name="channel_task_accepted">Mika가 생각 중이에요…</string>
     <string name="task_step_note">%1$d단계: %2$s</string>
     <string name="task_wait_unlock">잠금 해제 대기 중</string>
     <string name="task_wait_unlock_body">휴대전화 잠금을 해제하면 이어서 진행해요</string>

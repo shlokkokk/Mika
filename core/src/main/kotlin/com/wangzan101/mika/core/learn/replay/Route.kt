@@ -47,6 +47,8 @@ data class Route(
     val missStep: Int? = null,
     val disabled: Boolean = false,
     val lastUsedMs: Long,
+    /** 给人看的名字:导入时取分享里的标题(另存副本时带编号);自己学会的没有,界面显示模板原字。不进指纹。 */
+    val title: String? = null,
 )
 
 /** 路线的大小上限:步数和落盘字节数。 */

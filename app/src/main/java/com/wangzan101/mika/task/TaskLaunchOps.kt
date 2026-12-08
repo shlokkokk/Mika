@@ -1,5 +1,6 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.i18n.tr
 import android.app.NotificationManager
@@ -18,6 +19,7 @@ import com.wangzan101.mika.core.trigger.ConditionOutcome
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Channel
 import com.wangzan101.mika.core.run.DeliveryState
+import com.wangzan101.mika.core.run.RunDeliveryIds
 import com.wangzan101.mika.core.run.RunId
 import com.wangzan101.mika.core.run.RunProvenance
 import com.wangzan101.mika.core.run.RunOrigin
@@ -133,15 +135,19 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
     // 任务总数到了上限时不丢:登记处让它排在后面,有任务收尾时放出来。
     val store = ConversationStore.shared(this)
     val conversationId = requestedConversation ?: store.newConversation()
+    // 运行创建/入队时记下对话此刻的持久代次:对话在它收尾前被删,代次会加一,这次的写回随之作废。
+    // 删掉之后新触发的计划取到的是加过的新代次,照旧能在原编号下写出结果。
+    val epoch = store.epoch(conversationId)
     // 定时和电脑交来的任务不丢:这个对话还有任务时排在它后面
     val queueHere = provenance.origin == RunOrigin.Trigger || provenance.origin == RunOrigin.Mcp || provenance.origin == RunOrigin.Channel
     when (val r = center.tryStart(conversationId, newGoal, queueInConversation = queueHere,
-        channelPeer = channelPeer, channelMessageId = channelMessageId, followUp = followUp)) {
+        channelPeer = channelPeer, channelMessageId = channelMessageId, followUp = followUp, epoch = epoch)) {
         StartResult.DuplicateChannelMessage -> acknowledgeChannel(channelPeer, channelMessageId)
         StartResult.DuplicateFollowUp -> keepForeground()
         StartResult.AlreadyRunningInConversation -> keepForeground()
         is StartResult.Queued -> {
             nameConversation(store, conversationId, newGoal, provenance)
+            r.run.conversationEpoch = epoch
             r.run.provenance = provenance
             r.run.triggerWindowKey = triggerKey
             r.run.triggerActionGoal = triggerActionGoal
@@ -176,6 +182,7 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
             taskState._conversationId.value = conversationId
             // 清空成功标准、运行编号,状态置为「正在准备」
             val run = r.run
+            run.conversationEpoch = epoch
             run.provenance = provenance
             run.triggerWindowKey = triggerKey
             run.triggerActionGoal = triggerActionGoal
@@ -219,7 +226,7 @@ internal fun TaskService.nameConversation(store: ConversationStore, id: String, 
             val session = ModelSession.of(id)
             ConversationTitler.ensure(store, id, first, {
                 val models = env.modelSnapshot(this@nameConversation, session, store.settings(id).main)
-                listOfNotNull(models.light, models.main)
+                listOfNotNull(models.oneShotLight, models.oneShotMain)
             }, language = AppLanguage.resolved(this@nameConversation).tag)
         }.onFailure { if (it is CancellationException) throw it }
     }
@@ -310,8 +317,8 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
             if (outcome is ConditionOutcome.Error) {
                 val failure = TaskState.Failed(tr(R.string.task_check_unfinished, outcome.reason), FailKind.Environment)
                 recordTurn(store, run, failure, run.runId.value, audios = run.audios.value, videos = run.videos.value)
-                runCatching { notifyResult(run, prepareResult(run, failure, "condition:${run.key}")) }
-                    .onFailure { Log.w(TAG, "condition failure notification failed", it) }
+                runCatching { notifyResult(run, prepareResult(run, failure, RunDeliveryIds.condition(run.key))) }
+                    .onFailure { MikaLog.w(TAG, "condition failure notification failed", it) }
             }
             center.markDelivered(run)
             if (outcome is ConditionOutcome.Error) withContext(NonCancellable) {
@@ -322,7 +329,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
             onRunEnded(run, store)
             return@launch
         }
-        val deliveryId = "result:${run.key}"
+        val deliveryId = RunDeliveryIds.result(run.key)
         run.clearTakeoverStage()
         synchronized(notifyLock) { getSystemService(NotificationManager::class.java).cancel(id(ID_ATTENTION, run)) }
         // 先发结果通知,再在后台学(提取记忆、记技能结果、起草技能);用进程级作用域,服务退出也做完
@@ -339,24 +346,24 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
                 if (delivered && end !is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching {
                         TriggerRuntime.actionFailed(app, key, describe(end).second)
-                    }.onFailure { Log.w(TAG, "could not record trigger result", it) }
+                    }.onFailure { MikaLog.w(TAG, "could not record trigger result", it) }
                 }
             }) {
                 // 交出之后:回答按用户的要求判结局(记进运行记录和这一轮对话),只从办成的学
-                val judged = if (run.workflowAttemptId != null) workflowJudged else runCatching { run.settleOutcome(end, store) }.onFailure { Log.w(TAG, "outcome judging failed", it) }.getOrNull()
+                val judged = if (run.workflowAttemptId != null) workflowJudged else runCatching { run.settleOutcome(end, store) }.onFailure { MikaLog.w(TAG, "outcome judging failed", it) }.getOrNull()
                 // 回答如实说没办成、只办了一部分的,和放弃一样记成没办成;没判成的照交出算
                 val notDone = judged?.outcome == RunOutcome.Partial || judged?.outcome == RunOutcome.NotPossible
                 if (delivered && notDone && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching { TriggerRuntime.actionFailed(app, key, judged?.reason?.ifBlank { null } ?: describe(end).second) }
-                        .onFailure { Log.w(TAG, "could not downgrade trigger result", it) }
+                        .onFailure { MikaLog.w(TAG, "could not downgrade trigger result", it) }
                 } else if (delivered && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching { TriggerRuntime.delivered(app, key) }
-                        .onFailure { Log.w(TAG, "could not record trigger result", it) }
+                        .onFailure { MikaLog.w(TAG, "could not record trigger result", it) }
                 }
                 if (run.provenance.origin == RunOrigin.Ui && run.workflowAttemptId == null) runCatching { run.learnAfter(end, judged?.outcome, store) }
-                    .onFailure { Log.w(TAG, "learning after run failed", it) }
+                    .onFailure { MikaLog.w(TAG, "learning after run failed", it) }
             }
-        }.onFailure { Log.w(TAG, "result notification failed", it) }
+        }.onFailure { MikaLog.w(TAG, "result notification failed", it) }
         if (delivered) center.markDelivered(run)
         if (LockTriggerPolicy.shouldCheck(end)) {
             withContext(NonCancellable) {

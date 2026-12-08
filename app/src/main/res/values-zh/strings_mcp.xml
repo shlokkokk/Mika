@@ -39,6 +39,7 @@
     <string name="mcp_port_invalid">请输入 1024 到 65535 的整数。</string>
     <string name="mcp_port_apply">应用</string>
     <string name="mcp_network_scope">允许 Wi-Fi 和私有网络访问，每次请求都需要令牌。</string>
+    <string name="mcp_network_plaintext">网络访问使用明文 HTTP，同一网络里的其他设备可能看到通信内容。只建议在可信网络（家里、自己的热点）中开启。</string>
     <string name="mcp_cli_install">1. 准备电脑端工具</string>
     <string name="mcp_cli_install_sub">把安装指引发给电脑上的 AI 助手，或在电脑按指南手动安装。</string>
     <string name="mcp_copy_install">复制安装指引</string>

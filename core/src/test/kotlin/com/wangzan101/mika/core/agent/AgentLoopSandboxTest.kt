@@ -7,6 +7,8 @@ import com.wangzan101.mika.core.model.StopReason
 import com.wangzan101.mika.core.cap.sandbox.CommandResult
 import com.wangzan101.mika.core.cap.sandbox.FakeSandbox
 import com.wangzan101.mika.core.tool.FakeScreen
+import com.wangzan101.mika.core.run.record.RunEvent
+import com.wangzan101.mika.core.run.record.RunSink
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -92,5 +94,25 @@ class AgentLoopSandboxTest {
         assertTrue(r.toString(), r is TaskState.Failed)
         assertTrue((r as TaskState.Failed).reason, "页面打不开，读不到价格" in r.reason)
         assertEquals(2, m.requests.size)
+    }
+
+    // #1125:采集结果重复,但中间的命令一直在取得新结果:不能按连续无新数据提前收尾
+    @Test fun commandsMakingProgressKeepRepeatedCollectionFromClosingOut() = runTest {
+        val events = mutableListOf<RunEvent>()
+        val sink = object : RunSink { override fun event(e: RunEvent) { events += e } }
+        sb.next = { CommandResult(0, false, false, 10, "测试 ${sb.runs.size} 通过", 0, false) }
+        val m = FakeModel(
+            tools(call("phone_observe", buildJsonObject { })),
+            tools(call("phone_observe", buildJsonObject { })),
+            cmd("python3 audit.py --test 1"),
+            tools(call("phone_observe", buildJsonObject { })),
+            cmd("python3 audit.py --test 2"),
+            tools(call("phone_observe", buildJsonObject { })),
+            finish(),
+        )
+        val end = AgentLoop(m, toolDispatcher(FakeScreen(), sandbox = sb), "BASE", sink = sink).run("做审计")
+        assertTrue(end.toString(), end is TaskState.Succeeded)
+        assertEquals(2, sb.runs.size)
+        assertTrue(events.none { it is RunEvent.State && it.name == "no_new_data" })
     }
 }

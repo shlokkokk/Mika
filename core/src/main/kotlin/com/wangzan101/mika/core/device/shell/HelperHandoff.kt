@@ -59,6 +59,21 @@ object HelperHandoff {
 
     fun stdinLine(nonce: String): ByteArray = "$nonce\n".toByteArray(Charsets.UTF_8)
 
+    const val ROOT_UID = 0
+
+    /**
+     * 助手以 root(uid 0)跑着时要降成 shell 另起:安卓建虚拟屏等接口核对「包名属于调用方 uid」,root 名下没有包;
+     * Mika 的交接也只收 shell。adbd 是 root 时无线调试起的助手、Shizuku 的 root 模式起的 UserService 都按这一条走。
+     */
+    fun mustDropRoot(uid: Int): Boolean = uid == ROOT_UID
+
+    /**
+     * 不经 sh、直接起助手的参数(另起会话,口令照旧经标准输入一行交过去,CLASSPATH 由调用方放进环境)。
+     * 起出来的若还是 root,助手入口自己再降成 shell 起一次(见 [mustDropRoot])。
+     */
+    fun helperArgs(packageName: String, appUid: Int, certPin: String): List<String> =
+        listOf("setsid", "app_process", "/system/bin", "--nice-name=${processName(packageName)}", HELPER_CLASS, packageName, appUid.toString(), certPin)
+
     /**
      * 经 su 起助手时交给 `su 2000 -c` 的命令:先打一行 `id -u`,App 读到 2000(su 答应了、也切到了 shell 身份)才写口令;
      * 之后和 [command] 一样(口令走标准输入,App 收到交接后关流)。su 没答应时一行也没有,口令就不写出去。
@@ -167,7 +182,7 @@ object HelperHandoff {
     fun callerClass(uid: Int): CallerClass {
         val appId = uid % PER_USER_RANGE
         return when {
-            uid == 0 -> CallerClass.Root
+            uid == ROOT_UID -> CallerClass.Root
             uid == SHELL_UID -> CallerClass.Shell
             appId == SHELL_UID -> CallerClass.ShellOtherUser
             appId in FIRST_APP_UID..LAST_APP_UID -> CallerClass.OrdinaryApp

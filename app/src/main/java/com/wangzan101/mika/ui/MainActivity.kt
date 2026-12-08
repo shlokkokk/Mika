@@ -69,6 +69,8 @@ import com.wangzan101.mika.chat.SharedDraft
 import com.wangzan101.mika.chat.SharedDraftImporter
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
+import com.wangzan101.mika.core.learn.replay.RouteImport
+import com.wangzan101.mika.core.learn.replay.restored
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.memory.MemoryRuntime
@@ -107,6 +109,8 @@ import com.wangzan101.mika.about.ui.LicensesScreen
 import com.wangzan101.mika.about.ui.UpdateMirrorsScreen
 import com.wangzan101.mika.about.ui.UpdateReadyCapsule
 import com.wangzan101.mika.about.ui.UpdateSheet
+import com.wangzan101.mika.backup.BackupRestoreGate
+import com.wangzan101.mika.backup.ui.BackupRestoredDialog
 import com.wangzan101.mika.browser.ui.BrowserScreen
 import com.wangzan101.mika.browser.ui.WebSitesState
 import com.wangzan101.mika.calls.ui.CallModeScreen
@@ -346,6 +350,10 @@ class MainActivity : ComponentActivity() {
         }
         // 电脑连接开着、服务却不在(被系统停过、从后台没能起来):界面在前台时补起来
         (application as MikaApp).mcp.ensureRunning()
+        // 远程渠道的保活服务同理:Android 12+ 后台拉不起来,回到前台一并补上
+        (application as MikaApp).channels.ensureRunning()
+        // 启动时因为连着崩跳过的主动能力,用户亲手打开后补上
+        (application as MikaApp).resumeSkippedAutoStart()
     }
 
     override fun onResume() {
@@ -976,10 +984,10 @@ private fun MikaRoot(
                 onLogoutAll = { WebSites.logoutAll(context) },
             )
             val routeStore = remember { FileRouteStore.shared(context) }
-            var routeCount by remember { mutableStateOf<Int?>(null) }
+            var routeList by remember { mutableStateOf<List<com.wangzan101.mika.core.learn.replay.Route>?>(null) }
             // 第一次取记忆要读盘解密,放到后台线程;页面的协程跟着这一屏走
             val vmScope = rememberCoroutineScope()
-            LaunchedEffect(Unit) { routeCount = withContext(Dispatchers.IO) { runCatching { routeStore.count() }.getOrNull() } }
+            LaunchedEffect(Unit) { routeList = withContext(Dispatchers.IO) { runCatching { routeStore.all() }.getOrNull() } }
             val vm by produceState<MemoryViewModel?>(null) {
                 value = withContext(Dispatchers.IO) {
                     val bundled = GuideCatalog.loadBundled()
@@ -1002,9 +1010,28 @@ private fun MikaRoot(
                     if (open != null) m.select(if (open.draftId != null) Segment.Pending else Segment.Skills)
                 }
                 MemoryDataScreen(
-                    m, webSites, routeCount,
+                    m, webSites, routeList,
                     onClearRoutes = {
-                        vmScope.launch { routeCount = withContext(Dispatchers.IO) { routeStore.clear(); routeStore.count() } }
+                        vmScope.launch { routeList = withContext(Dispatchers.IO) { routeStore.clear(); routeStore.all() } }
+                    },
+                    onImportRoute = { r, replace ->
+                        vmScope.launch {
+                            routeList = withContext(Dispatchers.IO) {
+                                RouteImport.save(routeStore, r, overwrite = replace)
+                                routeStore.all()
+                            }
+                        }
+                    },
+                    onDeleteRoute = { r ->
+                        vmScope.launch { routeList = withContext(Dispatchers.IO) { routeStore.remove(r.id); routeStore.all() } }
+                    },
+                    onRestoreRoute = { r ->
+                        vmScope.launch {
+                            routeList = withContext(Dispatchers.IO) {
+                                routeStore.update(r.id) { it.restored() }
+                                routeStore.all()
+                            }
+                        }
                     },
                     onBack = { memoryRuntime.requestOpen(null); nav.back() },
                     importRequest = openMemory?.import,
@@ -1116,6 +1143,13 @@ private fun MikaRoot(
                 AppLanguage.markPrompted(context)
             },
         )
+    }
+
+    // 备份恢复好了:进程里还是导入前那份服务商、对话和项目,盘上已经是恢复回来的数据。
+    // 盖在最上面、只留「关闭 Mika」:不点它就够不着任何页面,再写的东西也就不会落在刚恢复的文件上。
+    val restored by BackupRestoreGate.restored.collectAsState()
+    restored?.let { manifest ->
+        BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.mika.MikaQuit.quit(context) })
     }
 }
 

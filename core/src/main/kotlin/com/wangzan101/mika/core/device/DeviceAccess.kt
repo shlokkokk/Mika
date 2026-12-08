@@ -32,6 +32,7 @@ class DeviceCredential(val kind: CredentialKind, val value: CharArray, val revis
 /** 平台适配:唤醒、显示系统凭据页、确认输入目标、输入。绝不改变系统锁屏凭据。 */
 interface DeviceAccessPort {
     suspend fun state(): DeviceState
+    /** 尽力发出亮屏请求。返回值只反映请求是否发出,屏幕是否亮起由调用方读 [state] 判断。 */
     suspend fun wake(): Boolean
     suspend fun dismiss(): Boolean
     /** 系统锁屏面板暴露显式的凭据导航动作时,可在 dismiss 改变面板之前先尝试一次。 */
@@ -81,7 +82,8 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
         prepare(local = false) { true }?.let { return@withLock it }
         val before = read() ?: return@withLock result("device_unavailable")
         if (before.interactive) return@withLock result("awake", before)
-        if (!port.wake()) return@withLock result("wake_failed", read())
+        // wake() 的返回只说明亮屏请求有没有发出去,不代表屏幕亮没亮:无论返回什么都按系统状态等它亮起再判。
+        port.wake()
         val after = await { it.interactive }
         result(if (after?.interactive == true) "awake" else "wake_failed", after)
     }
@@ -101,7 +103,7 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
         var woke = false
         if (!now.interactive) {
             if (!allowed()) return@withLock result("disabled", now)
-            if (!port.wake()) return@withLock result("wake_failed", read())
+            port.wake() // 同上:返回值不当作屏幕状态,下面按 interactive 等
             woke = true
             now = await { !allowed() || it.interactive } ?: return@withLock result("device_unavailable")
             if (!allowed()) return@withLock result("disabled", now)

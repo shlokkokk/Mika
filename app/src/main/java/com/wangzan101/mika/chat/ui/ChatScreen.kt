@@ -1,6 +1,7 @@
 package com.wangzan101.mika.chat.ui
 
 import androidx.compose.foundation.gestures.scrollBy
+import com.wangzan101.mika.export.ExportConversationDialog
 import com.wangzan101.mika.core.agent.QuoteMessage
 import com.wangzan101.mika.ui.components.DirectionalIcon
 import com.wangzan101.mika.ui.components.GlassSurface
@@ -230,6 +231,7 @@ fun ChatScreen(
     var showUsage by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     var showRecords by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     var showTasks by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
+    var showExport by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     var showChecklists by remember(ui.conversationId) { mutableStateOf(false) }
     var checklistIncoming by remember(ui.conversationId) { mutableStateOf<ChecklistSource?>(null) }
     var pendingChecklistDraft by remember(ui.conversationId) { mutableStateOf<String?>(null) }
@@ -522,6 +524,7 @@ fun ChatScreen(
                                 onRecords = { showRecords = true },
                                 onTasks = { showTasks = true },
                                 onCallSettings = openCallSettings,
+                                onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
                                 bare = true,
                             )
                         }
@@ -555,20 +558,7 @@ fun ChatScreen(
             onText = vm::input,
             mode = ui.composer,
             hasHistory = ui.exchanges.isNotEmpty(),
-            onSend = {
-                val editing = ui.editing
-                if (editing != null) {
-                    if (!vm.hasPendingEditChanges()) {
-                        vm.saveEditOnly()
-                    } else if (!editing.hasReply && !editing.hasLaterTurns) {
-                        vm.saveEditAndResend(check)
-                    } else {
-                        confirmEditSave = true
-                    }
-                } else {
-                    vm.send(input, check)
-                }
-            },
+            onSend = { vm.submitComposer(check) { confirmEditSave = true } },
             onStop = vm::stopAll,
             working = ui.deskTasks.any { it.inProgress } || ui.exchanges.any { it.deskReply != null && it.status == ExchangeStatus.Working },
             queued = ui.queued,
@@ -603,12 +593,7 @@ fun ChatScreen(
             voice = voice,
             // 说的话接在已有的字后面;任务在跑时先作为补充消息排队
             onVoiceText = { vm.input(HoldToTalk.join(vm.ui.value.input, it)) },
-            // 松开在「在听」卡片里:接上已有的字直接发出;发不出去(比如还在导入附件)就留在输入框里
-            onVoiceSend = {
-                val text = HoldToTalk.join(vm.ui.value.input, it)
-                vm.input(text)
-                vm.send(text, check)
-            },
+            onVoiceSend = { spoken -> vm.submitComposer(check, spoken) { confirmEditSave = true } },
             onPickSpeech = openSpeechModel,
             onOpenVoicePacks = openVoicePacks,
             steerTarget = null,
@@ -709,6 +694,11 @@ fun ChatScreen(
         // 面板里的「当前模型」跟着本对话在主模型入口里存的选择走,和这个对话下一次任务用的一致
         if (showUsage) ConversationUsageSheet(ui.conversationId, onDismiss = { showUsage = false }, onOpenUsage = openUsage,
             mainOverride = ui.mainModel.override)
+    if (showExport) {
+        ui.conversationId?.let { id ->
+            ExportConversationDialog(id, ChatCopy.title(ui.exchanges), onDismiss = { showExport = false })
+        }
+    }
     if (showRecords) {
         CallRecordsSheet(
             callLog, current = callLog.lastOrNull { it.endMs == null }?.id.orEmpty(),
@@ -1009,6 +999,20 @@ fun ChatScreen(
                 ) { Text(stringResource(R.string.cancel)) }
             },
         )
+    }
+}
+
+/** 发送键与「松开 发送」共用入口。先填入转写，再按提交时的编辑状态处理。 */
+internal fun ChatViewModel.submitComposer(check: Prerequisites.Check, spoken: String? = null, confirmEdit: () -> Unit) {
+    if (spoken != null) input(HoldToTalk.join(ui.value.input, spoken))
+    val current = ui.value
+    val editing = current.editing
+    when {
+        editing == null -> send(current.input, check)
+        sending.editBlocked() -> return
+        !hasPendingEditChanges() -> saveEditOnly()
+        editing.hasReply || editing.hasLaterTurns -> confirmEdit()
+        else -> saveEditAndResend(check)
     }
 }
 

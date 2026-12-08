@@ -37,7 +37,6 @@ class SlackSocket(
     /** [onEvent] 先记下收到的消息再返回;耗时处理由调用方另行调度,避免延误确认。抛错时不确认,由 Slack 重试。 */
     suspend fun runSession(
         socketUrl: String,
-        allowGroupEvents: Boolean = false,
         onEvent: suspend (Event) -> Unit,
     ) = withContext(Dispatchers.IO) {
         val frames = Channel<String>(Channel.UNLIMITED)
@@ -76,7 +75,7 @@ class SlackSocket(
                 val obj = runCatching { json.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: continue
                 val type = obj["type"]?.jsonPrimitive?.contentOrNull
                 if (type == "events_api") {
-                    messageOf(obj, allowGroupEvents)?.let { onEvent(Event.Message(it)) }
+                    messageOf(obj)?.let { onEvent(Event.Message(it)) }
                 }
                 val envelopeId = obj["envelope_id"]?.jsonPrimitive?.contentOrNull
                 if (!envelopeId.isNullOrBlank()) {
@@ -105,41 +104,15 @@ class SlackSocket(
         }
     }
 
-    private fun messageOf(envelope: JsonObject, allowGroupEvents: Boolean): SlackMessage? {
+    private fun messageOf(envelope: JsonObject): SlackMessage? {
         val payload = envelope["payload"] as? JsonObject ?: return null
         val event = payload["event"] as? JsonObject ?: return null
-        val evType = event["type"]?.jsonPrimitive?.contentOrNull ?: return null
-        val isMentionEvent = evType == "app_mention"
-        if (evType != "message" && !(allowGroupEvents && isMentionEvent)) return null
-        val subtype = event["subtype"]?.jsonPrimitive?.contentOrNull
-        if (subtype != null && subtype != "file_share") return null
-        if (event["bot_id"]?.jsonPrimitive?.contentOrNull != null) return null
-        val channelType = event["channel_type"]?.jsonPrimitive?.contentOrNull
-            ?: if (isMentionEvent) "channel" else return null
-        if (channelType != "im" && !(allowGroupEvents && channelType in GROUP_CHANNEL_TYPES)) return null
+        if (event["channel_type"]?.jsonPrimitive?.contentOrNull != "im") return null
         val channelId = event["channel"]?.jsonPrimitive?.contentOrNull ?: return null
-        val userId = event["user"]?.jsonPrimitive?.contentOrNull ?: return null
-        val ts = event["ts"]?.jsonPrimitive?.contentOrNull.orEmpty()
-        val eventId = payload["event_id"]?.jsonPrimitive?.contentOrNull.orEmpty().ifBlank {
-            event["client_msg_id"]?.jsonPrimitive?.contentOrNull ?: "$channelId:$ts"
-        }
-        val files = (event["files"] as? JsonArray)?.mapNotNull {
-            runCatching { json.decodeFromJsonElement(SlackFile.serializer(), it) }.getOrNull()
-        }.orEmpty()
-        return SlackMessage(
-            eventId = eventId,
-            channelId = channelId,
-            channelType = channelType,
-            userId = userId,
+        return slackImMessageOf(
+            json, event, channelId,
+            eventId = payload["event_id"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() },
             teamId = payload["team_id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-            text = event["text"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-            ts = ts,
-            threadTs = event["thread_ts"]?.jsonPrimitive?.contentOrNull,
-            files = files,
         )
-    }
-
-    private companion object {
-        val GROUP_CHANNEL_TYPES = setOf("channel", "group", "mpim")
     }
 }

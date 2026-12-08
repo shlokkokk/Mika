@@ -102,6 +102,10 @@
     <string name="routes_clear_all">Tümünü temizle</string>
     <string name="routes_clear_title">Tüm kayıtlı rotalar temizlensin mi?</string>
     <string name="routes_clear_body">Temizledikten sonra Mika bir dahaki sefere işleri yeniden adım adım çözer. Diğer ayarlar etkilenmez.</string>
+    <string name="routes_disabled_note">Birkaç kez uyuşmadığı için duraklatıldı. Yeniden açana kadar kendi kendine çalışmaz.</string>
+    <string name="routes_enable">Yeniden aç</string>
+    <string name="routes_delete_title">Bu rota silinsin mi?</string>
+    <string name="routes_delete_body">“%1$s” silinir. Diğer rotalar kalır; Mika bir dahaki sefere bunu yeniden adım adım çözer.</string>
     <string name="clear">Temizle</string>
     <string name="net_proxy">Ağ proxy\'si</string>
     <string name="net_proxy_row_sub">Model istekleri, güncellemeler, uygulama içi tarayıcı ve komutlar için</string>
@@ -241,6 +245,10 @@
     <string name="mcp_manage_reauthorize">Yeniden oturum aç</string>
     <string name="mcp_manage_replace">Kimlik bilgilerini değiştir</string>
     <string name="mcp_manage_replace_hint">Mevcut değeri korumak için alanı boş bırakın.</string>
+    <string name="mcp_manage_replace_single_hint">Mevcut değeri değiştirmek için yeni kimlik bilgisini girin.</string>
+    <string name="mcp_manage_clear_token">Kayıtlı belirteci temizle</string>
+    <string name="mcp_clear_token_title">Kayıtlı erişim belirteci temizlensin mi?</string>
+    <string name="mcp_clear_token_body">Bu sunucu için bu telefonda kayıtlı erişim belirtecini kaldırır. Sonraki istekler belirteç olmadan bağlanır.</string>
     <string name="mcp_manage_edit">Ayrıntıları düzenle</string>
     <string name="mcp_manage_delete_note">Silme, bu sunucuyu ve kayıtlı kimlik bilgilerini Mika\'dan kaldırır. Hizmetin resmî sitesinde verdiğiniz erişimi iptal etmez.</string>
     <string name="mcp_custom_headers">İstek başlıkları</string>
@@ -300,7 +308,7 @@
         <item quantity="other">%1$d MB</item>
     </plurals>
     <string name="settings_workspace_size_limit">Çalışma alanı başına sınır</string>
-    <string name="settings_workspace_size_limit_sub">Sohbet ekleri ve cihazdan dosya içe aktarma için çalışma alanı alanı. Varsayılan 4 GB.</string>
+    <string name="settings_workspace_size_limit_sub">Her çalışma alanı için alan; oraya kaydedilen her şey sayılır: korumalı alanda oluşturulan dosyalar, sohbet ekleri, cihazdan dosya içe aktarma, sohbet uygulamalarından gelen görseller ve bilgisayardan gönderilen dosyalar. Varsayılan 4 GB.</string>
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="one">%1$d GB</item>
         <item quantity="other">%1$d GB</item>

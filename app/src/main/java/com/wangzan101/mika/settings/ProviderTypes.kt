@@ -118,6 +118,20 @@ data class Provider(
             val n = text.codePointCount(0, text.length)
             return if (n <= MAX_NICKNAME) text else text.substring(0, text.offsetByCodePoints(0, MAX_NICKNAME)).trimEnd()
         }
+
+        /** 整理用户填的服务商接口地址:去掉首尾空白与结尾多余斜杠,校验为带主机名且不含查询参数或片段的 http/https 地址;非法返回 null。 */
+        fun cleanBaseUrl(raw: String): String? {
+            val trimmed = raw.trim().ifEmpty { return null }
+            if (trimmed.any { it.isWhitespace() || it.isISOControl() }) return null
+            if (!trimmed.startsWith("http://", ignoreCase = true) && !trimmed.startsWith("https://", ignoreCase = true)) return null
+            val afterScheme = trimmed.substringAfter("://")
+            if (afterScheme.isEmpty() || afterScheme.startsWith("/") || afterScheme.startsWith("\\")) return null
+            if (trimmed.contains("{account_id}")) return null
+            val url = trimmed.toHttpUrlOrNull() ?: return null
+            if (url.host.isBlank()) return null
+            if (url.query != null || url.fragment != null) return null
+            return url.toString().trimEnd('/')
+        }
     }
 
     fun supportsServiceTier(model: String, endpoint: ModelEndpoint? = models?.firstOrNull { it.id == model }?.endpoint): Boolean {
@@ -137,6 +151,9 @@ data class Provider(
     fun untested(model: String): Boolean =
         kind != ProviderConfig.Kind.ChatGpt && kind != ProviderConfig.Kind.Xai && models?.isEmpty() == true && model !in verifiedModels
 }
+
+/** 就地修改服务商接口地址的结果。 */
+enum class BaseUrlUpdate { Updated, Unchanged, Invalid, Unsupported, Duplicate, SaveFailed }
 
 /** OkHttp 把超时换算为 Int 毫秒，秒数必须在换算后仍能存下。 */
 internal val MODEL_READ_TIMEOUT_SECONDS = 1..(Int.MAX_VALUE / 1_000)
@@ -301,7 +318,7 @@ data class RoleChoices(
 
 /**
  * 建一个模型客户端时额外给的:[headers] 每个请求都带(客户端标识、会话号,见 [ClientHeaders]);
- * [maxOutputTokens] 限制回复长度(连接测试用),null 按适配器默认;[reasoningEffort] 是这个用途选的思考强度;
+ * [maxOutputTokens] 限制回复长度(连接测试、主动能力的短回复用),null 按适配器默认(模型资料写明的上限或默认值,见 [com.wangzan101.mika.core.model.OutputLimit]);[reasoningEffort] 是这个用途选的思考强度;
  * [thinkingTypes] 是模型列表写明这个模型接受的思考方式(见 [ListedModel.thinkingTypes]),没说为 null;
  * [readTimeoutSeconds] 是这条配置单独的读超时,慢速本地推理(#295)可调大,null 用全局默认(120 秒)。
  */

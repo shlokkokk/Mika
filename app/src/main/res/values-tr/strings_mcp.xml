@@ -39,6 +39,7 @@
     <string name="mcp_port_invalid">1024 ile 65535 arasında bir tam sayı girin.</string>
     <string name="mcp_port_apply">Uygula</string>
     <string name="mcp_network_scope">Wi-Fi ve özel ağlarda erişime izin verin. Her istek bir belirteç gerektirir.</string>
+    <string name="mcp_network_plaintext">Ağ erişimi şifrelenmemiş HTTP kullanır, bu yüzden aynı ağdaki diğer cihazlar gönderilenleri görebilir. Yalnızca evinizdeki ağ veya kendi erişim noktanız gibi güvendiğiniz ağlarda açın.</string>
     <string name="mcp_cli_install">1. Bilgisayarınızı kurun</string>
     <string name="mcp_cli_install_sub">Kurulum kılavuzunu bilgisayarınızdaki yapay zekaya gönderin ya da bilgisayarda kendiniz izleyin.</string>
     <string name="mcp_copy_install">Kurulum kılavuzunu kopyala</string>

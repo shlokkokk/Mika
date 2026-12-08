@@ -495,7 +495,7 @@ hand_to_user #26582d67eb46
 handle_obstacle #31695598de59
 phone_observe #7f08ffaddb70
 phone_list_elements #882ee52750e8
-phone_tap #3ac6fe34c137
+phone_tap #9f8a25255402
 phone_scroll #967be325c8da
 phone_swipe #1414183e8db3
 phone_type_text #c862584c1212
@@ -528,7 +528,7 @@ phone_add_calendar_event #b888e527321e
 phone_calendar_bulk_insert #ae1734f60217
 web_observe #f143964e72d8
 web_list_elements #1dbb87dad0e8
-web_tap #a9046df3f2ce
+web_tap #35bb0a3c01e2
 web_scroll #76e32ddd38c2
 web_swipe #5208b3e54b7d
 web_type_text #86998cbc7a89
@@ -537,7 +537,7 @@ web_back #3eeb1b48a03d
 web_press_key #2137e3e907bf
 web_diagnose #c78552f60aa3
 web_navigate #bded1feeaa37
-web_read_page #c71d21b5826b
+web_read_page #e9156624395a
 web_evaluate_js #a2ffea873caf
 web_tabs #c89f283c1c08
 web_downloads #10f44fbffef7

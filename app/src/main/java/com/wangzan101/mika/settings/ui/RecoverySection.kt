@@ -1,7 +1,9 @@
 package com.wangzan101.mika.settings.ui
 
+import com.wangzan101.mika.i18n.ClockFormat
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -26,10 +28,9 @@ import com.wangzan101.mika.core.device.shell.RecoveryConsent
 import com.wangzan101.mika.core.device.shell.RepairOutcome
 import com.wangzan101.mika.core.device.shell.RestoreOutcome
 import com.wangzan101.mika.cap.phone.PhoneServices
+import com.wangzan101.mika.cap.phone.setup.ShellGrantHints
 import kotlinx.coroutines.launch
-import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
@@ -74,11 +75,20 @@ object RecoveryCopy {
     val WORKING: String get() = tr(R.string.rec_working)
     val LEARN: String get() = tr(R.string.rec_learn_what)
 
-    /** 开关拨动后的一行反馈;成功时不多说。 */
-    fun result(r: PermissionResult): String? = when (r) {
+    /**
+     * 系统没让 Mika 授权、改设置时的说明:先说没能完成,再写系统给的原因(有就写),
+     * 最后按厂商附一句去「开发者选项」里改哪个开关([ShellGrantHints])。
+     */
+    fun failed(detail: String?, @StringRes hint: Int = ShellGrantHints.hintFor()): String = lines(FAILED, detail, hint)
+
+    private fun lines(head: String, detail: String?, @StringRes hint: Int): String =
+        listOfNotNull(head, detail?.takeIf { it.isNotBlank() }?.let { tr(R.string.rec_failed_reason, it) }, tr(hint)).joinToString("\n")
+
+    /** 开关拨动后的反馈;成功时不多说。 */
+    fun result(r: PermissionResult, @StringRes hint: Int = ShellGrantHints.hintFor()): String? = when (r) {
         PermissionResult.Done -> null
         PermissionResult.NoRunner -> NEED_SETUP
-        is PermissionResult.Failed -> FAILED
+        is PermissionResult.Failed -> failed(r.detail, hint)
     }
 
     /** 要靠配对过的无线调试才起作用的几项:只用 USB 启动命令起过助手时用不上。 */
@@ -86,41 +96,44 @@ object RecoveryCopy {
 
     /**
      * 默认打开、还没生效的那一项下面说一句:没配好手机操作就提示先完成设置(配好后自动打开),
-     * 自动打开没成功就照实说;生效了或用户关掉了不多说。
+     * 自动打开没成功就照实说(带上系统给的原因和去哪里改);生效了或用户关掉了不多说。
      * 助手只用 USB 启动命令起过([HelperRestart.UsbCommand])时,靠无线调试重起助手的两项说清用不上、重启后要再运行命令。
      */
     fun pending(
-        c: RecoveryCapability, consent: RecoveryConsent, paired: Boolean, autoFailed: Set<RecoveryCapability>,
+        c: RecoveryCapability, consent: RecoveryConsent, paired: Boolean, autoFailed: Map<RecoveryCapability, String>,
         restart: HelperRestart = HelperRestart.None,
+        @StringRes hint: Int = ShellGrantHints.hintFor(),
     ): String? = when {
         !consent.wants(c) -> null
         (restart == HelperRestart.UsbCommand || restart == HelperRestart.LocalPort) && c in NEEDS_PAIRING -> tr(R.string.rec_needs_pairing)
         restart == HelperRestart.Shizuku && c in NEEDS_PAIRING -> tr(R.string.rec_shizuku_no_wireless)
         consent.isApplied(c) -> null
         !paired -> NEED_SETUP
-        c in autoFailed -> FAILED
+        c in autoFailed -> failed(autoFailed[c], hint)
         else -> null
     }
 
     /** 「替我打开无障碍」下面,上次自动重启无障碍服务成功的时间;没成功时不说,界面顶上的提示照旧给手动处理的办法。 */
     fun restarted(o: RepairOutcome?, zone: ZoneId = ZoneId.systemDefault()): String? =
-        o?.takeIf { it.restarted }?.let { tr(R.string.rec_restarted_at, HH_MM.format(Instant.ofEpochMilli(it.atMillis).atZone(zone))) }
+        o?.takeIf { it.restarted }?.let { tr(R.string.rec_restarted_at, ClockFormat.clock(it.atMillis, zone)) }
 
-    private val HH_MM = DateTimeFormatter.ofPattern("HH:mm")
+    /** 「替我打开无障碍」下面,上次自动重启无障碍服务时写系统设置失败的原因和去哪里改;成功了或只是没连上时不说。 */
+    fun restartFailed(o: RepairOutcome?, @StringRes hint: Int = ShellGrantHints.hintFor()): String? =
+        o?.takeIf { !it.restarted }?.error?.let { lines(tr(R.string.rec_restart_failed), it, hint) }
 
-    /** 「自动打开无线调试」下面,替你打开没成功、先停下的原因;没停下不多说。 */
-    fun autoOnBlocked(b: AutoOnBlock?): String? = when (b) {
+    /** 「自动打开无线调试」下面,替你打开没成功、先停下的原因;系统拒绝写入时带上系统给的原因和去哪里改。没停下不多说。 */
+    fun autoOnBlocked(b: AutoOnBlock?, refusal: String? = null, @StringRes hint: Int = ShellGrantHints.hintFor()): String? = when (b) {
         null -> null
         AutoOnBlock.NotAllowedHere -> tr(R.string.rec_not_allowed_here)
-        AutoOnBlock.Refused -> tr(R.string.rec_refused)
+        AutoOnBlock.Refused -> lines(tr(R.string.rec_refused), refusal, hint)
         AutoOnBlock.GaveUp -> tr(R.string.rec_gave_up)
     }
 
-    /** 「重启后自动恢复」下面,上次开机的结果;正常恢复了不多说。 */
-    fun lastRestore(o: RestoreOutcome?): String? = when (o) {
+    /** 「重启后自动恢复」下面,上次开机的结果;授权被收回、写入被拒时附上去哪里改。正常恢复了不多说。 */
+    fun lastRestore(o: RestoreOutcome?, @StringRes hint: Int = ShellGrantHints.hintFor()): String? = when (o) {
         null, RestoreOutcome.Restored -> null
-        RestoreOutcome.PermissionMissing -> tr(R.string.rec_permission_missing)
-        RestoreOutcome.SettingUnavailable -> tr(R.string.rec_setting_unavailable)
+        RestoreOutcome.PermissionMissing -> lines(tr(R.string.rec_permission_missing), null, hint)
+        RestoreOutcome.SettingUnavailable -> lines(tr(R.string.rec_setting_unavailable), null, hint)
         RestoreOutcome.NotRecovered -> tr(R.string.rec_not_recovered)
     }
 }
@@ -143,12 +156,12 @@ fun RecoverySwitches() {
         val m = message
         (if (m?.first == cap) m.second else RecoveryCopy.pending(
             cap, consent, shell == BuiltinShellStatus.Running || phone.shellControl.paired, autoFailed, phone.shellControl.restart,
-        ))
+        ) ?: RecoveryCopy.restartFailed(repaired).takeIf { cap == RecoveryCapability.Accessibility && consent.wants(cap) })
             ?.let { cap to it }
     }.toMap()
     RecoverySection(
         consent = consent, busy = busy, notes = notes, lastRestore = lastRestore, restartNote = RecoveryCopy.restarted(repaired),
-        autoOnNote = RecoveryCopy.autoOnBlocked(autoOnBlocked),
+        autoOnNote = RecoveryCopy.autoOnBlocked(autoOnBlocked, phone.shellManager.wirelessAutoOn.refusal),
         onToggle = { cap, on ->
             busy = cap
             message = null

@@ -58,6 +58,8 @@ internal class ToolConfig(
     val notices: com.wangzan101.mika.core.proactive.NoticeSource? = null,
     /** 下载别人分享的技能(带 Mika 的网络代理);给了才提供 skill_import。 */
     val skillFetch: com.wangzan101.mika.core.learn.skills.SkillFetch? = null,
+    /** 不开浏览器把一页取成文字;为空时不提供 web_fetch,只能用浏览器读页面。 */
+    val webFetch: com.wangzan101.mika.core.search.WebFetch? = null,
 )
 
 /** 一个任务里按规矩不收的记忆写入,到这么多条为止不计入连续失败;再多就照常计(见 [ToolContext.noteMemoryRefusal])。 */

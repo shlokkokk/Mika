@@ -115,6 +115,10 @@
     <string name="routes_clear_all">Clear all</string>
     <string name="routes_clear_title">Clear all saved routes?</string>
     <string name="routes_clear_body">After clearing, Mika works things out step by step again next time. Other settings aren’t affected.</string>
+    <string name="routes_disabled_note">Paused after repeated misses. It won’t run on its own until you enable it again.</string>
+    <string name="routes_enable">Enable again</string>
+    <string name="routes_delete_title">Delete this route?</string>
+    <string name="routes_delete_body">“%1$s” will be removed. Other routes stay; Mika works this one out step by step next time.</string>
     <string name="clear">Clear</string>
     <string name="net_proxy">Network proxy</string>
     <string name="net_proxy_row_sub">For model requests, updates, the in-app browser and commands</string>
@@ -254,6 +258,10 @@
     <string name="mcp_manage_reauthorize">Sign in again</string>
     <string name="mcp_manage_replace">Replace credentials</string>
     <string name="mcp_manage_replace_hint">Leave a field blank to keep the current value.</string>
+    <string name="mcp_manage_replace_single_hint">Enter a new credential to replace the current value.</string>
+    <string name="mcp_manage_clear_token">Clear saved token</string>
+    <string name="mcp_clear_token_title">Clear saved access token?</string>
+    <string name="mcp_clear_token_body">Removes the saved access token for this server from this phone. Future requests will connect without a token.</string>
     <string name="mcp_manage_edit">Edit details</string>
     <string name="mcp_manage_delete_note">Deleting removes this server and its saved credentials from Mika. It does not revoke access you granted on the service\'s own site.</string>
     <string name="mcp_custom_headers">Request headers</string>
@@ -313,7 +321,7 @@
         <item quantity="other">%1$d MB</item>
     </plurals>
     <string name="settings_workspace_size_limit">Per-workspace storage limit</string>
-    <string name="settings_workspace_size_limit_sub">Storage room for chat attachments and device file imports. Default is 4 GB.</string>
+    <string name="settings_workspace_size_limit_sub">Room for each workspace, counting everything saved there: files made in the sandbox, chat attachments, device file imports, images from chat apps and files sent from a computer. Default is 4 GB.</string>
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="one">%1$d GB</item>
         <item quantity="other">%1$d GB</item>

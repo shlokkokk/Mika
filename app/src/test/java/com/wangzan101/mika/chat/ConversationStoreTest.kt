@@ -319,7 +319,8 @@ class ConversationStoreTest {
         gone.cancel()
         assertEquals(listOf(id), changes)
         assertEquals(listOf(id), deletions)
-        assertEquals(listOf("$other.json"), dir.list()!!.sorted())
+        // 对话文件与旁文件都删了;代次文件留着,旧任务的补写靠它认出来已经删过
+        assertEquals(setOf("$id.epoch", "$other.json"), dir.list()!!.toSet())
         assertEquals(listOf(other), store.list().map { it.id })
         assertEquals(emptyList<Turn>(), store.turns(id))
         assertEquals(null, store.title(id))
@@ -336,7 +337,7 @@ class ConversationStoreTest {
         java.io.File(dir, "$id.branch.tmp").writeText("x")
         store.append(other, Turn("订票", "好了", "succeeded"))
         store.delete(id)
-        assertEquals(listOf("$other.json"), dir.list()!!.sorted())
+        assertEquals(setOf("$id.epoch", "$other.json"), dir.list()!!.toSet())
     }
 
     /** 用户改的名字说了算:后台起标题晚到也不盖掉;起好了的标题用户照样能改;空的不改。 */
@@ -389,11 +390,103 @@ class ConversationStoreTest {
         store.delete(id)
         assertFalse(store.setTitle(id, "天气"))
         store.updateTurn(id, "r1") { it.copy(outcome = "补上的") }
-        assertTrue(dir.list()!!.isEmpty())
+        // 只剩代次文件:对话文件没有写回来
+        assertEquals(listOf("$id.epoch"), dir.list()!!.toList())
+        assertEquals(emptyList<Turn>(), store.turns(id))
 
+        // 不带代次的写入(对话页、提醒等)照旧是「再存进一轮就是重新用这个编号」
         store.append(id, Turn("再来", "好", "succeeded"))
         assertTrue(store.setTitle(id, "再来"))
         assertEquals(listOf("再来"), store.list().map { it.title })
+    }
+
+    /** 删对话时把代次持久加一:运行按旧代次收尾写回的那一轮被丢弃,不会把已删的对话写回来。 */
+    @Test fun staleRunWriteDoesNotReviveADeletedConversation() {
+        val dir = tmp.newFolder("c")
+        val store = ConversationStore(dir)
+        val id = store.newConversation()
+        val runEpoch = store.epoch(id)
+        store.append(id, Turn("查天气", "晴", "succeeded"))
+        store.setProject(id, "proj-sidecar")
+
+        store.delete(id)
+        assertEquals(runEpoch + 1, store.epoch(id))
+
+        store.append(id, Turn("查天气", "已停止", "cancelled", runId = "r1"), runEpoch = runEpoch)
+
+        assertEquals(emptyList<Turn>(), store.turns(id))
+        assertTrue(store.list(includeArchived = true).isEmpty())
+        assertNull(store.projectId(id))
+        assertFalse(java.io.File(dir, "$id.json").exists())
+        // 墓碑还在:标题这类旁文件也写不回来
+        assertFalse(store.setTitle(id, "天气"))
+        assertFalse(java.io.File(dir, "$id.title").exists())
+    }
+
+    /** 删掉之后新触发的运行取到的是加过的新代次:照旧能在原对话编号下写出首条结果(定时计划不因删除失效)。 */
+    @Test fun writeWithTheCurrentEpochStartsAFreshConversationAfterDelete() {
+        val dir = tmp.newFolder("c")
+        val store = ConversationStore(dir)
+        val id = store.newConversation()
+        val staleEpoch = store.epoch(id)
+        store.append(id, Turn("每天查天气", "昨天晴", "succeeded"))
+        store.delete(id)
+
+        // 删后新触发的计划:创建运行时记下的是当前(新)代次
+        val freshEpoch = store.epoch(id)
+        store.append(id, Turn("每天查天气", "昨天晴", "succeeded", runId = "run-old"), runEpoch = staleEpoch)
+        assertTrue(store.turns(id).isEmpty())
+
+        store.append(id, Turn("每天查天气", "今天晴", "succeeded", runId = "run-new"), runEpoch = freshEpoch)
+        assertEquals(listOf("今天晴"), store.turns(id).map { it.outcome })
+        assertEquals(listOf(id), store.list().map { it.id })
+
+        // 两个运行交错:旧运行再晚一步写回仍被拒收,新结果原样留着
+        store.append(id, Turn("每天查天气", "旧运行补的", "cancelled", runId = "run-old"), runEpoch = staleEpoch)
+        assertEquals(listOf("今天晴"), store.turns(id).map { it.outcome })
+    }
+
+    /** 代次跨进程留着:重新打开的 ConversationStore 没有进程内墓碑,旧代次的写回照样被拒。 */
+    @Test fun staleEpochIsRejectedByANewStoreInstance() {
+        val dir = tmp.newFolder("c")
+        val first = ConversationStore(dir)
+        val id = first.newConversation()
+        val runEpoch = first.epoch(id)
+        first.append(id, Turn("查天气", "晴", "succeeded"))
+        first.delete(id)
+
+        val reopened = ConversationStore(dir)
+        assertEquals(runEpoch + 1, reopened.epoch(id))
+        reopened.append(id, Turn("查天气", "补上的", "succeeded"), runEpoch = runEpoch)
+
+        assertTrue(reopened.turns(id).isEmpty())
+        assertTrue(reopened.list().isEmpty())
+        assertFalse(java.io.File(dir, "$id.json").exists())
+    }
+
+    /** 历史删到一半失败(旁文件删不掉)时保留历史;重试删除把代次再推进一次,删完后旧代次仍是过期的。 */
+    @Test fun failedDeleteKeepsHistoryAndTheEpochStaysMonotonic() {
+        val dir = tmp.newFolder("c")
+        val store = ConversationStore(dir)
+        val id = store.newConversation()
+        store.append(id, Turn("查天气", "晴", "succeeded"))
+        val runEpoch = store.epoch(id)
+        val blocker = java.io.File(dir, "$id.json.tmp")
+        assertTrue(blocker.mkdir())
+        val child = java.io.File(blocker, "keep")
+        child.writeText("data")
+
+        assertThrows(IOException::class.java) { store.delete(id) }
+        // 历史还在(主文件没删),代次已经推进:旧运行写回仍被拒
+        assertEquals(listOf(id), store.list().map { it.id })
+        assertTrue(store.epoch(id) > runEpoch)
+        store.append(id, Turn("旧运行", "补上的", "succeeded"), runEpoch = runEpoch)
+        assertEquals(listOf("查天气"), store.turns(id).map { it.userText })
+
+        child.delete()
+        assertTrue(blocker.delete())
+        store.delete(id)
+        assertFalse(java.io.File(dir, "$id.json").exists())
     }
 
     @Test fun corruptFileReadsAsEmpty() {
@@ -1078,5 +1171,41 @@ class ConversationStoreTest {
         assertEquals("v2", stored.userText)
         assertFalse(stored.edited)
         assertEquals(listOf("v1"), stored.editHistory)
+    }
+
+    // 列表读进程内摘要表:首次全量扫一次,之后各种写入就地更新,不再重读对话文件
+    @Test fun listReadsSummaryTableAndWritesUpdateItInPlace() {
+        val dir = tmp.newFolder()
+        var reads = 0
+        val s = ConversationStore(dir, readConversation = { reads++; it.readText() })
+        s.append("a", Turn("查天气", "晴", "succeeded"))
+        s.append("b", Turn("订票", "好了", "succeeded"))
+        s.setDeskParent("child", "a")
+        s.append("child", Turn("子任务", "好", "succeeded"))
+        assertEquals(setOf("a", "b"), s.list().map { it.id }.toSet())
+        val loaded = reads
+
+        s.rename("a", "天气")
+        s.setPinned("b", true, at = 5)
+        s.setArchived("b", true, at = 6)
+        s.setProject("a", "p1")
+        s.setSettings("a", ConversationSettings(ModelChoice.Model("cfg")))
+        s.append("c", Turn("新对话", "好", "succeeded"))
+        val listed = s.list(includeArchived = true).associateBy { it.id }
+        assertEquals(loaded, reads)
+        assertEquals("天气", listed.getValue("a").title)
+        assertEquals("p1", listed.getValue("a").projectId)
+        assertEquals(5L, listed.getValue("b").pinnedAt)
+        assertEquals(6L, listed.getValue("b").archivedAt)
+        assertEquals("c", s.list().first().id)
+        assertFalse(s.list().any { it.id == "b" })
+        assertEquals(listOf("child"), s.deskChildren("a"))
+        assertEquals(setOf("cfg"), s.referencedModelConfigIds())
+
+        s.delete("a")
+        assertEquals(setOf("b", "c", "child"), s.list(includeArchived = true).map { it.id }.toSet())
+        assertTrue(s.referencedModelConfigIds().isEmpty())
+        // 新开的实例从盘上扫出同一份
+        assertEquals(s.list(includeArchived = true), ConversationStore(dir).list(includeArchived = true))
     }
 }

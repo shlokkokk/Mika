@@ -237,6 +237,7 @@ fun ModelSetupScreen(
                     useAsMain = { vm.useAsMain(p.id) },
                     setDailyBudget = { vm.setDailyTokenBudget(p.id, it) },
                     rename = { vm.renameProvider(p.id, it) },
+                    updateBaseUrl = { vm.updateBaseUrl(p.id, it) },
                 )
                 if (page is ModelSubPage.AllModels) {
                     BackHandler { allModels = false }

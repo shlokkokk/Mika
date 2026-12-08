@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ b5cd66d16d9a -->
+<!-- translated-from: README.md @ 6d96cde7318e -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -162,7 +162,7 @@ Obrolan, web, dan file berjalan mulai Android 10; mengoperasikan aplikasi butuh 
 
 - **Tidak ada server Mika**: apa yang Anda ucapkan dan apa yang ada di layar hanya dikirim ke penyedia model yang Anda siapkan; kunci API dan memori disimpan terenkripsi di ponsel, obrolan dan catatan jalannya tugas tetap di perangkat, dan pemeriksaan pembaruan hanya menghubungi GitHub (serta mirror pembaruan yang tercantum di Tentang; aktif secara bawaan, bisa Anda ubah atau matikan).
 - Memori hanya menyimpan preferensi dan cara kerja yang sudah Anda sampaikan dengan jelas, dan Anda bisa melihat, mengubah, atau menghapusnya; kata sandi, kode verifikasi, dan nomor kartu tidak pernah disimpan.
-- Mengoperasikan aplikasi dan situs web pihak ketiga secara otomatis bisa melanggar ketentuan layanan mereka, jadi gunakan pertimbangan Anda sendiri. Untuk hal penting, gunakan mode Tanya dan periksa hasilnya ([penafian](../disclaimer.en.md)).
+- Mengoperasikan aplikasi dan situs web pihak ketiga secara otomatis bisa melanggar ketentuan layanan mereka, jadi gunakan pertimbangan Anda sendiri. Untuk hal penting, gunakan mode Tanya dan periksa hasilnya ([penafian](../disclaimer.en.md)). Aplikasi seperti WeChat punya kontrol risiko sendiri dan bisa menampilkan peringatan keamanan atau membatasi login saat dioperasikan otomatis: jaga frekuensinya dan berhati-hatilah dengan akun penting.
 
 <details>
 <summary><b>Tanya jawab</b></summary>

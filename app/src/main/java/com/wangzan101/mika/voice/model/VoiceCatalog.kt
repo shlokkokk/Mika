@@ -82,6 +82,12 @@ enum class TtsProtocol {
     TencentVoice,
     /** iFlytek online synthesis WebSocket (signed URL). */
     XfyunSynthesis,
+    /**
+     * Speech from an OpenAI-shaped `chat/completions` endpoint (Xiaomi MiMo TTS first): the text to read goes in an
+     * assistant message, `audio` carries voice and format, the reply's `choices[0].message.audio.data` is base64 audio.
+     * `endpoint` is the API base (`…/v1`) or the full `…/chat/completions` URL.
+     */
+    ChatCompletionsAudio,
 }
 
 /** How the two call features turn speech into a reply. */
@@ -279,6 +285,8 @@ data class VoiceCatalogSnapshot(
     val selections: VoiceSelections = VoiceSelections(),
     val verifications: List<VoiceVerificationRecord> = emptyList(),
     val legacyMigrationComplete: Boolean = false,
+    /** 到期停用、已从目录去掉的模型名(见 [RetiredVoiceModels.shutdowns]);语音模型页提示一次,用户点掉后清空。 */
+    val shutDownNotice: List<String> = emptyList(),
     @Transient val error: VoiceCatalogError? = null,
     @Transient val rawSnapshot: String? = null,
 )

@@ -29,6 +29,25 @@ class HelperHandoffTest {
         return HandoffNonces(store, clock = { now }, wallClock = { wall }) { "n${++n}" }
     }
 
+    @Test
+    fun onlyARootHelperIsDroppedToShell() {
+        assertTrue(HelperHandoff.mustDropRoot(0))
+        assertFalse(HelperHandoff.mustDropRoot(HelperHandoff.SHELL_UID))
+        assertFalse(HelperHandoff.mustDropRoot(10_123))
+    }
+
+    @Test
+    fun relaunchedHelperRunsTheSameEntryWithTheSameArgumentsAsTheShellCommand() {
+        val args = HelperHandoff.helperArgs("com.example.app", 10_123, "ab,cd")
+        assertEquals(
+            listOf("setsid", "app_process", "/system/bin", "--nice-name=com.example.app:helper", HelperHandoff.HELPER_CLASS, "com.example.app", "10123", "ab,cd"),
+            args,
+        )
+        // 和经 adbd 起的命令是同一个入口、同样的参数(口令都不进命令行)
+        val viaAdbd = HelperHandoff.command("/data/app/base.apk", "com.example.app", 10_123, "ab,cd")
+        assertTrue(viaAdbd.contains("${HelperHandoff.HELPER_CLASS} 'com.example.app' 10123 'ab,cd'"))
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun usbScriptIsRewrittenWithAFreshNonceWhenNoncesAreClearedWhileNoHelperIsConnected() = runTest {

@@ -39,6 +39,7 @@
     <string name="mcp_port_invalid">Masukkan angka bulat dari 1024 sampai 65535.</string>
     <string name="mcp_port_apply">Terapkan</string>
     <string name="mcp_network_scope">Izinkan akses pada Wi-Fi dan jaringan pribadi. Setiap permintaan memerlukan token.</string>
+    <string name="mcp_network_plaintext">Akses jaringan memakai HTTP tanpa enkripsi, jadi perangkat lain di jaringan yang sama mungkin bisa melihat isi komunikasinya. Aktifkan hanya di jaringan tepercaya, seperti di rumah atau hotspot Anda sendiri.</string>
     <string name="mcp_cli_install">1. Siapkan komputer Anda</string>
     <string name="mcp_cli_install_sub">Kirim panduan instalasi ke AI di komputer Anda, atau ikuti sendiri di komputer.</string>
     <string name="mcp_copy_install">Salin panduan instalasi</string>

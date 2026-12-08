@@ -21,12 +21,12 @@ import android.nfc.NfcAdapter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
-import android.os.PowerManager
 import android.os.StatFs
 import android.provider.MediaStore
 import android.provider.Settings
 import android.telephony.SubscriptionManager
 import com.wangzan101.mika.core.device.shell.PermissionCommands
+import com.wangzan101.mika.device.MainScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -117,7 +117,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
             put("ringer", when (audio.ringerMode) { AudioManager.RINGER_MODE_SILENT -> "silent"; AudioManager.RINGER_MODE_VIBRATE -> "vibrate"; else -> "normal" })
         })
         put("screen", buildJsonObject {
-            put("on", context.getSystemService(PowerManager::class.java).isInteractive)
+            put("on", MainScreen(context).on)
             put("brightness", Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS, -1))
             put("auto_brightness", Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == 1)
         })
@@ -325,13 +325,15 @@ internal class DeviceData(private val context: Context, private val shell: Shell
     // ---- 屏幕 ----
 
     suspend fun screen(args: JsonObject): JsonObject {
-        val power = context.getSystemService(PowerManager::class.java)
+        val mainScreen = MainScreen(context)
         return when (val op = args.s("op") ?: return failResult("missing_op", "op is on, off, lock or brightness.")) {
             "on", "off", "lock" -> {
-                val before = power.isInteractive
-                shell.run("input keyevent ${if (op == "on") "KEYCODE_WAKEUP" else "KEYCODE_SLEEP"}") ?: return failResult("shell_unavailable", "This needs the built-in helper.")
-                waitFor { power.isInteractive == (op == "on") }
-                readback(JsonPrimitive(before), JsonPrimitive(power.isInteractive), JsonPrimitive(op == "on")) { put("unit", "screen on") }
+                val before = mainScreen.on
+                // 亮屏先走助手的唤醒(按屏号只点亮主屏,见 DisplayWake),不行再发唤醒键
+                val woke = op == "on" && withContext(Dispatchers.IO) { runCatching { shell.helper()?.wakeDevice() == true }.getOrDefault(false) }
+                if (!woke) shell.run("input keyevent ${if (op == "on") "KEYCODE_WAKEUP" else "KEYCODE_SLEEP"}") ?: return failResult("shell_unavailable", "This needs the built-in helper.")
+                waitFor { mainScreen.on == (op == "on") }
+                readback(JsonPrimitive(before), JsonPrimitive(mainScreen.on), JsonPrimitive(op == "on")) { put("unit", "screen on") }
             }
             "brightness" -> {
                 val v = args.s("value")?.toIntOrNull()?.coerceIn(0, 255) ?: return failResult("missing_value", "value is 0-255.")

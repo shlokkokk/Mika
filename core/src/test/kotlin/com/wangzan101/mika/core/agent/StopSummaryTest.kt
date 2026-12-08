@@ -96,6 +96,18 @@ class StopSummaryTest {
         assertTrue(StopSummary.worthSaying(greeting, null))
     }
 
+    /** 目标(40 个单元)、停下时写了一半的字(200 个)、读到的内容(800 个)按单元截短:切点落在 emoji 中间时退一格,不以半个代理结尾。 */
+    @Test fun summariesDoNotCutTheGoalTheDraftOrTheLastReadInsideAnEmoji() {
+        val goal = "把" + "字".repeat(38) + "🎉后面的目标"
+        val plain = StopSummary.plain(goal, emptyList(), "x".repeat(199) + "🎉还没写完", ::label, ::app)
+        assertTrue(plain, plain.contains("把" + "字".repeat(38) + "…"))
+        assertFalse(plain, plain.contains("🎉"))
+        assertTrue(plain, plain.contains("- 停下时正在写:" + "x".repeat(199) + "…\n"))
+        val facts = StopSummary.facts("g", listOf(RunEvent.Observed(1, 1, "y".repeat(799) + "🎉后面还有")), "z".repeat(1199) + "🎉还没写完")
+        assertTrue(facts, facts.contains("<last_read>\n" + "y".repeat(799) + "…\n</last_read>"))
+        assertTrue(facts, facts.contains("<draft>\n" + "z".repeat(1199) + "…\n</draft>"))
+    }
+
     @Test fun modelWritesTheSummaryWithoutToolsFromBoundedFacts() = runTest {
         val light = FakeModel(answerReply("  已经停下。给张三、李四、王五打了招呼,赵六没发出去。  "))
         val text = StopSummary(light).summarize("把推荐里的岗位都打个招呼", greeting, "写到一半", ::label, ::app)

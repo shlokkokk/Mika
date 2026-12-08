@@ -1,9 +1,14 @@
 package com.wangzan101.mika.backup
 
 import com.wangzan101.mika.chat.ProjectEnvStore
+import com.wangzan101.mika.core.learn.memory.TaskMemory
+import com.wangzan101.mika.core.learn.memory.TaskMemoryStep
+import com.wangzan101.mika.memory.TaskMemoryFile
 import com.wangzan101.mika.settings.AesGcmKeyCipher
 import com.wangzan101.mika.settings.KeyCipher
 import com.wangzan101.mika.settings.McpServerStore
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,7 +64,7 @@ class BackupEngineTest {
         filesDir.write("skills/personal/notes/meta.json", """{"name":"notes"}""")
         filesDir.write("memory/memory.bin", exportCipher.encrypt("memory-plain".toByteArray()))
         filesDir.write("memory/profile.bin", exportCipher.encrypt("profile-plain".toByteArray()))
-        filesDir.write("memory/task_memory/task_memory.bin", exportCipher.encrypt("task-plain".toByteArray()))
+        filesDir.write("task_memory/task_memory.bin", exportCipher.encrypt("task-plain".toByteArray()))
         filesDir.write("proactive/topics.bin", exportCipher.encrypt("topics-plain".toByteArray()))
         filesDir.write("proactive/contacts.bin", exportCipher.encrypt("contacts-plain".toByteArray()))
         filesDir.write("proactive/digest.bin", exportCipher.encrypt("digest-plain".toByteArray()))
@@ -118,12 +123,15 @@ class BackupEngineTest {
         assertTrue(manifest.entries.any { it.path == "files/settings/provider-keys.json" && it.encrypted })
         assertTrue(manifest.entries.any { it.path == "files/settings/decision-model.bin" && it.encrypted && it.alias == "mika-decision-key" })
         assertTrue(manifest.entries.any { it.path == "files/memory/memory.bin" && it.encrypted && it.alias == "mika-memory" })
+        assertTrue(manifest.entries.any { it.path == "files/task_memory/task_memory.bin" && it.encrypted && it.alias == "mika-memory" })
         assertTrue(manifest.entries.any { it.path == "files/proactive/topics.bin" && it.alias == "mika-proactive-topics" })
         assertTrue(manifest.entries.any { it.path == "files/workflows-v1.bin" && it.encrypted && it.alias == "mika-workflows" })
         assertTrue(manifest.entries.any { it.path == "files/saved-checklists-v1.bin" && it.encrypted && it.alias == "mika-saved-checklists" })
         assertTrue(manifest.entries.any { it.path == "files/sms-login-consent.txt" && it.encrypted && it.alias == "mika-sms-login-profiles" })
         assertTrue(manifest.skippedProviderKeys.isEmpty())
         assertTrue(manifest.skippedPrefs.isEmpty())
+        // 任务记忆在盘上是 task_memory/task_memory.bin:导出时要按 mika-memory 解密,不能把原机密文打进 ZIP。
+        assertEquals("task-plain", String(readZip(zip).getValue("files/task_memory/task_memory.bin")))
 
         assertEquals("""{"services":[],"providers":[{"id":"c1"}]}""", File(dstFiles, "settings/providers.json").readText())
         assertEquals("""{"version":1,"personas":[{"id":"p1","name":"Reviewer"}]}""", File(dstFiles, "settings/personas.json").readText())
@@ -140,7 +148,7 @@ class BackupEngineTest {
         assertEquals("""{"enabled":true,"apiKey":"jev-key"}""", String(importCipher.decrypt(File(dstFiles, "settings/decision-model.bin").readBytes())))
         assertEquals("memory-plain", String(importCipher.decrypt(File(dstFiles, "memory/memory.bin").readBytes())))
         assertEquals("profile-plain", String(importCipher.decrypt(File(dstFiles, "memory/profile.bin").readBytes())))
-        assertEquals("task-plain", String(importCipher.decrypt(File(dstFiles, "memory/task_memory/task_memory.bin").readBytes())))
+        assertEquals("task-plain", String(importCipher.decrypt(File(dstFiles, "task_memory/task_memory.bin").readBytes())))
         assertEquals("topics-plain", String(importCipher.decrypt(File(dstFiles, "proactive/topics.bin").readBytes())))
         assertEquals("contacts-plain", String(importCipher.decrypt(File(dstFiles, "proactive/contacts.bin").readBytes())))
         assertEquals("""{"templates":[],"runs":[]}""", String(importCipher.decrypt(File(dstFiles, "workflows-v1.bin").readBytes())))
@@ -173,6 +181,56 @@ class BackupEngineTest {
 
         assertTrue(File(dstPrefs, "device_directory_hints.xml").readText().contains("directories_v1"))
         assertTrue(File(dstPrefs, "plain.xml").readText().contains("nickname\">Vagif</string>"))
+    }
+
+    /**
+     * 跨会话任务记忆真实的落盘路径是 task_memory/task_memory.bin。导出时按 mika-memory 解密(manifest 标
+     * encrypted=true、alias 对),导入时用新装的密钥重加密;新密钥经生产读取端 [TaskMemoryFile] 能读回原内容,
+     * 旧密钥读不了恢复后的文件。
+     */
+    @Test fun taskMemorySurvivesBackupWithNewKeyAtItsRealPath() {
+        val srcFiles = tmp.newFolder("task-memory-src")
+        val srcPrefs = tmp.newFolder("task-memory-src-prefs")
+        val items = listOf(
+            TaskMemory(
+                id = "t1", goal = "帮妈妈买药", conclusion = "已下单",
+                apps = listOf("com.taobao"), sites = listOf("example.com"), createdAt = 1L,
+                steps = listOf(TaskMemoryStep(2L, "打开药房", "药房首页")),
+            ),
+            TaskMemory(
+                id = "t2", goal = "订酒店", conclusion = "没办成",
+                apps = emptyList(), sites = emptyList(), createdAt = 3L, steps = emptyList(),
+            ),
+        )
+        TaskMemoryFile(srcFiles, exportCipher) { 1_761_200_000_000L }.save(items)
+        assertTrue(File(srcFiles, "task_memory/task_memory.bin").isFile)
+
+        val out = ByteArrayOutputStream()
+        val manifest = engine(srcFiles, srcPrefs, exportCipher).export(out)
+        assertTrue(
+            "任务记忆必须是带 mika-memory 别名的加密条目",
+            manifest.entries.any {
+                it.path == "files/task_memory/task_memory.bin" && it.encrypted && it.alias == "mika-memory"
+            },
+        )
+        // 导出的是明文:ZIP 内容能按生产序列化格式直接读回。
+        val serializer = ListSerializer(TaskMemory.serializer())
+        val exported = String(readZip(out.toByteArray()).getValue("files/task_memory/task_memory.bin"), Charsets.UTF_8)
+        assertEquals(items, Json.decodeFromString(serializer, exported))
+
+        // 新装(密钥不同):导入后用新密钥重加密。
+        val dstFiles = tmp.newFolder("task-memory-dst")
+        engine(dstFiles, tmp.newFolder("task-memory-dst-prefs"), importCipher)
+            .import(ByteArrayInputStream(out.toByteArray()), replace = false)
+        val restoredBytes = File(dstFiles, "task_memory/task_memory.bin").readBytes()
+        assertEquals(items, Json.decodeFromString(serializer, String(importCipher.decrypt(restoredBytes), Charsets.UTF_8)))
+        assertTrue(
+            "旧密钥不能读恢复后的文件",
+            runCatching { exportCipher.decrypt(restoredBytes) }.isFailure,
+        )
+
+        // 生产的读取端用新密钥读得回原任务记忆。
+        assertEquals(items, TaskMemoryFile(dstFiles, importCipher) { 0L }.load())
     }
 
     @Test fun projectEnvironmentSurvivesBackupWithNewKey() {
@@ -323,6 +381,34 @@ class BackupEngineTest {
         assertTrue(dstFiles.listFiles().isNullOrEmpty())
     }
 
+    @Test fun backupFromNewerAppIsRefusedAndSameOrOlderIsAccepted() {
+        val srcFiles = tmp.newFolder("newer-src-files")
+        val srcPrefs = tmp.newFolder("newer-src-prefs")
+        buildSource(srcFiles, srcPrefs)
+        val out = ByteArrayOutputStream()
+        BackupEngine(srcFiles, srcPrefs, { exportCipher }, appVersionCode = 60).export(out)
+        val zip = out.toByteArray()
+
+        val dstFiles = tmp.newFolder("newer-dst-files")
+        val dstPrefs = tmp.newFolder("newer-dst-prefs")
+        val older = BackupEngine(dstFiles, dstPrefs, { importCipher }, appVersionCode = 59)
+        try {
+            older.inspect(ByteArrayInputStream(zip))
+            fail("inspect must refuse a backup from a newer app")
+        } catch (e: BackupFromNewerAppException) {
+            assertEquals(60L, e.backupVersionCode)
+        }
+        try {
+            older.import(ByteArrayInputStream(zip), replace = true)
+            fail("import must refuse a backup from a newer app")
+        } catch (_: BackupFromNewerAppException) {
+        }
+        assertTrue(dstFiles.listFiles().isNullOrEmpty())
+
+        BackupEngine(dstFiles, dstPrefs, { importCipher }, appVersionCode = 60).import(ByteArrayInputStream(zip), replace = true)
+        assertTrue(File(dstFiles, "settings/providers.json").isFile)
+    }
+
     @Test fun existingDataIsRefusedWithoutReplace() {
         val srcFiles = tmp.newFolder("src-files")
         val srcPrefs = tmp.newFolder("src-prefs")
@@ -364,6 +450,30 @@ class BackupEngineTest {
         dstFiles.write("voice-models/sensevoice-small-int8/1/tokens.txt", "keep")
         engine(dstFiles, dstPrefs, importCipher).import(ByteArrayInputStream(zip), replace = true)
         assertEquals("keep", File(dstFiles, "voice-models/sensevoice-small-int8/1/tokens.txt").readText())
+    }
+
+    /** 运行截图和个人回放是只在本机有用的大块媒体:按相对路径排除,同名目录在别处照常备份;覆盖导入不清本机的。 */
+    @Test fun bulkyMediaDirsNotBackedUpByPath() {
+        val srcFiles = tmp.newFolder("media-source")
+        val srcPrefs = tmp.newFolder("media-source-prefs")
+        buildSource(srcFiles, srcPrefs)
+        srcFiles.write("runs/r1/screens/0001.jpg", ByteArray(16))
+        srcFiles.write("runs/r1/run.json", "{}")
+        srcFiles.write("personal/replays/a/0001.jpg", ByteArray(16))
+        srcFiles.write("notes/screens/keep.txt", "keep")
+        val out = ByteArrayOutputStream()
+        val exported = engine(srcFiles, srcPrefs, exportCipher).export(out)
+        val keys = readZip(out.toByteArray()).keys
+        assertTrue(keys.none { it.contains("runs/r1/screens") || it.contains("personal/replays") })
+        assertTrue("files/runs/r1/run.json" in keys)
+        assertTrue("files/notes/screens/keep.txt" in keys)
+        assertTrue(exported.excluded.any { it.startsWith("runs/*/screens/") })
+
+        val dstFiles = tmp.newFolder("media-target")
+        val dstPrefs = tmp.newFolder("media-target-prefs")
+        dstFiles.write("runs/r9/screens/0001.jpg", "local")
+        engine(dstFiles, dstPrefs, importCipher).import(ByteArrayInputStream(out.toByteArray()), replace = true)
+        assertEquals("local", File(dstFiles, "runs/r9/screens/0001.jpg").readText())
     }
 
     /** 录音是分块加密、换机后解不开,而且体积大;整目录不进备份,覆盖导入时也不清掉本机已有的录音。 */
@@ -599,6 +709,54 @@ class BackupEngineTest {
         BackupEngine(dstFiles, tmp.newFolder("thr-dst-prefs"), { importCipher }, afterImport = { error("boom") })
             .import(ByteArrayInputStream(zip), replace = false)
         assertEquals("{}", File(dstFiles, "miniapps/index.json").readText())
+    }
+
+    /** 导入成功才记下「这个进程已经恢复过备份」:界面从这一刻起只留「关闭 Mika」一个出口。 */
+    @Test fun successfulImportReportsTheRestoreToTheProcess() {
+        val srcFiles = tmp.newFolder("gate-src-files")
+        val srcPrefs = tmp.newFolder("gate-src-prefs")
+        srcFiles.write("miniapps/index.json", "{}")
+        val zip = exportBytes(srcFiles, srcPrefs)
+
+        val reported = mutableListOf<BackupManifest>()
+        val dstFiles = tmp.newFolder("gate-dst-files")
+        BackupEngine(
+            dstFiles, tmp.newFolder("gate-dst-prefs"), { importCipher },
+            onRestored = { reported += it },
+        ).import(ByteArrayInputStream(zip), replace = false)
+        assertEquals(1, reported.size)
+        assertTrue(reported.single().entries.any { it.path == "files/miniapps/index.json" })
+    }
+
+    /** 导入失败时盘上还是旧数据,进程里的那份也对得上:什么都不用记,界面照常可用。 */
+    @Test fun failedImportDoesNotReportARestore() {
+        val srcFiles = tmp.newFolder("gatefail-src-files")
+        val srcPrefs = tmp.newFolder("gatefail-src-prefs")
+        buildSource(srcFiles, srcPrefs)
+        val entries = readZip(exportBytes(srcFiles, srcPrefs)).toMutableMap()
+        entries["files/settings/provider-keys.json"] = "not-json".toByteArray(Charsets.UTF_8)
+        val reported = mutableListOf<BackupManifest>()
+        try {
+            BackupEngine(
+                tmp.newFolder("gatefail-dst-files"), tmp.newFolder("gatefail-dst-prefs"), { importCipher },
+                onRestored = { reported += it },
+            ).import(ByteArrayInputStream(writeZip(entries)), replace = true)
+            fail("a corrupt payload must fail the import")
+        } catch (_: BackupException) {
+            // expected
+        }
+        assertEquals(emptyList<BackupManifest>(), reported)
+    }
+
+    /** 导出不做任何恢复:导出的进程照常可用。 */
+    @Test fun exportDoesNotReportARestore() {
+        val srcFiles = tmp.newFolder("gate-export-files")
+        val srcPrefs = tmp.newFolder("gate-export-prefs")
+        srcFiles.write("miniapps/index.json", "{}")
+        val reported = mutableListOf<BackupManifest>()
+        BackupEngine(srcFiles, srcPrefs, { exportCipher }, onRestored = { reported += it })
+            .export(ByteArrayOutputStream())
+        assertEquals(emptyList<BackupManifest>(), reported)
     }
 
     private fun readZip(zip: ByteArray): Map<String, ByteArray> {

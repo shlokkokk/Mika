@@ -75,8 +75,12 @@ class VoiceModelEnvironment(
                 if (existingTts.tts != repaired) catalog.upsertModel(existingTts.copy(tts = repaired))
             }
             TtsSelectionController(this).ensureDefault()
+            retireModels()
         }
     }
+
+    /** 目录里服务商已下线的模型换成替代 id,见 [VoiceCatalogStore.retireModels]。 */
+    private fun retireModels() = catalog.retireModels(accountResolver::providerBaseUrl)
 
     /** Runs the one-time legacy migration; a failed read is recorded and legacy behavior is retained. */
     fun migrateLegacy(source: LegacyVoiceSnapshotSource) {
@@ -84,7 +88,10 @@ class VoiceModelEnvironment(
         val store = credentialStore ?: return
         val result = LegacyVoiceMigration(source, catalog, store).migrateIfNeeded()
         when (result) {
-            is MigrationResult.Migrated -> migrationMarker.markComplete()
+            is MigrationResult.Migrated -> {
+                migrationMarker.markComplete()
+                retireModels()
+            }
             is MigrationResult.Failed -> migrationError = result.error
             else -> Unit
         }
@@ -108,6 +115,7 @@ class VoiceModelEnvironment(
                 is MigrationResult.Migrated -> {
                     migrationError = null
                     migrationMarker.markComplete()
+                    retireModels()
                 }
                 is MigrationResult.Failed -> migrationError = result.error
                 else -> Unit

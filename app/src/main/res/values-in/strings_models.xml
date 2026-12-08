@@ -286,6 +286,7 @@
     <string name="models_group_members">Anggota</string>
     <string name="models_group_member_count">%1$d model</string>
     <string name="models_group_no_members">Belum ada anggota. Tambahkan setidaknya satu model.</string>
+    <string name="models_group_all_members_added">Semua model yang tersedia sudah ada di grup ini.</string>
     <string name="models_group_priority">Prioritas %1$d</string>
     <string name="models_group_up">Naik</string>
     <string name="models_group_down">Turun</string>
@@ -330,4 +331,9 @@
     <string name="model_fallback_move_down">Turunkan</string>
     <string name="model_fallback_move_up_desc">Naikkan cadangan #%1$d</string>
     <string name="model_fallback_move_down_desc">Turunkan cadangan #%1$d</string>
+    <string name="provider_edit_url_title">Edit URL dasar</string>
+    <string name="provider_url_edit_hint">mis. http://machine.local:11434/v1</string>
+    <string name="provider_url_invalid">Masukkan URL http:// atau https:// yang valid</string>
+    <string name="provider_url_duplicate">Penyedia dengan alamat ini sudah ada</string>
+    <string name="provider_url_save_failed">Tidak dapat menyimpan URL; coba lagi</string>
 </resources>

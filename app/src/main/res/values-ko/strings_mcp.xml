@@ -39,6 +39,7 @@
     <string name="mcp_port_invalid">1024에서 65535 사이의 정수를 입력하세요.</string>
     <string name="mcp_port_apply">적용</string>
     <string name="mcp_network_scope">Wi-Fi와 사설 네트워크에서의 접속을 허용해요. 모든 요청에 토큰이 필요해요.</string>
+    <string name="mcp_network_plaintext">네트워크 접속은 암호화되지 않은 HTTP를 사용해서 같은 네트워크의 다른 기기가 통신 내용을 볼 수 있어요. 집이나 내 핫스팟처럼 믿을 수 있는 네트워크에서만 켜세요.</string>
     <string name="mcp_cli_install">1. 컴퓨터 설정</string>
     <string name="mcp_cli_install_sub">설치 안내를 컴퓨터의 AI에게 보내거나, 컴퓨터에서 직접 따라 하세요.</string>
     <string name="mcp_copy_install">설치 안내 복사</string>

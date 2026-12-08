@@ -98,6 +98,9 @@ class ShizukuShellUserService : IMikaShell.Stub {
 
     override fun identity(): IntArray = delegate.identity()
 
+    override fun startShellHelper(apkPath: String, packageName: String, appUid: Int, certPin: String, nonce: String): Boolean =
+        delegate.startShellHelper(apkPath, packageName, appUid, certPin, nonce)
+
     override fun releaseAll() = delegate.releaseAll()
 
     override fun openDevtoolsSocket(name: String): ParcelFileDescriptor? =

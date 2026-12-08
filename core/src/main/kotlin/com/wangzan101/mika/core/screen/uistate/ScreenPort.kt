@@ -11,6 +11,8 @@ import kotlin.math.roundToInt
 
 const val DOUBLE_TAP_UNSUPPORTED = "double_tap_unsupported"
 
+const val LONG_PRESS_UNSUPPORTED = "long_press_unsupported"
+
 /** 两次点击之间的间隔:够短才会被认成双击(安卓的双击时限是 300 毫秒)。 */
 const val DOUBLE_TAP_GAP_MS = 120L
 
@@ -234,6 +236,12 @@ interface ScreenPort {
     /** 双击(两次点击间隔在系统认双击的时限内);不支持的端口报 double_tap_unsupported。 */
     suspend fun doubleTapRef(ref: String, snapshotId: String): ActionResult = ActionResult.Failed(DOUBLE_TAP_UNSUPPORTED)
     suspend fun doubleTapXY(x: Int, y: Int): ActionResult = ActionResult.Failed(DOUBLE_TAP_UNSUPPORTED)
+    /**
+     * 长按:在目标上按住 [holdMs] 毫秒再抬手,用于只在长按时才打开菜单的控件。
+     * 有控件自己的长按动作就发它,没有就在控件中心原地按住;不支持的端口报 long_press_unsupported。
+     */
+    suspend fun longPressRef(ref: String, snapshotId: String, holdMs: Long): ActionResult = ActionResult.Failed(LONG_PRESS_UNSUPPORTED)
+    suspend fun longPressXY(x: Int, y: Int, holdMs: Long): ActionResult = ActionResult.Failed(LONG_PRESS_UNSUPPORTED)
     suspend fun typeText(ref: String?, snapshotId: String?, text: String): ActionResult
     suspend fun clearText(ref: String?, snapshotId: String?): ActionResult
 

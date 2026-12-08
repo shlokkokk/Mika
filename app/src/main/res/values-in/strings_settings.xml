@@ -98,6 +98,10 @@
     <string name="routes_clear_all">Hapus semua</string>
     <string name="routes_clear_title">Hapus semua rute tersimpan?</string>
     <string name="routes_clear_body">Setelah dihapus, Mika menyelesaikan segalanya langkah demi langkah lagi lain kali. Pengaturan lain tidak terpengaruh.</string>
+    <string name="routes_disabled_note">Dijeda setelah beberapa kali gagal. Tidak akan dijalankan sendiri sampai kamu mengaktifkannya lagi.</string>
+    <string name="routes_enable">Aktifkan lagi</string>
+    <string name="routes_delete_title">Hapus rute ini?</string>
+    <string name="routes_delete_body">“%1$s” akan dihapus. Rute lain tetap ada; lain kali Mika menyelesaikan ini langkah demi langkah lagi.</string>
     <string name="clear">Hapus</string>
     <string name="net_proxy">Proksi jaringan</string>
     <string name="net_proxy_row_sub">Untuk panggilan model, pembaruan, browser bawaan, dan perintah</string>
@@ -237,6 +241,10 @@
     <string name="mcp_manage_reauthorize">Masuk lagi</string>
     <string name="mcp_manage_replace">Ganti kredensial</string>
     <string name="mcp_manage_replace_hint">Biarkan kolom kosong untuk mempertahankan nilai saat ini.</string>
+    <string name="mcp_manage_replace_single_hint">Masukkan kredensial baru untuk mengganti nilai saat ini.</string>
+    <string name="mcp_manage_clear_token">Hapus token tersimpan</string>
+    <string name="mcp_clear_token_title">Hapus token akses tersimpan?</string>
+    <string name="mcp_clear_token_body">Menghapus token akses tersimpan untuk server ini dari ponsel ini. Permintaan berikutnya akan terhubung tanpa token.</string>
     <string name="mcp_manage_edit">Edit detail</string>
     <string name="mcp_manage_delete_note">Menghapus akan menghapus server ini dan kredensial tersimpannya dari Mika. Ini tidak mencabut akses yang Anda berikan di situs resmi layanan.</string>
     <string name="mcp_custom_headers">Header permintaan</string>
@@ -292,7 +300,7 @@
         <item quantity="other">%1$d MB</item>
     </plurals>
     <string name="settings_workspace_size_limit">Batas per ruang kerja</string>
-    <string name="settings_workspace_size_limit_sub">Ruang penyimpanan untuk lampiran obrolan dan impor berkas perangkat. Bawaan 4 GB.</string>
+    <string name="settings_workspace_size_limit_sub">Ruang untuk setiap ruang kerja, semua yang disimpan di sana ikut dihitung: berkas yang dibuat di sandbox, lampiran obrolan, impor berkas perangkat, gambar dari aplikasi obrolan, dan berkas yang dikirim dari komputer. Bawaan 4 GB.</string>
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="other">%1$d GB</item>
     </plurals>

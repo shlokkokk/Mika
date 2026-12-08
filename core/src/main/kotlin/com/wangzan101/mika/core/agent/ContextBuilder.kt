@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.agent
 
+import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.learn.memory.MemoryContext
 import com.wangzan101.mika.core.miniapp.IndexApp
 import com.wangzan101.mika.core.miniapp.MiniAppIndex
@@ -297,7 +298,7 @@ class ContextBuilder(
         /** 用户原话的开头:空白并成一个空格,超出 [EXCERPT_CHARS] 字截断加省略号;没有字为 null。 */
         internal fun excerpt(words: String): String? {
             val flat = words.trim().replace(Regex("\\s+"), " ").takeIf { it.isNotEmpty() } ?: return null
-            return if (flat.length <= EXCERPT_CHARS) flat else flat.take(EXCERPT_CHARS).trimEnd() + "…"
+            return if (flat.length <= EXCERPT_CHARS) flat else flat.takeWhole(EXCERPT_CHARS).trimEnd() + "…"
         }
         private val WEEKDAYS = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 

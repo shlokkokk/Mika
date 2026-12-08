@@ -45,26 +45,6 @@ class TelegramApiTest {
     }
 
     @Test
-    fun `splitTelegramText chunks cleanly within 4096 char limit`() {
-        val longText = buildString {
-            repeat(120) { i -> append("Line $i with some sample words to test chunking.\n") }
-        }
-        val chunks = TelegramApi.splitTelegramText(longText, maxLen = 500)
-        assertTrue(chunks.size > 1)
-        assertTrue(chunks.all { it.length <= 500 })
-        assertTrue(chunks.first().startsWith("Line 0"))
-        assertTrue(chunks.last().contains("Line 119"))
-    }
-
-    @Test
-    fun `splitTelegramText keeps a surrogate pair in one chunk`() {
-        // No newline or space to break at, and the emoji straddles the hard cut at maxLen.
-        val text = "中".repeat(4095) + "😀" + "文"
-        val chunks = TelegramApi.splitTelegramText(text)
-        assertEquals(listOf("中".repeat(4095), "😀文"), chunks)
-    }
-
-    @Test
     fun `getMe parses bot info`() = runBlocking {
         server.enqueue(
             MockResponse().setBody("""{"ok":true,"result":{"id":42,"username":"mika_demo_bot","first_name":"Mika"}}"""),
@@ -96,5 +76,20 @@ class TelegramApiTest {
         val errors = List(4) { runCatching { api.getUpdatesCancellable("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 0) }.exceptionOrNull()!! }
         assertEquals(listOf(true, true, false, false), errors.map { it.isRevokedToken() })
         assertEquals(false, java.io.IOException("offline").isRevokedToken())
+    }
+
+    @Test
+    fun `sendMessage returns first message id and deleteMessage removes it`() = runBlocking {
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"message_id":77,"chat":{"id":99,"type":"private"}}}"""))
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":true}"""))
+
+        val sentId = api.sendMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, "Mika is thinking…")
+        assertEquals(77L, sentId)
+
+        api.deleteMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, 77L)
+        server.takeRequest()
+        val req = server.takeRequest()
+        assertEquals("/bot123456:ABCdefGHIjklMNOpqrsTUVwxyz/deleteMessage", req.path)
+        assertTrue(req.body.readUtf8().contains("\"message_id\":77"))
     }
 }

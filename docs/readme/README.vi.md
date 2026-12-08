@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ b5cd66d16d9a -->
+<!-- translated-from: README.md @ 6d96cde7318e -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -162,7 +162,7 @@ Trò chuyện, web và tệp chạy được từ Android 10; điều khiển �
 
 - **Không có máy chủ Mika**: những gì bạn nói và những gì trên màn hình của bạn chỉ được gửi đến nhà cung cấp mô hình bạn đã thiết lập; khóa API và ký ức được lưu mã hóa trên điện thoại, các cuộc trò chuyện và bản ghi chạy tác vụ ở lại trên thiết bị, và việc kiểm tra cập nhật chỉ liên hệ GitHub (và các máy chủ phản chiếu cập nhật liệt kê trong Giới thiệu; bật sẵn theo mặc định, bạn có thể sửa hoặc tắt).
 - Ký ức chỉ giữ những sở thích và cách làm việc mà bạn đã nói rõ, và bạn có thể xem, sửa hoặc xóa chúng; mật khẩu, mã xác minh và số thẻ không bao giờ được lưu.
-- Tự động điều khiển ứng dụng và trang web của bên thứ ba có thể vi phạm điều khoản dịch vụ của họ, vì vậy hãy tự cân nhắc. Với việc quan trọng, hãy dùng chế độ Ask và kiểm tra kết quả ([tuyên bố miễn trừ](../disclaimer.en.md)).
+- Tự động điều khiển ứng dụng và trang web của bên thứ ba có thể vi phạm điều khoản dịch vụ của họ, vì vậy hãy tự cân nhắc. Với việc quan trọng, hãy dùng chế độ Ask và kiểm tra kết quả ([tuyên bố miễn trừ](../disclaimer.en.md)). Các ứng dụng như WeChat có cơ chế kiểm soát rủi ro riêng và có thể hiện cảnh báo bảo mật hoặc hạn chế đăng nhập khi bị điều khiển tự động: hãy giữ tần suất vừa phải và cẩn thận với tài khoản quan trọng.
 
 <details>
 <summary><b>Câu hỏi thường gặp</b></summary>

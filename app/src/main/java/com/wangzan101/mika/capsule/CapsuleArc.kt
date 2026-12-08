@@ -257,6 +257,7 @@ private enum class ArcTone {
     companion object {
         fun of(item: ArcItem): ArcTone = when (item) {
             is ArcItem.Status -> if (item.kind == CapsuleKind.Done) Done else Status
+            is ArcItem.Result -> of(item.status)
             is ArcItem.Slot -> if (item.slot.entry == LaunchEntry.AskScreen) Primary else Plain
             ArcItem.Hide -> Quiet
         }
@@ -266,6 +267,7 @@ private enum class ArcTone {
 /** 入口旁的字(读屏也读它)。 */
 internal fun arcLabel(item: ArcItem): String = when (item) {
     is ArcItem.Status -> CapsuleLauncher.statusLabel(item)
+    is ArcItem.Result -> CapsuleLauncher.statusLabel(item.status)
     is ArcItem.Slot -> item.label
     ArcItem.Hide -> tr(R.string.capsule_arc_hide)
 }
@@ -279,6 +281,7 @@ private fun arcIcon(item: ArcItem): ImageVector = when (item) {
         CapsuleKind.Notice -> MikaIcons.Bell
         else -> MikaIcons.Spark
     }
+    is ArcItem.Result -> arcIcon(item.status)
     is ArcItem.Slot -> launchIcon(item.slot.entry)
     ArcItem.Hide -> MikaIcons.EyeOff
 }

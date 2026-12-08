@@ -39,6 +39,7 @@
     <string name="mcp_port_invalid">Nhập một số nguyên từ 1024 đến 65535.</string>
     <string name="mcp_port_apply">Áp dụng</string>
     <string name="mcp_network_scope">Cho phép truy cập trên Wi-Fi và mạng riêng. Mọi yêu cầu đều cần token.</string>
+    <string name="mcp_network_plaintext">Truy cập qua mạng dùng HTTP không mã hóa, nên các thiết bị khác trong cùng mạng có thể thấy nội dung trao đổi. Chỉ bật trên mạng bạn tin cậy, như mạng ở nhà hoặc điểm phát sóng của chính bạn.</string>
     <string name="mcp_cli_install">1. Thiết lập máy tính của bạn</string>
     <string name="mcp_cli_install_sub">Gửi hướng dẫn cài đặt cho AI trên máy tính của bạn, hoặc tự làm theo trên máy tính.</string>
     <string name="mcp_copy_install">Sao chép hướng dẫn cài đặt</string>

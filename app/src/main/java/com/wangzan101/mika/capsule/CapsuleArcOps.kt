@@ -139,7 +139,9 @@ internal fun CapsuleController.layoutArc(): Boolean {
     val w = arcWindow ?: return false
     val screen = windowOn?.overlays()?.area() ?: return false
     val a = area() ?: return false
-    val items = CapsuleLauncher.items(v, statusTitle(v), flags.capsuleSlots(), savedTasks(), canTalk = canTalk(), miniApps = miniAppNames)
+    val items = CapsuleLauncher.items(
+        v, statusTitle(v), flags.capsuleSlots(), savedTasks(), canTalk = canTalk(), miniApps = miniAppNames, unseen = model.unseen(),
+    )
     val room = room()
     val density = context.resources.displayMetrics.density
     val side = dock.side
@@ -167,7 +169,7 @@ internal fun CapsuleController.layoutArc(): Boolean {
 /** 状态入口带的标题:胶囊此刻说的那件事(按 [CapsuleView.Shown.runKey] 对上)的目标,压成一行;没有那件事时为 null。 */
 internal fun CapsuleController.statusTitle(v: CapsuleView.Shown): String? {
     val goal = statusRun(v)?.run?.goal ?: return null
-    return goal.replace(Regex("\\s+"), " ").trim().takeIf { it.isNotEmpty() }
+    return CapsuleLauncher.oneLineTitle(goal)
 }
 
 /** 状态入口说的那件事:胶囊此刻说的那件(按 [CapsuleView.Shown.runKey] 对上);没有时为 null。 */
@@ -212,7 +214,7 @@ internal fun CapsuleController.onArcItem(item: ArcItem) {
     // 换进固定四格的那条常用任务;拼按钮之后又删掉了的,点了只收起
     val saved = slot?.takeIf { it.entry == LaunchEntry.Saved }?.let { s -> savedTasks().firstOrNull { it.id == s.taskId } }
     val toCard = when (slot?.entry) {
-        null -> item is ArcItem.Status
+        null -> item is ArcItem.Status || item is ArcItem.Result
         LaunchEntry.AskScreen, LaunchEntry.Type, LaunchEntry.NewChat, LaunchEntry.Favorites -> true
         LaunchEntry.Saved -> saved != null && CapsuleLauncher.savedAction(saved) == SavedAction.Fill
         LaunchEntry.Talk, LaunchEntry.VoiceCall, LaunchEntry.Teach, LaunchEntry.OpenMika, LaunchEntry.MiniApp -> false
@@ -227,6 +229,8 @@ internal fun CapsuleController.onArcItem(item: ArcItem) {
             view?.let(::statusRun)?.run?.conversationId?.let { follow = it }
             expand()?.join()
         }
+        // 还没看的结果:胶囊已不在说它,直接开那件事所在对话的卡片(回答已记在对话里)
+        is ArcItem.Result -> launchCard { showResult(item.conversationId) }
         ArcItem.Hide -> actions.hideCapsule()
         is ArcItem.Slot -> when (item.slot.entry) {
             // 截屏放进卡片预览,等你说要问什么(截之前浮层照旧藏起来)
@@ -343,6 +347,14 @@ internal fun CapsuleController.typeInto(chat: CardView.Chat) {
     refresh()
     // 这一下变成了急事、卡片换成了那件事(没有输入框):不抢下面 App 的键盘
     if (card?.let(CapsuleCards::input) != null) openInput()
+}
+
+/** 扇形里还没看的结果:展开 [conversationId] 那个对话的卡片,看它办完回的话;展开着它就算看过(见 [render])。 */
+internal fun CapsuleController.showResult(conversationId: String) {
+    if (view == null) return
+    pinned = CardView.Chat(conversationId)
+    open()
+    refresh()
 }
 
 /** 「常用任务」:展开卡片,里面是常用任务的小列表([SavedCard]);点一行发进 [chat] 或在 [chat] 那张卡片里先填。 */

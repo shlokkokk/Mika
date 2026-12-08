@@ -296,6 +296,7 @@
     <string name="models_group_members">Membros</string>
     <string name="models_group_member_count">%1$d modelos</string>
     <string name="models_group_no_members">Ainda não há membros. Adicione pelo menos um modelo.</string>
+    <string name="models_group_all_members_added">Todos os modelos disponíveis já estão neste grupo.</string>
     <string name="models_group_priority">Prioridade %1$d</string>
     <string name="models_group_up">Subir</string>
     <string name="models_group_down">Descer</string>
@@ -340,4 +341,9 @@
     <string name="model_fallback_move_down">Mover para baixo</string>
     <string name="model_fallback_move_up_desc">Mover reserva nº %1$d para cima</string>
     <string name="model_fallback_move_down_desc">Mover reserva nº %1$d para baixo</string>
+    <string name="provider_edit_url_title">Editar URL base</string>
+    <string name="provider_url_edit_hint">ex.: http://machine.local:11434/v1</string>
+    <string name="provider_url_invalid">Digite uma URL http:// ou https:// válida</string>
+    <string name="provider_url_duplicate">Já existe um provedor com este endereço</string>
+    <string name="provider_url_save_failed">Não foi possível salvar a URL; tente novamente</string>
 </resources>

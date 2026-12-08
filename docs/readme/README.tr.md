@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ b5cd66d16d9a -->
+<!-- translated-from: README.md @ 6d96cde7318e -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -160,7 +160,7 @@ Sohbet, web ve dosyalar Android 10'dan itibaren çalışır; uygulamaları kulla
 
 - **Mika sunucusu yok**: söylediklerin ve ekranındakiler yalnızca kurduğun model sağlayıcısına gider; API anahtarları ve anılar telefonda şifreli saklanır, sohbetler ve çalışma kayıtları cihazda kalır, güncelleme kontrolleri yalnızca GitHub'a ve Hakkında'da listelenen güncelleme aynalarına bağlanır (varsayılan olarak açık; düzenleyebilir ya da kapatabilirsin).
 - Hafıza yalnızca açıkça söylediğin tercihleri ve iş yapma biçimlerini tutar; bunları görebilir, düzenleyebilir ya da silebilirsin. Şifreler, doğrulama kodları ve kart numaraları asla saklanmaz.
-- Üçüncü taraf uygulamaları ve web sitelerini otomatik olarak kullanmak onların kullanım koşullarına aykırı olabilir, bu yüzden kendi muhakemeni kullan. Önemli işler için Sorma modunu kullan ve sonuçları kontrol et ([sorumluluk reddi](../disclaimer.en.md)).
+- Üçüncü taraf uygulamaları ve web sitelerini otomatik olarak kullanmak onların kullanım koşullarına aykırı olabilir, bu yüzden kendi muhakemeni kullan. Önemli işler için Sorma modunu kullan ve sonuçları kontrol et ([sorumluluk reddi](../disclaimer.en.md)). WeChat gibi uygulamaların kendi risk denetimleri vardır; otomatik kullanıldıklarında güvenlik uyarısı gösterebilir veya girişi kısıtlayabilirler: hızı makul tut ve önemli hesaplarda dikkatli ol.
 
 <details>
 <summary><b>SSS</b></summary>

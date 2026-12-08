@@ -108,7 +108,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
             wants = { consent().wants(RecoveryCapability.AutoWirelessDebugging) },
             canWrite = { app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED },
             read = platform::wirelessDebugging,
-            write = { DeveloperSettings.turnOnWirelessDebugging(app.contentResolver) },
+            write = { DeveloperSettings.writeWirelessDebuggingOn(app.contentResolver) },
             writeOff = { DeveloperSettings.turnOffWirelessDebugging(app.contentResolver) },
         )
     }
@@ -245,7 +245,35 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
 
         override fun shizukuState(): ShizukuPlatformState = shizuku.state.value
 
-        override suspend fun launchHelperViaShizuku(): BuiltinShellFailure? = shizuku.launchHelper()
+        override suspend fun launchHelperViaShizuku(): BuiltinShellFailure? {
+            shizuku.launchHelper()?.let { return it }
+            dropRootShizukuHelper()
+            return null
+        }
+
+        /**
+         * Shizuku 的 root 模式下 UserService 是 uid 0,建不了虚拟屏(见 [HelperHandoff.mustDropRoot])。
+         * 请它起一个内置助手:那个助手和 adbd 是 root 时一样先降成 shell 再起,经 provider 交接(口令、APK、签名照旧核对)。
+         * 交接到了就放掉 Shizuku 的这一个;没起成、没交接到就照旧用 root 的这一个。
+         */
+        private suspend fun dropRootShizukuHelper() {
+            val bound = withTimeoutOrNull(HANDOFF_WAIT_MS) { hub.shell.first { it != null } } ?: return
+            val uid = runCatching { bound.identity()[0] }.getOrNull() ?: return
+            if (!HelperHandoff.mustDropRoot(uid)) return
+            val started = runCatching {
+                bound.startShellHelper(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app), hub.issueLaunchNonce())
+            }.getOrDefault(false)
+            if (!started) {
+                Log.w(TAG, "shizuku runs as root and could not start a shell helper; keeping the root one")
+                return
+            }
+            if (withTimeoutOrNull(HANDOFF_WAIT_MS) { hub.shell.first { it != null && it !== bound } } == null) {
+                Log.w(TAG, "shell helper from shizuku root did not hand off; keeping the root one")
+                return
+            }
+            Log.i(TAG, "shizuku runs as root: switched to a shell helper")
+            shizuku.stopHelper()
+        }
 
         /**
          * 经 su 以 shell 身份起同一个助手:`su 2000 -c '<id -u; 和无线调试同样的命令>'`。先读到 2000(su 答应了、也切到了 shell)
@@ -404,6 +432,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         private const val SHIZUKU_COMMAND_WAIT_MS = 5_000L
         /** 和配对其余几处(PairingCoordinator、PairingCodeReader)用同一个,按它一条命令就能看完配对经过。 */
         private const val PAIRING_TAG = "MikaPairing"
+        private const val TAG = "MikaBuiltinShell"
         /** 安卓原版 adbd 把无线调试的连接端口写在这个系统属性里;读不到时靠缓存、mDNS、扫本机端口和用户填的端口。 */
         private const val TLS_PORT_PROPERTY = "service.adb.tls.port"
         private const val LOCALHOST = AdbConnectPort.LOCALHOST

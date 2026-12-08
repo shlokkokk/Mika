@@ -75,6 +75,19 @@ interface SignInBrowser {
     fun page(failure: String?): String
 }
 
+/** 校验服务商接口地址：空、协议非 http/https、未填 Cloudflare 账号、或格式非法时返回提示。 */
+internal fun baseUrlProblem(raw: String): String? {
+    val trimmed = raw.trim()
+    return when {
+        trimmed.isEmpty() -> tr(R.string.model_need_url)
+        !trimmed.startsWith("http://", ignoreCase = true) && !trimmed.startsWith("https://", ignoreCase = true) ->
+            tr(R.string.model_url_scheme)
+        trimmed.contains("{account_id}") -> tr(R.string.model_url_account_id)
+        Provider.cleanBaseUrl(trimmed) == null -> tr(R.string.provider_url_invalid)
+        else -> null
+    }
+}
+
 /**
  * 「添加服务商」表单。[noList] 为真时上次测试没列出模型，可填 [model] 继续配置。
  * [manual] 为真时也显示手填模型名。[name] 是自定义服务商的名字(只有自定义才填,可不填,见 [providerName])。
@@ -118,12 +131,7 @@ data class AddForm(
     val urlEditable: Boolean get() = (isCustom || isSelfHosted || presetFor(preset).urlEditable) && !isCloudflare
 
     val urlProblem: String?
-        get() = when {
-            baseUrl.isBlank() -> tr(R.string.model_need_url)
-            !baseUrl.trim().startsWith("http://") && !baseUrl.trim().startsWith("https://") -> tr(R.string.model_url_scheme)
-            baseUrl.contains("{account_id}") -> tr(R.string.model_url_account_id)
-            else -> null
-        }
+        get() = baseUrlProblem(baseUrl)
 
     /** 明文 http 又不在本机、局域网的地址:提醒一句,不拦着(见 [LocalHosts])。 */
     val unencryptedWarning: String?

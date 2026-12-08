@@ -92,17 +92,10 @@ class SlackApiTest {
         }
     }
 
-    @Test fun pairCodeAndTextSplit() {
+    @Test fun pairCodeExtraction() {
         assertTrue(SlackApi.extractPairCode("!pair ab23cd", "AB23CD"))
         assertTrue(SlackApi.extractPairCode("/pair AB23CD", "AB23CD"))
         assertFalse(SlackApi.extractPairCode("!pair WRONG", "AB23CD"))
-
-        val p1 = "a".repeat(2500)
-        val p2 = "b".repeat(2500)
-        val chunks = SlackApi.splitSlackText("$p1\n\n$p2", maxLen = 3900)
-        assertEquals(2, chunks.size)
-        assertEquals(p1, chunks[0])
-        assertEquals(p2, chunks[1])
     }
 
     @Test fun socketLeavesTheEnvelopeUnacknowledgedWhenSavingFails() = runTest {
@@ -132,13 +125,6 @@ class SlackApiTest {
         }
     }
 
-    @Test fun splitSlackTextKeepsSurrogatePairTogether() {
-        // No newline or space to break at, and the emoji straddles the hard cut at maxLen.
-        val text = "中".repeat(3899) + "😀" + "文"
-        val chunks = SlackApi.splitSlackText(text, maxLen = 3900)
-        assertEquals(listOf("中".repeat(3899), "😀文"), chunks)
-    }
-
     @Test fun authTestAndPostMessageWithRetry() = runTest {
         val server = MockWebServer()
         server.start()
@@ -152,8 +138,24 @@ class SlackApiTest {
             assertEquals("U_BOT", id.userId)
             assertEquals("T1", id.teamId)
 
-            api.postMessage("xoxb-1234567890-1234567890-abcdefghij", "D1", "hello", threadTs = "111.222")
+            val ts = api.postMessage("xoxb-1234567890-1234567890-abcdefghij", "D1", "hello", threadTs = "111.222")
+            assertEquals("123.456", ts)
             assertEquals(3, server.requestCount)
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test fun deleteMessageCallsChatDelete() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            server.enqueue(MockResponse().setBody("""{"ok":true}"""))
+            val api = SlackApi(OkHttpClient(), baseUrl = server.url("/api").toString().trimEnd('/'))
+            api.deleteMessage("xoxb-1234567890-1234567890-abcdefghij", "D1", "123.456")
+            val req = server.takeRequest()
+            assertEquals("/api/chat.delete", req.path)
+            assertTrue(req.body.readUtf8().contains("\"ts\":\"123.456\""))
         } finally {
             server.shutdown()
         }

@@ -97,6 +97,17 @@ class ProviderPresetsTest {
         assertNotEquals(standard.baseUrl, coding.baseUrl)
     }
 
+    /** 百炼 Token Plan 的 sk-sp- Key 只认它自己的地址:填进按量计费的地址会走错通道,预设要落在 Token Plan 的兼容端点上。 */
+    @Test fun bailianTokenPlanUsesItsOwnDocumentedEndpoint() {
+        val payg = preset("通义千问")
+        val plan = preset("阿里云百炼 Token Plan")
+        assertEquals("https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1", plan.baseUrl)
+        assertEquals(ProviderConfig.Kind.OpenAiCompat, plan.kind)
+        assertNotEquals(payg.baseUrl, plan.baseUrl)
+        assertEquals(plan, ProviderPresets.forHost("https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/models"))
+        assertEquals(payg, ProviderPresets.forHost("https://dashscope.aliyuncs.com/compatible-mode/v1"))
+    }
+
     /** Cloudflare Workers AI 预设要求用户替换 {account_id}，地址可编辑，且能按模板匹配实际端点。 */
     @Test fun cloudflarePresetRequiresAccountIdAndHasEditableUrl() {
         val cf = preset("Cloudflare Workers AI")
@@ -122,5 +133,12 @@ class ProviderPresetsTest {
 
         assertEquals(cf, ProviderPresets.forBaseUrl("https://api.cloudflare.com/client/v4/accounts/test_account_id_123/ai/v1"))
         assertEquals(cf, ProviderPresets.forHost("https://api.cloudflare.com/client/v4/accounts/test_account_id_123/ai/v1"))
+    }
+
+    @Test fun forBaseUrlNormalizesHostCaseAndDefaultPortAndRejectsQueryOrFragment() {
+        val go = preset("OpenCode Go")
+        assertEquals(go, ProviderPresets.forBaseUrl("HTTPS://OPENCODE.AI:443/zen/go/v1/"))
+        assertNull(ProviderPresets.forBaseUrl("https://api.deepseek.com?x=1"))
+        assertNull(ProviderPresets.forBaseUrl("https://api.deepseek.com#x"))
     }
 }

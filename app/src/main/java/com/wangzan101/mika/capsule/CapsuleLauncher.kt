@@ -40,10 +40,18 @@ data class LaunchSlot(val entry: LaunchEntry, val taskId: String? = null)
 /** 长按胶囊做什么:[Talk] 按住说话;[Ignore] 什么都不做(关了「长按胶囊直接说话」);[Tap] 照旧当成点了一下(本来就说不了话时)。 */
 enum class CapsuleLongPress { Talk, Ignore, Tap }
 
-/** 扇形里的一个按钮,从上到下:状态入口(有事时才有)、固定四格、隐藏。 */
+/** 扇形里的一个按钮,从上到下:状态入口(有事时才有)、还没看的结果、固定四格、隐藏。 */
 sealed interface ArcItem {
     /** 胶囊此刻说的那件事:[title] 是那件事的标题,[count] 只在 [CapsuleKind.Notice] 时有(还没看的提醒条数)。文字见 [CapsuleLauncher.statusLabel]。 */
     data class Status(val kind: CapsuleKind, val title: String?, val count: Int = 0) : ArcItem
+
+    /**
+     * 办完了、还没看过的那件(见 [CapsuleModel.unseen]):胶囊已经回到别的样子(空闲、在跑新的一件)也还在,
+     * 点了打开 [conversationId] 那个对话的卡片。[kind] 是办好了 / 没办成 / 停了,字和图标同状态入口的「看结果」。
+     */
+    data class Result(val kind: CapsuleKind, val title: String?, val conversationId: String) : ArcItem {
+        val status: Status get() = Status(kind, title)
+    }
 
     /** 固定四格里的一格;[label] 是按钮旁给人看的字(常用任务用它的标题)。 */
     data class Slot(val slot: LaunchSlot, val label: String) : ArcItem
@@ -99,14 +107,17 @@ object CapsuleLauncher {
     fun opensArc(kind: CapsuleKind): Boolean = !kind.needsYou && kind != CapsuleKind.HandedOver
 
     /**
-     * 此刻扇形里的按钮:状态入口([CapsuleKind.Idle] 时没有;[CapsuleKind.Notice] 时带上还没看的条数)+ 四格([resolve]) + 隐藏。
+     * 此刻扇形里的按钮:状态入口([CapsuleKind.Idle] 时没有;[CapsuleKind.Notice] 时带上还没看的条数)+ 还没看的结果([unseen],
+     * 胶囊此刻说的就是那件时不重复)+ 四格([resolve]) + 隐藏。
      * [canTalk] 为 false(没开语音)时「说话」去掉。
      * [miniApps] 是此刻有的小应用(编号 → 名字);为 null 表示还没读到,小应用那格照留,用「小应用」兜底。
      */
     fun items(view: CapsuleView.Shown, statusTitle: String?, slots: List<LaunchSlot>, saved: List<RecommendedTask>, canTalk: Boolean,
-              miniApps: Map<String, String>? = null): List<ArcItem> {
+              miniApps: Map<String, String>? = null, unseen: List<CardRun> = emptyList()): List<ArcItem> {
         val status = if (view.kind == CapsuleKind.Idle) null
         else ArcItem.Status(view.kind, statusTitle, if (view.kind == CapsuleKind.Notice) view.count else 0)
+        val results = unseen.filter { it.run.key != view.runKey }
+            .map { ArcItem.Result(it.kind, oneLineTitle(it.run.goal), it.run.conversationId) }
         val four = resolve(slots, saved, canTalk, miniApps).mapNotNull { slot ->
             when (slot.entry) {
                 LaunchEntry.Saved -> saved.firstOrNull { it.id == slot.taskId }?.let { ArcItem.Slot(slot, it.title) }
@@ -114,8 +125,11 @@ object CapsuleLauncher {
                 else -> ArcItem.Slot(slot, label(slot.entry))
             }
         }.filter { canTalk || it.slot.entry != LaunchEntry.Talk }
-        return listOfNotNull(status) + four + ArcItem.Hide
+        return listOfNotNull(status) + results + four + ArcItem.Hide
     }
+
+    /** 任务目标压成一行当入口上的标题;空白为 null。 */
+    fun oneLineTitle(goal: String): String? = goal.replace(Regex("\\s+"), " ").trim().takeIf { it.isNotEmpty() }
 
     /**
      * 四格此刻实际是什么(和 [slots] 一样长):换进来的常用任务已经删了的那格,换成第一个还不在四格里的默认入口([DEFAULT]),

@@ -39,6 +39,7 @@
     <string name="mcp_port_invalid">請輸入 1024 到 65535 的整數。</string>
     <string name="mcp_port_apply">套用</string>
     <string name="mcp_network_scope">允許 Wi-Fi 和私有網路存取，每次請求都需要權杖。</string>
+    <string name="mcp_network_plaintext">網路存取使用明文 HTTP，同一網路中的其他裝置可能看到通訊內容。只建議在可信任的網路（家裡、自己的熱點）中開啟。</string>
     <string name="mcp_cli_install">1. 準備電腦端工具</string>
     <string name="mcp_cli_install_sub">把安裝指引傳給電腦上的 AI 助手，或在電腦依指南手動安裝。</string>
     <string name="mcp_copy_install">複製安裝指引</string>

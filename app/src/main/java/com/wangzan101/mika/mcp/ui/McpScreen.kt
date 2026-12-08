@@ -1,5 +1,6 @@
 package com.wangzan101.mika.mcp.ui
 
+import com.wangzan101.mika.i18n.ClockFormat
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -60,9 +61,6 @@ import com.wangzan101.mika.ui.components.focusHighlightTarget
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -211,7 +209,7 @@ internal fun ComputerAccessPage(
                     onClick = { onUsbEnabled(!ui.usbEnabled) }) {
                     MikaSwitch(ui.usbEnabled, onUsbEnabled, Modifier.testTag("mcp-usb"))
                 }
-                ListRow(MikaIcons.Desktop, stringResource(R.string.mcp_network_title), stringResource(R.string.mcp_network_scope),
+                ListRow(MikaIcons.Desktop, stringResource(R.string.mcp_network_title), networkScope(),
                     onClick = { onNetworkEnabled(!ui.networkEnabled) }) {
                     MikaSwitch(ui.networkEnabled, onNetworkEnabled, Modifier.testTag("mcp-enabled"))
                 }
@@ -321,7 +319,7 @@ private fun NetworkGuide(ui: ComputerAccessUi, mcp: Boolean, onNetworkEnabled: (
     var selectedAddress by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf(false) }
     if (!ui.networkEnabled) {
-        GuideStep(stringResource(R.string.mcp_network_enable), stringResource(R.string.mcp_network_scope),
+        GuideStep(stringResource(R.string.mcp_network_enable), networkScope(),
             stringResource(R.string.mcp_network_enable_action), { onNetworkEnabled(true) })
         return
     }
@@ -367,6 +365,11 @@ private fun NetworkGuide(ui: ComputerAccessUi, mcp: Boolean, onNetworkEnabled: (
     }
 }
 
+/** 打开网络访问处的说明:谁能连,加上明文 HTTP 的提醒(这条连接不做 TLS)。 */
+@Composable
+private fun networkScope(): String =
+    stringResource(R.string.mcp_network_scope) + "\n" + stringResource(R.string.mcp_network_plaintext)
+
 @Composable
 private fun GuideStep(title: String, body: String, button: String, onClick: () -> Unit, command: String? = null) {
     GroupCard {
@@ -383,7 +386,7 @@ internal fun CommandText(text: String, modifier: Modifier = Modifier) {
 }
 
 private fun clock(ms: Long): String =
-    DateTimeFormatter.ofPattern("HH:mm:ss").format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
+    ClockFormat.clock(ms, withSeconds = true)
 
 private fun copy(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mika", text))

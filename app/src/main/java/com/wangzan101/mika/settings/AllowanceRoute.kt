@@ -34,6 +34,8 @@ internal data class AllowanceRoute(
                 "OpenRouter" -> AllowanceRoute(AllowanceSource.OpenRouter, "https://openrouter.ai/settings/credits")
                 "OpenDesign Go" -> AllowanceRoute(dashboard = "https://open-design.ai/cloud/dashboard")
                 "通义千问" -> AllowanceRoute(dashboard = "https://bailian.console.aliyun.com/")
+                // 个人版用量页;没有查剩余额度的接口
+                "阿里云百炼 Token Plan" -> AllowanceRoute(dashboard = "https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal/usage-detail")
                 "智谱" -> AllowanceRoute(dashboard = "https://bigmodel.cn/finance/overview")
                 "智谱 Coding Plan" -> AllowanceRoute(dashboard = "https://www.bigmodel.cn/usercenter/glm-coding/usage")
                 "火山方舟" -> AllowanceRoute(dashboard = "https://console.volcengine.com/finance/overview")

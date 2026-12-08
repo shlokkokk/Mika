@@ -64,7 +64,7 @@
     <string name="task_running">Em execução</string>
     <string name="chip_thinking">Pensando</string>
     <string name="chip_take_over">Assuma o controle</string>
-    <string name="channel_task_accepted">Recebido: a tarefa foi registrada.</string>
+    <string name="channel_task_accepted">Mika está pensando…</string>
     <string name="task_step_note">Passo %1$d: %2$s</string>
     <string name="task_wait_unlock">Aguardando desbloqueio</string>
     <string name="task_wait_unlock_body">Continuará assim que você desbloquear o celular</string>

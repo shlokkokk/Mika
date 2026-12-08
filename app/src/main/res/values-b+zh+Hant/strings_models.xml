@@ -288,6 +288,7 @@
     <string name="models_group_members">成員</string>
     <string name="models_group_member_count">%1$d 個模型</string>
     <string name="models_group_no_members">還沒有成員。至少加入一個模型。</string>
+    <string name="models_group_all_members_added">可選的模型都已加入這個群組。</string>
     <string name="models_group_priority">優先順序 %1$d</string>
     <string name="models_group_up">上移</string>
     <string name="models_group_down">下移</string>
@@ -332,4 +333,9 @@
     <string name="model_fallback_move_down">下移</string>
     <string name="model_fallback_move_up_desc">上移備用 #%1$d</string>
     <string name="model_fallback_move_down_desc">下移備用 #%1$d</string>
+    <string name="provider_edit_url_title">修改介面網址</string>
+    <string name="provider_url_edit_hint">例如：http://machine.local:11434/v1</string>
+    <string name="provider_url_invalid">請填寫有效的 http:// 或 https:// 網址</string>
+    <string name="provider_url_duplicate">已存在使用這個網址的服務商</string>
+    <string name="provider_url_save_failed">介面網址未儲存，請重試</string>
 </resources>

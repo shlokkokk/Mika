@@ -35,22 +35,6 @@ class DiscordApiTest {
         assertFalse(DiscordApi.extractPairCode("", "AB23CD"))
     }
 
-    @Test fun splitDiscordTextRespectsMaxLength() {
-        val para1 = "a".repeat(1200)
-        val para2 = "b".repeat(1200)
-        val chunks = DiscordApi.splitDiscordText("$para1\n\n$para2", maxLen = 2000)
-        assertEquals(2, chunks.size)
-        assertEquals(para1, chunks[0])
-        assertEquals(para2, chunks[1])
-    }
-
-    @Test fun splitDiscordTextKeepsSurrogatePairTogether() {
-        // No newline or space to break at, and the emoji straddles the hard cut at maxLen.
-        val text = "中".repeat(1999) + "😀" + "文"
-        val chunks = DiscordApi.splitDiscordText(text, maxLen = 2000)
-        assertEquals(listOf("中".repeat(1999), "😀文"), chunks)
-    }
-
     @Test fun verifyBotAndSendMessageWithRateLimitRetry() = runTest {
         val server = MockWebServer()
         server.start()
@@ -125,6 +109,26 @@ class DiscordApiTest {
             assertEquals("hello mika", msgs.single().message.content)
             // 私信正文不需要 MESSAGE_CONTENT 特权 intent:只申请 DIRECT_MESSAGES,用户不用去后台开权限
             assertTrue(identify, identify.contains("\"intents\":4096"))
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test fun sendMessageReturnsIdAndDeleteMessageDeletes() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            server.enqueue(MockResponse().setBody("""{"id":"msg-901","channel_id":"c1","content":"Mika is thinking…"}"""))
+            server.enqueue(MockResponse().setResponseCode(204))
+
+            val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
+            assertEquals("msg-901", api.sendMessage("Bot token", "c1", "Mika is thinking…"))
+
+            api.deleteMessage("Bot token", "c1", "msg-901")
+            server.takeRequest()
+            val req = server.takeRequest()
+            assertEquals("DELETE", req.method)
+            assertEquals("/api/v10/channels/c1/messages/msg-901", req.path)
         } finally {
             server.shutdown()
         }

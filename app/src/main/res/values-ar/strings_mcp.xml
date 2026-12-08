@@ -39,6 +39,7 @@
     <string name="mcp_port_invalid">أدخل رقمًا صحيحًا من 1024 إلى 65535.</string>
     <string name="mcp_port_apply">تطبيق</string>
     <string name="mcp_network_scope">السماح بالوصول عبر Wi-Fi والشبكات الخاصة. يتطلب كل طلب رمزًا.</string>
+    <string name="mcp_network_plaintext">يستخدم الوصول عبر الشبكة HTTP غير مشفر، لذا قد ترى الأجهزة الأخرى على الشبكة نفسها محتوى الاتصال. فعّله فقط على شبكات تثق بها، مثل شبكة المنزل أو نقطة الاتصال الخاصة بك.</string>
     <string name="mcp_cli_install">1. إعداد الكمبيوتر</string>
     <string name="mcp_cli_install_sub">أرسل دليل التثبيت إلى مساعد الذكاء الاصطناعي على الكمبيوتر، أو اتبعه بنفسك على الكمبيوتر.</string>
     <string name="mcp_copy_install">نسخ دليل التثبيت</string>

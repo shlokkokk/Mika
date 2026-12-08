@@ -4,7 +4,6 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.graphics.Rect
 import android.os.Build
-import android.os.PowerManager
 import android.os.SystemClock
 import android.os.UserManager
 import android.text.InputType
@@ -33,13 +32,22 @@ class AndroidDeviceAccess(context: Context, helper: () -> IMikaShell?) {
     val access = DeviceAccess(AndroidDeviceAccessPort(context, helper), settings)
 }
 
+/**
+ * 锁屏上输凭据(读凭据页、往 SystemUI 定向注入)要安卓 13 起才有的可信虚拟屏和逐屏无障碍窗口。
+ * 更早的系统设了 PIN、密码锁屏时锁屏不能自动运行;滑动解锁或没设锁屏的照常 dismiss。设置页按这里如实显示。
+ */
+object CredentialUnlock {
+    fun supported(sdk: Int = Build.VERSION.SDK_INT): Boolean = sdk >= Build.VERSION_CODES.TIRAMISU
+}
+
 internal class AndroidDeviceAccessPort(context: Context, private val helper: () -> IMikaShell?) : DeviceAccessPort {
-    private val power = context.getSystemService(PowerManager::class.java)
+    /** 锁屏和凭据页都在主屏上:「亮着」看主屏,不看任意显示组。 */
+    private val mainScreen = MainScreen(context)
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
     private val user = context.getSystemService(UserManager::class.java)
 
     override suspend fun state() = withContext(Dispatchers.IO) {
-        DeviceState(power.isInteractive, keyguard.isKeyguardLocked, keyguard.isDeviceLocked,
+        DeviceState(mainScreen.on, keyguard.isKeyguardLocked, keyguard.isDeviceLocked,
             keyguard.isDeviceSecure, helper() != null, user.isUserUnlocked)
     }
 
@@ -52,10 +60,10 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
      */
     override suspend fun revealCredentialFromLockscreen(afterWake: Boolean, authorized: () -> Boolean): Boolean =
         withContext(Dispatchers.IO) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@withContext false
+            if (!CredentialUnlock.supported()) return@withContext false
             val service = ScreenAccessibility.instance.value ?: return@withContext false
             val deadline = SystemClock.elapsedRealtime() + if (afterWake) PANEL_WAIT_MS else 0
-            fun active() = power.isInteractive && keyguard.isKeyguardLocked && keyguard.isDeviceLocked && keyguard.isDeviceSecure
+            fun active() = mainScreen.on && keyguard.isKeyguardLocked && keyguard.isDeviceLocked && keyguard.isDeviceSecure
             val action = AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id
             do {
                 if (!authorized() || !active()) return@withContext false
@@ -89,8 +97,8 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
      * 只认大面积目标,「取消」「紧急呼叫」等小文字链接被排除;没有符合条件的就不点。
      */
     override suspend fun revealCredentialFallback(): Boolean = withContext(Dispatchers.IO) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@withContext false
-        if (!power.isInteractive || !keyguard.isKeyguardLocked || !keyguard.isDeviceLocked) return@withContext false
+        if (!CredentialUnlock.supported()) return@withContext false
+        if (!mainScreen.on || !keyguard.isKeyguardLocked || !keyguard.isDeviceLocked) return@withContext false
         val service = ScreenAccessibility.instance.value ?: return@withContext false
         for (keyguardRoot in keyguardRoots(service).roots) {
             val root = keyguardRoot.root
@@ -182,8 +190,8 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
     private data class CredentialScan(val targets: List<CredentialTarget>, val diagnostics: List<String>)
 
     private fun scanCredentialFields(): CredentialScan? {
-        if (!power.isInteractive || !keyguard.isKeyguardLocked || !keyguard.isDeviceLocked) return null
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        if (!mainScreen.on || !keyguard.isKeyguardLocked || !keyguard.isDeviceLocked) return null
+        if (!CredentialUnlock.supported()) {
             return CredentialScan(emptyList(), listOf("api_below_33"))
         }
         val service = ScreenAccessibility.instance.value

@@ -44,7 +44,7 @@ import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.RunInbox
 import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.core.run.RunProvenance
-import com.wangzan101.mika.core.model.usage.DeepSeekPriceCache
+import com.wangzan101.mika.core.model.usage.PriceBook
 import com.wangzan101.mika.core.model.usage.RunUsageTally
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.memory.MemoryRuntime
@@ -104,7 +104,7 @@ internal fun taskTranscribePort(
     }
 }
 
-private val deepSeekPrices by lazy { DeepSeekPriceCache(ProviderStore.modelHttp) }
+private val priceBook by lazy { PriceBook(ProviderStore.modelHttp) }
 
 /**
  * 一个任务的全部状态:虚拟屏、循环、关卡、接管、静音、监视。[TaskService] 只管服务生命周期、意图分发与通知。
@@ -205,6 +205,11 @@ class TaskRun(
         }
     }
     internal var provenance = RunProvenance()
+    /**
+     * 创建(入队)时这个对话的持久代次,和运行账本里存的是同一份;收尾写回带上它,
+     * 对话在收尾前被删了(代次已加一)的那一轮就写不回来。
+     */
+    @Volatile internal var conversationEpoch: Long = 0L
     internal var triggerWindowKey: String? = null
     internal var triggerActionGoal: String? = null
     /** 条件检查运行时用户写的条件原文;对话和通知显示它,不显示生成的检查目标 [goal]。 */
@@ -681,13 +686,13 @@ class TaskRun(
                 }
                 c.record?.let { r ->
                     apps?.let { r.event(RunEvent.State(System.currentTimeMillis(), "apps_after_task", it.detail)) }
-                    val cost = c.tally.deepSeekCost?.let { usage ->
-                        val table = if (usage.hasUsage()) {
-                            withTimeoutOrNull(2_000L) { deepSeekPrices.prices() }.also {
-                                if (it == null && BuildConfig.DEBUG) Log.d(TAG, "DeepSeek 价目表暂不可用")
+                    val cost = c.tally.cost?.let { usage ->
+                        val tables = usage.tariffsWithUsage().associateWith { id ->
+                            withTimeoutOrNull(2_000L) { priceBook.table(id) }.also {
+                                if (it == null && BuildConfig.DEBUG) Log.d(TAG, "$id 价目表暂不可用")
                             }
-                        } else null
-                        usage.estimate(table)
+                        }
+                        usage.estimate(tables)
                     }
                     r.event(c.tally.event(System.currentTimeMillis(), cost))
                     r.close()

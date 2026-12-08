@@ -33,6 +33,7 @@
     <string name="mcp_advanced_hide">پنهان کردن تنظیمات پیشرفته</string>
     <string name="mcp_port_detail">پورت %1$d. دسترسی USB پس از راه‌اندازی مجدد گوشی خاموش می‌شود.</string>
     <string name="mcp_network_scope">اجازهٔ دسترسی در Wi-Fi و شبکه‌های خصوصی. هر درخواست به توکن نیاز دارد.</string>
+    <string name="mcp_network_plaintext">دسترسی شبکه از HTTP رمزنشده استفاده می‌کند، پس دستگاه‌های دیگرِ همان شبکه ممکن است محتوای ارتباط را ببینند. فقط در شبکه‌های مورد اعتماد مثل شبکهٔ خانه یا هات‌اسپات خودتان روشنش کنید.</string>
     <string name="mcp_cli_install">۱. رایانهٔ خود را آماده کنید</string>
     <string name="mcp_cli_install_sub">راهنمای نصب را برای دستیار هوش مصنوعی رایانه بفرستید یا خودتان در رایانه دنبال کنید.</string>
     <string name="mcp_copy_install">کپی راهنمای نصب</string>

@@ -118,6 +118,10 @@
     <string name="routes_clear_all">مسح الكل</string>
     <string name="routes_clear_title">هل تريد مسح كل المسارات المحفوظة؟</string>
     <string name="routes_clear_body">بعد المسح، ستعود Mika في المرة القادمة إلى حل الأمور خطوة بخطوة. لن تتأثر الإعدادات الأخرى.</string>
+    <string name="routes_disabled_note">أُوقف تلقائيًا بعد تكرار عدم التطابق. لن يُنفَّذ من تلقاء نفسه حتى تعيد تفعيله.</string>
+    <string name="routes_enable">إعادة التفعيل</string>
+    <string name="routes_delete_title">حذف هذا المسار؟</string>
+    <string name="routes_delete_body">سيُحذف «%1$s». تبقى المسارات الأخرى، وستحل Mika هذا الأمر خطوة بخطوة في المرة القادمة.</string>
     <string name="clear">مسح</string>
     <string name="net_proxy">وكيل الشبكة</string>
     <string name="net_proxy_row_sub">لطلبات النماذج والتحديثات ومتصفح التطبيق والأوامر</string>
@@ -257,6 +261,10 @@
     <string name="mcp_manage_reauthorize">تسجيل الدخول مجددًا</string>
     <string name="mcp_manage_replace">استبدال بيانات الاعتماد</string>
     <string name="mcp_manage_replace_hint">اترك الحقل فارغًا للاحتفاظ بالقيمة الحالية.</string>
+    <string name="mcp_manage_replace_single_hint">أدخل بيانات اعتماد جديدة لاستبدال القيمة الحالية.</string>
+    <string name="mcp_manage_clear_token">مسح الرمز المحفوظ</string>
+    <string name="mcp_clear_token_title">مسح رمز الوصول المحفوظ؟</string>
+    <string name="mcp_clear_token_body">يزيل رمز الوصول المحفوظ لهذا الخادم من هذا الهاتف. ستتصل الطلبات القادمة دون رمز.</string>
     <string name="mcp_manage_edit">تعديل التفاصيل</string>
     <string name="mcp_manage_delete_note">الحذف يزيل هذا الخادم وبيانات الاعتماد المحفوظة من Mika، لكنه لا يلغي الوصول الذي منحته في الموقع الرسمي للخدمة.</string>
     <string name="mcp_custom_headers">ترويسات الطلب</string>
@@ -332,7 +340,7 @@
         <item quantity="other">%1$d MB</item>
     </plurals>
     <string name="settings_workspace_size_limit">حد مساحة العمل الواحدة</string>
-    <string name="settings_workspace_size_limit_sub">مساحة التخزين لمرفقات المحادثة والملفات المستوردة من الجهاز. الافتراضي 4 GB.</string>
+    <string name="settings_workspace_size_limit_sub">مساحة لكل مساحة عمل، ويُحتسب كل ما يُحفظ فيها: الملفات التي تُنشأ في وضع الحماية، ومرفقات المحادثة، والملفات المستوردة من الجهاز، والصور الواردة من تطبيقات الدردشة، والملفات المرسلة من الحاسوب. الافتراضي 4 GB.</string>
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="zero">%1$d GB</item>
         <item quantity="one">%1$d GB</item>

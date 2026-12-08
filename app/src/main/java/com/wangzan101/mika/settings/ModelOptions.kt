@@ -228,5 +228,8 @@ object ProviderConnection {
     fun nameForUrl(baseUrl: String): String =
         ProviderPresets.forBaseUrl(baseUrl)?.label ?: baseUrl.trim().toHttpUrlOrNull()?.host ?: baseUrl.trim()
 
-    fun normalizeUrl(url: String) = url.trim().trimEnd('/')
+    fun normalizeUrl(url: String): String {
+        val trimmed = url.trim()
+        return Provider.cleanBaseUrl(trimmed) ?: trimmed.toHttpUrlOrNull()?.toString()?.trimEnd('/') ?: trimmed.trimEnd('/')
+    }
 }

@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ b5cd66d16d9a -->
+<!-- translated-from: README.md @ 6d96cde7318e -->
 
 <div align="center">
 
@@ -163,7 +163,7 @@ El chat, la web y los archivos funcionan desde Android 10; manejar apps requiere
 
 - **No hay ningún servidor de Mika**: lo que dices y lo que hay en tu pantalla solo se envía al proveedor de modelos que tú configuras; las claves de API y los recuerdos se guardan cifrados en el móvil, las conversaciones y los registros de ejecución se quedan en el dispositivo, y para buscar actualizaciones solo se contacta con GitHub (y con los espejos de actualización que aparecen en Acerca de; activados por defecto, puedes editarlos o desactivarlos).
 - La memoria solo guarda las preferencias y formas de hacer las cosas que le has indicado claramente, y puedes verlas, editarlas o borrarlas; nunca guarda contraseñas, códigos de verificación ni números de tarjeta.
-- Manejar automáticamente apps y sitios web de terceros puede ir en contra de sus condiciones de uso, así que decide tú. Para lo importante, usa el modo Preguntar y revisa los resultados ([aviso legal](../disclaimer.en.md)).
+- Manejar automáticamente apps y sitios web de terceros puede ir en contra de sus condiciones de uso, así que decide tú. Para lo importante, usa el modo Preguntar y revisa los resultados ([aviso legal](../disclaimer.en.md)). Apps como WeChat tienen sus propios controles de riesgo y pueden mostrar un aviso de seguridad o limitar el inicio de sesión cuando se manejan de forma automática: ve con calma y ten cuidado con las cuentas importantes.
 
 <details>
 <summary><b>Preguntas frecuentes</b></summary>

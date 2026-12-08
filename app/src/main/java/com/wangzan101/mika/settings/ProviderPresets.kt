@@ -34,11 +34,16 @@ object ProviderPresets {
         Capabilities(toolCalls = true, vision = vision, contextTokens = context, reasoning = false, promptCaching = caching)
 
     /** Base URL 对得上的模板(添加时选了别的模板、或测试里直接给地址时,按地址补上能力的初始值);没有为 null。 */
-    fun forBaseUrl(url: String): ProviderPreset? = all.firstOrNull { preset ->
-        preset.baseUrl.isNotEmpty() && (
-            url.trimEnd('/') == preset.baseUrl.trimEnd('/') ||
-            (preset.baseUrl.contains('{') && matchesTemplate(preset.baseUrl, url))
-        )
+    fun forBaseUrl(url: String): ProviderPreset? {
+        val raw = url.trim().trimEnd('/')
+        val normalized = Provider.cleanBaseUrl(url) ?: raw
+        return all.firstOrNull { preset ->
+            preset.baseUrl.isNotEmpty() && (
+                raw == preset.baseUrl.trimEnd('/') ||
+                normalized == preset.baseUrl.trimEnd('/') ||
+                (preset.baseUrl.contains('{') && (matchesTemplate(preset.baseUrl, raw) || matchesTemplate(preset.baseUrl, normalized)))
+            )
+        }
     }
 
     private fun matchesTemplate(template: String, url: String): Boolean {
@@ -72,6 +77,9 @@ object ProviderPresets {
             familyTokens = listOf("deepseek"), reasoningLevels = listOf("none", "low", "high", "max")),
         // 这家的 OpenAI 兼容接口上,不少模型(如 qwen3.5 系列)只有显式缓存:不标就从不复用
         ProviderPreset("通义千问", ProviderConfig.Kind.OpenAiCompat, "https://dashscope.aliyuncs.com/compatible-mode/v1", caps(caching = PromptCaching.Explicit), familyTokens = listOf("qwen")),
+        // 百炼 Token Plan(订阅套餐):Key 是 sk-sp- 开头,和按量计费的 Key、地址互不通用,必须配对使用;
+        // OpenAI 兼容地址见百炼 Token Plan 快速入门。一个 Key 能用千问、DeepSeek、Kimi、GLM 等,模型列不出时手填(如 qwen3.7-plus)
+        ProviderPreset("阿里云百炼 Token Plan", ProviderConfig.Kind.OpenAiCompat, "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1", caps(), familyTokens = listOf("qwen")),
         ProviderPreset("Kimi", ProviderConfig.Kind.OpenAiCompat, "https://api.moonshot.cn/v1", caps(), familyTokens = listOf("kimi", "moonshot")),
         ProviderPreset("智谱", ProviderConfig.Kind.OpenAiCompat, "https://open.bigmodel.cn/api/paas/v4", caps(), familyTokens = listOf("glm")),
         // Coding Plan 的 Key 和标准 API 分开；OpenAI Chat Completion 专用地址见智谱的 Coding Plan 接入指南。

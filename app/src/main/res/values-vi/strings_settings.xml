@@ -98,6 +98,10 @@
     <string name="routes_clear_all">Xóa tất cả</string>
     <string name="routes_clear_title">Xóa mọi tuyến đường đã lưu?</string>
     <string name="routes_clear_body">Sau khi xóa, Mika sẽ lại tự tìm cách từng bước vào lần sau. Các cài đặt khác không bị ảnh hưởng.</string>
+    <string name="routes_disabled_note">Đã tạm dừng sau nhiều lần không khớp. Sẽ không tự chạy cho đến khi bạn bật lại.</string>
+    <string name="routes_enable">Bật lại</string>
+    <string name="routes_delete_title">Xóa tuyến đường này?</string>
+    <string name="routes_delete_body">“%1$s” sẽ bị xóa. Các tuyến đường khác vẫn còn; lần sau Mika sẽ lại tự tìm cách từng bước.</string>
     <string name="clear">Xóa</string>
     <string name="net_proxy">Proxy mạng</string>
     <string name="net_proxy_row_sub">Cho yêu cầu mô hình, cập nhật, trình duyệt trong ứng dụng và lệnh</string>
@@ -237,6 +241,10 @@
     <string name="mcp_manage_reauthorize">Đăng nhập lại</string>
     <string name="mcp_manage_replace">Thay thế thông tin xác thực</string>
     <string name="mcp_manage_replace_hint">Để trống một trường để giữ giá trị hiện tại.</string>
+    <string name="mcp_manage_replace_single_hint">Nhập thông tin xác thực mới để thay thế giá trị hiện tại.</string>
+    <string name="mcp_manage_clear_token">Xóa token đã lưu</string>
+    <string name="mcp_clear_token_title">Xóa token truy cập đã lưu?</string>
+    <string name="mcp_clear_token_body">Xóa token truy cập đã lưu cho máy chủ này khỏi điện thoại này. Các yêu cầu tiếp theo sẽ kết nối không có token.</string>
     <string name="mcp_manage_edit">Sửa chi tiết</string>
     <string name="mcp_manage_delete_note">Xóa sẽ loại bỏ máy chủ này và thông tin xác thực đã lưu của nó khỏi Mika. Nó không thu hồi quyền truy cập bạn đã cấp trên trang web riêng của dịch vụ.</string>
     <string name="mcp_custom_headers">Tiêu đề yêu cầu</string>
@@ -291,7 +299,7 @@
         <item quantity="other">%1$d MB</item>
     </plurals>
     <string name="settings_workspace_size_limit">Giới hạn lưu trữ mỗi không gian làm việc</string>
-    <string name="settings_workspace_size_limit_sub">Dung lượng lưu trữ cho tệp đính kèm trò chuyện và nhập tệp từ thiết bị. Mặc định là 4 GB.</string>
+    <string name="settings_workspace_size_limit_sub">Dung lượng cho mỗi không gian làm việc, tính mọi thứ được lưu vào đó: tệp tạo trong hộp cát, tệp đính kèm trò chuyện, tệp nhập từ thiết bị, ảnh từ ứng dụng trò chuyện và tệp gửi từ máy tính. Mặc định là 4 GB.</string>
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="other">%1$d GB</item>
     </plurals>

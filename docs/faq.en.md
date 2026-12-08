@@ -29,8 +29,14 @@ Some phone systems leave it out. You can start the phone helper from a computer 
 **The accessibility service got turned off?**
 The system sometimes stops accessibility services (e.g. after the process is cleaned up). "Turn on accessibility for me" (替我打开无障碍) is on by default, so Mika turns it back on itself; if that fails, the Settings page prompts you to turn it on manually.
 
+**Can scheduled or remote tasks run while the phone is locked?**
+From Android 13 on, yes: turn on "Run tasks while locked" (锁屏时运行本机任务) under Settings › Task running (设置 › 任务运行) — for remote tasks, "Allow remote wake and unlock" (允许远程亮屏与解锁) under Connect a computer — and save your screen lock PIN or password; Mika wakes and unlocks the phone when a task needs it. On Android 12 the system does not give the background screen "trusted" status and Mika cannot enter a PIN or password on the lock screen, so a phone with a screen lock PIN or password cannot run on its own while locked. The settings page says so and does not let you save a credential that cannot be used; phone steps wait until you unlock, while reminder, web and sandbox steps are not affected. Phones with swipe or no screen lock are not affected. Pattern locks cannot be unlocked automatically on any version yet.
+
 **Some app screens cannot be read or captured?**
 Some screens (e.g. payment or password entry) block screenshots, so Mika cannot see them and will not try to read text on them. You need to take over on those screens and hand back to Mika when done.
+
+**WeChat shows a security warning after Mika operates it?**
+WeChat has its own risk controls. When it detects automated operation it may show a security warning or even restrict login. When using Mika with WeChat, keep the pace moderate and avoid many actions in a short time; be careful with your main or other important accounts. If a warning appears, stop the automation first and follow the steps WeChat shows.
 
 **Only one side can be heard on AI calls?**
 Built-in automatic call recording or AI call assistants can take the call audio first, so Mika can only hear or only speak in one direction. Turn them off and try again. On Xiaomi, Redmi and POCO phones: in the Phone app settings, turn off automatic call recording and the AI call assistant (Xiao Ai calls). The phone call audio page in call settings and call records that look one-way show this tip too.

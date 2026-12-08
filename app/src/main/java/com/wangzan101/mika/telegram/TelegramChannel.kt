@@ -1,13 +1,11 @@
 package com.wangzan101.mika.telegram
 
 import android.util.Log
-import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
-import com.wangzan101.mika.channel.GROUP_PEER_PREFIX
+import com.wangzan101.mika.channel.ChannelPlaceholders
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
-import com.wangzan101.mika.core.cap.telegram.TelegramApiException
 import com.wangzan101.mika.core.cap.telegram.TelegramMessage
 import com.wangzan101.mika.core.cap.telegram.TelegramUpdate
 import com.wangzan101.mika.core.run.Channel
@@ -15,6 +13,7 @@ import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.SendOutcome
+import com.wangzan101.mika.core.run.sendOutcomeOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -41,6 +40,7 @@ class TelegramChannel(
     override val supportsImages = true
     @Volatile private var sink: ChannelInputSink? = null
     private val pollLock = Mutex()
+    private val placeholders = ChannelPlaceholders<Long>()
     private val inbox = ChannelInbox(ID, activeAsk) { peer, notice ->
         reportImageFailure?.invoke(peer, notice) ?: send(peer, notice)
     }
@@ -72,14 +72,12 @@ class TelegramChannel(
                 if (delivery is Delivery.Progress) {
                     runCatching { api.sendChatAction(account.botToken, account.ownerChatId, "typing") }
                 }
-                api.sendMessage(account.botToken, account.ownerChatId, text)
+                val sentId = api.sendMessage(account.botToken, account.ownerChatId, text)
+                placeholders.sent(delivery, sentId)
+                placeholders.retire(delivery) { api.deleteMessage(account.botToken, account.ownerChatId, it) }
                 SendOutcome.Delivered
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: TelegramApiException) {
-                SendOutcome.Failed
-            } catch (_: IOException) {
-                SendOutcome.Uncertain
+            } catch (e: Exception) {
+                sendOutcomeOf(e)
             }
             log("${delivery::class.simpleName} send $outcome in ${(System.nanoTime() - started) / 1_000_000} ms")
             outcome
@@ -101,12 +99,8 @@ class TelegramChannel(
             try {
                 api.sendPhoto(account.botToken, account.ownerChatId, bytes, "mika-image.png")
                 SendOutcome.Delivered
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: TelegramApiException) {
-                SendOutcome.Failed
-            } catch (_: IOException) {
-                SendOutcome.Uncertain
+            } catch (e: Exception) {
+                sendOutcomeOf(e)
             }
         }
 
@@ -124,34 +118,24 @@ class TelegramChannel(
         for (update in updates) {
             if (update.updateId + 1 > nextOffset) nextOffset = update.updateId + 1
             val message = update.message ?: continue
-            val isGroup = message.chat.type == "group" || message.chat.type == "supergroup"
-            if (message.chat.type != "private" && !isGroup) continue
+            if (message.chat.type != "private") continue
             val sender = message.from ?: continue
-            if (sender.isBot) continue
-            val isOwnerUser = sender.id == account.ownerUserId
-            if (!isGroup && (!isOwnerUser || message.chat.id != account.ownerChatId)) continue
-            if (isGroup && !store.groupPolicy().allowsGroupMessage(isOwnerUser)) continue
+            if (sender.isBot || sender.id != account.ownerUserId) continue
 
             val messageId = "tg-${message.chat.id}-${message.messageId}"
-            val peer = if (isGroup) {
-                ChannelPeer(ID, "$GROUP_PEER_PREFIX${sender.id}", message.chat.id.toString())
-            } else {
-                store.messagePeer(account) ?: return@withLock null
-            }
+            val peer = store.messagePeer(account) ?: return@withLock null
             if (store.hasMessage(messageId)) continue
             if (store.account() != account || sink !== input || !store.enabled()) return@withLock null
 
-            val composed = composePromptText(message)
-            val rawText = if (isGroup) {
-                val isReplyToBot = message.replyToMessage?.from?.isBot == true &&
-                    message.replyToMessage?.from?.username?.equals(account.botUsername, ignoreCase = true) == true
-                ChannelGroupMentions.extractTelegramGroupText(composed, account.botUsername, isReplyToBot)
-                    ?: continue
-            } else composed
+            val rawText = composePromptText(message)
             val askId = inbox.inputAskId(peer.threadId)
-            val images = resolveImages(message, peer, account)
+            val unsupported = inbox.isUnsupported(rawText,
+                hasImages = directImageOf(message) != null, otherAttachments = message.hasNonImageAttachment())
+            val images = if (unsupported) emptyList() else resolveImages(message, peer, account)
 
-            if (images.isEmpty()) {
+            if (unsupported) {
+                store.journal(messageId, peer, inbox.unsupportedText(), noticeOnly = true, expectedAccount = account)
+            } else if (images.isEmpty()) {
                 if (rawText.isBlank()) continue
                 // Skip bare `/start` pairing echoes once already paired.
                 if (TelegramApi.extractStartPayload(rawText) != null || rawText == "/start") continue
@@ -183,7 +167,7 @@ class TelegramChannel(
                     throw e
                 } catch (_: Exception) {
                     if (!current(account, input)) return@withLock null
-                    store.journal(messageId, peer, imageFailureText(), imageFailure = true, expectedAccount = account)
+                    store.journal(messageId, peer, imageFailureText(), noticeOnly = true, expectedAccount = account)
                 }
             }
             if (!current(account, input)) return@withLock null

@@ -58,7 +58,7 @@
     <string name="task_running">正在執行</string>
     <string name="chip_thinking">正在思考</string>
     <string name="chip_take_over">等你接手</string>
-    <string name="channel_task_accepted">收到，任務已登記。</string>
+    <string name="channel_task_accepted">Mika 正在思考…</string>
     <string name="task_step_note">第 %1$d 步:%2$s</string>
     <string name="task_wait_unlock">等待解鎖</string>
     <string name="task_wait_unlock_body">解鎖手機後會自動繼續</string>

@@ -7,9 +7,13 @@ import com.wangzan101.mika.core.run.ChannelInput
 import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
+import com.wangzan101.mika.core.run.RunDeliveryIds
+import com.wangzan101.mika.core.run.SendOutcome
 import com.wangzan101.mika.settings.KeyCipher
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -194,5 +198,71 @@ class SlackStoreAndChannelTest {
         resumed.channel.acknowledge("e1")
         resumed.receive(message)
         assertEquals(1, resumed.received.size)
+    }
+
+    @Test fun askGoesOutAsNewMessageAndDeletesItsRunsPlaceholder() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val store = SlackStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
+            val channel = SlackChannel(
+                SlackApi(OkHttpClient(), baseUrl = server.url("/api").toString().trimEnd('/')),
+                store, images(false), { 1024L }, { "images failed" },
+            )
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.1"}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.2"}"""))
+            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, "Mika is thinking…"))
+            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, "Mika is thinking…"))
+            server.takeRequest(); server.takeRequest()
+
+            server.enqueue(MockResponse().setBody("""{"ok":true,"ts":"200.3"}"""))
+            server.enqueue(MockResponse().setBody("""{"ok":true}"""))
+            assertEquals(SendOutcome.Delivered, channel.send(peer,
+                Delivery.Ask(RunDeliveryIds.ask("run-2", "a1"), peer.threadId, "ask-1", Delivery.Ask.Kind.Input, "Which one?")))
+
+            val ask = server.takeRequest()
+            assertEquals("/api/chat.postMessage", ask.path)
+            assertTrue(ask.body.readUtf8().contains("Which one?"))
+            val delete = server.takeRequest()
+            assertEquals("/api/chat.delete", delete.path)
+            assertTrue(delete.body.readUtf8().contains("\"ts\":\"200.2\""))
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test fun reconnectCatchesUpOwnerMessagesAfterTheLastOneSeenAndDedupesByTs() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val store = SlackStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
+            val received = mutableListOf<ChannelInput>()
+            val channel = SlackChannel(
+                SlackApi(OkHttpClient(), baseUrl = server.url("/api").toString().trimEnd('/')),
+                store, images(false), { 1024L }, { "images failed" },
+            )
+            channel.start(ChannelInputSink { received += it })
+            val account = checkNotNull(store.current())
+            channel.stageIncoming(dm("Ev1", "seen live").copy(ts = "1700000000.000100"), account)
+            channel.drainIncoming(account)
+            server.enqueue(MockResponse().setBody("""{"ok":true,"messages":[
+                {"type":"message","user":"U_BOT","bot_id":"B1","text":"reply","ts":"1700000002.000100"},
+                {"type":"message","user":"U_OWNER","text":"second","ts":"1700000001.000200"},
+                {"type":"message","user":"U_OWNER","text":"first","ts":"1700000001.000100"},
+                {"type":"message","subtype":"message_changed","ts":"1700000001.000300"}
+            ]}"""))
+
+            channel.catchUp(account)
+            channel.drainIncoming(account)
+            // 同一条之后又从 Socket 到了(事件编号不同),按 ts 不再收
+            channel.stageIncoming(dm("Ev9", "first").copy(ts = "1700000001.000100"), account)
+            channel.drainIncoming(account)
+
+            val request = server.takeRequest()
+            assertTrue(request.path!!.startsWith("/api/conversations.history?channel=D_DM&oldest=1700000000.000100"))
+            assertEquals(listOf("seen live", "first", "second"), received.map { (it as ChannelInput.Text).text })
+        } finally {
+            server.shutdown()
+        }
     }
 }

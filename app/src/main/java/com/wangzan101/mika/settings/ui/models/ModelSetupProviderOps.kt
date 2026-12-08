@@ -3,6 +3,7 @@ package com.wangzan101.mika.settings.ui.models
 import com.wangzan101.mika.core.model.ListFailure
 import com.wangzan101.mika.core.model.ListedModel
 import com.wangzan101.mika.core.model.ModelListResult
+import com.wangzan101.mika.settings.BaseUrlUpdate
 import com.wangzan101.mika.settings.Provider
 import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.accountSession
@@ -16,6 +17,7 @@ import com.wangzan101.mika.settings.removeProviderKey
 import com.wangzan101.mika.settings.setProviderNickname
 import com.wangzan101.mika.settings.signOutAccount
 import com.wangzan101.mika.settings.signOutChatGpt
+import com.wangzan101.mika.settings.updateProviderBaseUrl
 import com.wangzan101.mika.settings.updateProviderKey
 import com.wangzan101.mika.voice.model.VoiceModelRef
 import kotlinx.coroutines.CancellationException
@@ -29,6 +31,17 @@ import com.wangzan101.mika.chat.ui.isActive
 fun ModelSetupViewModel.renameProvider(providerId: String, nickname: String?) {
     store.setProviderNickname(providerId, nickname)
     sync()
+}
+
+/** 就地修改这家的接口地址；改好后取消旧的列表请求并按新地址重新拉取。 */
+fun ModelSetupViewModel.updateBaseUrl(providerId: String, baseUrl: String): BaseUrlUpdate {
+    val result = store.updateProviderBaseUrl(providerId, baseUrl)
+    if (result == BaseUrlUpdate.Updated) {
+        refreshJobs.remove(providerId)?.cancel()
+        sync()
+        refresh(providerId)
+    }
+    return result
 }
 
 /** 重新列一次这个服务商的模型并记下;失败时记下原因。 */

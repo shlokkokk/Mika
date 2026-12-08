@@ -1,9 +1,8 @@
 package com.wangzan101.mika.discord
 
 import android.util.Log
-import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
-import com.wangzan101.mika.channel.GROUP_PEER_PREFIX
+import com.wangzan101.mika.channel.ChannelPlaceholders
 import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.discord.DiscordApi
@@ -13,6 +12,7 @@ import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.SendOutcome
+import com.wangzan101.mika.core.run.sendOutcomeOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -36,6 +36,7 @@ class DiscordChannel(
     override val supportsImages: Boolean = true
     override val confirms: Boolean = false
     @Volatile private var sink: ChannelInputSink? = null
+    private val placeholders = ChannelPlaceholders<String>()
     private val inbox = ChannelInbox(ID, activeAsk) { peer, notice ->
         reportImageFailure?.invoke(peer, notice) ?: send(peer, notice)
     }
@@ -62,7 +63,12 @@ class DiscordChannel(
                             Log.w(TAG, "Skipping unverified outbound Discord image: ${delivery.uri}")
                             return@withContext SendOutcome.Failed
                         }
-                        val bytes = images.read(peer, delivery)
+                        // 本地读图出错:肯定没发出去
+                        val bytes = try { images.read(peer, delivery) } catch (e: CancellationException) { throw e }
+                        catch (e: Exception) {
+                            Log.w(TAG, "Failed to read outbound Discord image", e)
+                            return@withContext SendOutcome.Failed
+                        }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
                         api.sendPhoto(account.botToken, peer.threadId, bytes, fileName)
                     }
@@ -74,53 +80,43 @@ class DiscordChannel(
 
                     is Delivery.Result -> sendText(account, peer, delivery.text, replyTo)
                     is Delivery.Ask -> sendText(account, peer, delivery.text, replyTo)
-                    is Delivery.Notice -> sendText(account, peer, delivery.text, replyTo)
+                    is Delivery.Notice -> placeholders.sent(delivery, sendText(account, peer, delivery.text, replyTo))
                 }
+                placeholders.retire(delivery) { api.deleteMessage(account.botToken, peer.threadId, it) }
                 SendOutcome.Delivered
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
-                Log.w(TAG, "Failed to send Discord delivery", e)
-                SendOutcome.Failed
+                sendOutcomeOf(e).also { Log.w(TAG, "Discord delivery send $it", e) }
             }
         }
     }
 
-    private suspend fun sendText(account: DiscordAccount, peer: ChannelPeer, text: String, replyTo: String?) {
+    private suspend fun sendText(account: DiscordAccount, peer: ChannelPeer, text: String, replyTo: String?): String? {
         val body = text.trim()
-        if (body.isNotEmpty()) api.sendMessage(account.botToken, peer.threadId, body, replyTo)
+        if (body.isEmpty()) return null
+        return api.sendMessage(account.botToken, peer.threadId, body, replyTo)
     }
 
     /** 网关收到的一条私信。没开始接收(还没登记到网关)时不处理,也不标记,留给重连后的补发。 */
     suspend fun handleIncoming(message: DiscordMessage) {
         val input = sink ?: return
-        val account = store.current() ?: return
-        if (message.author.bot) return
-        val isGroup = message.guildId != null
-        val isOwnerUser = message.author.id == account.ownerUserId
-        if (!isGroup && !store.isOwner(message.author.id, message.channelId)) return
-        if (isGroup && !store.groupPolicy().allowsGroupMessage(isOwnerUser)) return
-        val peer = if (isGroup) {
-            ChannelPeer(ID, "$GROUP_PEER_PREFIX${message.author.id}", message.channelId)
-        } else {
-            ChannelPeer(ID, message.author.id, message.channelId)
-        }
+        if (message.author.bot || message.guildId != null) return
+        if (!store.isOwner(message.author.id, message.channelId)) return
+        val peer = ChannelPeer(ID, message.author.id, message.channelId)
         if (!store.accepts(peer) || store.hasMessage(message.id)) return
 
         val body = message.content.trim()
-        val hasImages = message.attachments.any { it.isImage() }
-        val composed = composePromptText(message)
-        val text = if (isGroup) {
-            ChannelGroupMentions.extractUserIdMention(composed, account.botUserId).orEmpty()
-        } else composed
-        if (isPairingCommand(body) || (text.isBlank() && (!hasImages || isGroup))) {
+        val text = composePromptText(message)
+        val hasImages = message.imageAttachments().isNotEmpty()
+        if (isPairingCommand(body)) {
             store.acknowledge(message.id)
             return
         }
         store.rememberSource(peer, message.id)
 
         val askId = inbox.inputAskId(peer.threadId)
-        val pending = if (!hasImages) {
+        val pending = (if (inbox.isUnsupported(text, hasImages, otherAttachments = message.attachments.any { !it.isImage() })) {
+            store.journal(message.id, peer, inbox.unsupportedText(), noticeOnly = true)
+        } else if (!hasImages) {
             store.journal(
                 message.id, peer, text,
                 replyToAskId = inbox.textReplyTo(askId, text, quotesMessage = message.referencedMessage != null),
@@ -143,10 +139,21 @@ class DiscordChannel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                store.journal(message.id, peer, imageFailureText(), imageFailure = true)
+                store.journal(message.id, peer, imageFailureText(), noticeOnly = true)
             }
-        } ?: return
+        }) ?: return
         dispatch(pending, input)
+    }
+
+    /**
+     * 重连后补收离线期间漏掉的主人消息:取上次收过的那条之后的私信历史,
+     * 走和实时消息同一个入口([handleIncoming]),按消息编号去重。
+     */
+    suspend fun catchUp() {
+        sink ?: return
+        val account = store.current()?.takeIf { it.enabled } ?: return
+        val after = store.catchUpCursor() ?: return
+        for (message in api.messagesAfter(account.botToken, account.dmChannelId, after)) handleIncoming(message)
     }
 
     /** 连上(或续上)网关后,把上次没确认的消息再交一遍。 */

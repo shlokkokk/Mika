@@ -49,6 +49,7 @@ internal object WebSearchCopy {
         WebSearchProvider.Exa -> "Exa"
         WebSearchProvider.DeepSeek -> "DeepSeek"
         WebSearchProvider.SearXNG -> "SearXNG"
+        WebSearchProvider.Ollama -> "Ollama"
     }
 
     /** 选中这一家时,服务商下面那一行:它怎么用、要填什么。 */
@@ -60,6 +61,7 @@ internal object WebSearchCopy {
             WebSearchProvider.Exa -> R.string.web_search_note_exa
             WebSearchProvider.DeepSeek -> R.string.web_search_note_deepseek
             WebSearchProvider.SearXNG -> R.string.web_search_note_searxng
+            WebSearchProvider.Ollama -> R.string.web_search_note_ollama
         },
     )
 
@@ -93,6 +95,7 @@ internal object WebSearchCopy {
         WebSearchProvider.Jina -> "https://jina.ai/?sui=apikey"
         WebSearchProvider.Exa -> "https://dashboard.exa.ai/api-keys"
         WebSearchProvider.DeepSeek -> "https://platform.deepseek.com/api_keys"
+        WebSearchProvider.Ollama -> "https://ollama.com/settings/keys"
         else -> null
     }
 

@@ -270,6 +270,7 @@
     <string name="tool_share_image">Görseli uygulamaya paylaş</string>
     <string name="models_group_add">Ekle</string>
     <string name="models_group_add_member">Model ekle</string>
+    <string name="models_group_all_members_added">Kullanılabilir tüm modeller zaten bu grupta.</string>
     <string name="models_group_delete">Bu grubu sil</string>
     <string name="models_group_delete_body">Bu grubu kullanan roller seçilmemiş, yok ya da ana model durumuna geri döner.</string>
     <string name="models_group_delete_title">\“%1$s\” silinsin mi?</string>
@@ -334,4 +335,9 @@
     <string name="model_fallback_move_down">Aşağı taşı</string>
     <string name="model_fallback_move_up_desc">%1$d. yedeği yukarı taşı</string>
     <string name="model_fallback_move_down_desc">%1$d. yedeği aşağı taşı</string>
+    <string name="provider_edit_url_title">Temel URL\'yi düzenle</string>
+    <string name="provider_url_edit_hint">ör. http://machine.local:11434/v1</string>
+    <string name="provider_url_invalid">Geçerli bir http:// veya https:// URL\'si girin</string>
+    <string name="provider_url_duplicate">Bu adrese sahip bir sağlayıcı zaten var</string>
+    <string name="provider_url_save_failed">URL kaydedilemedi; tekrar deneyin</string>
 </resources>

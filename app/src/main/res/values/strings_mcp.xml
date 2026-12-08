@@ -39,6 +39,7 @@
     <string name="mcp_port_invalid">Enter a whole number from 1024 to 65535.</string>
     <string name="mcp_port_apply">Apply</string>
     <string name="mcp_network_scope">Allow access on Wi-Fi and private networks. Every request needs a token.</string>
+    <string name="mcp_network_plaintext">Network access uses plain HTTP, so other devices on the same network may see what is sent. Turn it on only on networks you trust, such as at home or on your own hotspot.</string>
     <string name="mcp_cli_install">1. Set up your computer</string>
     <string name="mcp_cli_install_sub">Send the install guide to your computer AI, or follow it on the computer yourself.</string>
     <string name="mcp_copy_install">Copy install guide</string>
