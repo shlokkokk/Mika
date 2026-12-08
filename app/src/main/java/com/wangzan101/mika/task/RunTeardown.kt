@@ -174,7 +174,8 @@ internal class RunTeardown(
     private suspend fun rememberTask() {
         val runId = state._runId.value ?: return
         val settings = memoryRuntime.settings()
-        if (!settings.switches.value.taskMemoryEnabled) return
+        // 这一轮开跑时定下的开关也要开着:不是主人在说话的那一轮(TaskRun.guest)开跑时就关了,不进主人的任务摘要
+        if (kit()?.switches?.taskMemoryEnabled == false || !settings.switches.value.taskMemoryEnabled) return
         val events = withContext(Dispatchers.IO) { runCatching { kit()?.runStore?.events(runId) }.getOrNull() } ?: return
         val labels = ToolLabels()
         val recorded = TaskMemoryRecorder.record(goal, events, System.currentTimeMillis(), UUID.randomUUID().toString(), labels::label) {

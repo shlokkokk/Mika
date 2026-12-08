@@ -235,6 +235,12 @@ class TaskRun(
     /** 前台派活时附的补充说明;进任务上下文时是 Mika 的说明,不是用户原话。没有为 null。 */
     internal var brief: String? = null
     internal var channelPeer: ChannelPeer? = null
+    /**
+     * 群里不是主人的人 @Mika、主人又没让别人用手机的一轮(见 ChannelRuntime.allowsPhoneTasks):只聊天。
+     * 不装手机、浏览器、沙箱这些能力,不给碰主人数据的工具(RunSpec.guest),提示词里不放主人的记忆、资料卡、
+     * 个人技能和知识笔记,也不从这一轮学东西、记任务摘要。开跑时定下,中途不变。
+     */
+    @Volatile internal var guest = false
     internal var channelMessageId: String? = null
     /** 主循环已经给出结局的时间；与结果实际发出之间的耗时用于定位渠道回传延迟。 */
     @Volatile internal var resultReadyAtMs = 0L
@@ -723,6 +729,9 @@ class TaskRun(
 
     suspend fun execute(priorTurns: List<Turn>): TaskState {
         noticeTainted = NoticeTurn.tainted(priorTurns)
+        guest = channelPeer?.let { peer ->
+            peer.group != null && (service.application as MikaApp).channels.runtimeFor(peer.channelId)?.allowsPhoneTasks(peer) != true
+        } ?: false
         phone = null
         val a = RunAssembly(
             traces = (service.application as MikaApp).detailedTraces,

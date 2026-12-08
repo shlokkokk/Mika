@@ -107,8 +107,8 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
                 throw com.wangzan101.mika.core.safety.gate.ScreenRecoveryRequired()
         }, knowledge = knowledge, screenMaps = memoryRuntime.screenMaps(), sink = sink, trace = trace, installedApps = { apps },
         appKinds = com.wangzan101.mika.cap.phone.SystemAppKinds(service),
-        // 选渠道用的事实:装了哪些 App、在 Mika 里登录过哪些网站、有没有内置浏览器
-        channelFacts = {
+        // 选渠道用的事实:装了哪些 App、在 Mika 里登录过哪些网站、有没有内置浏览器(不是主人在说话时不给)
+        channelFacts = if (guest) null else suspend {
             val registry = WebSites.registry(service)
             ChannelFacts(
                 installed = apps.map { it.first }.toSet(),
