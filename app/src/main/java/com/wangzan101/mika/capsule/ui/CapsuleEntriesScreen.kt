@@ -97,7 +97,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
         GroupLabel(stringResource(R.string.capsule_entries_auto))
         GroupCard(note = stringResource(R.string.capsule_entries_auto_foot)) {
             ListRow(
-                MikaIcons.Spark, stringResource(R.string.capsule_entries_status), stringResource(R.string.capsule_entries_status_detail),
+                MikaIcons.Clock, stringResource(R.string.capsule_entries_status), stringResource(R.string.capsule_entries_status_detail),
                 first = true, titleColor = c.ink3,
             )
             ListRow(MikaIcons.EyeOff, stringResource(R.string.capsule_arc_hide), stringResource(R.string.capsule_entries_hide_detail), titleColor = c.ink3)

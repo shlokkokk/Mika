@@ -432,7 +432,7 @@ private fun arcIcon(item: ArcItem): ImageVector = when (item) {
         CapsuleKind.Cancelled -> MikaIcons.Stop
         CapsuleKind.KeptPage -> MikaIcons.Globe
         CapsuleKind.Notice -> MikaIcons.Bell
-        else -> MikaIcons.Spark
+        else -> MikaIcons.Clock
     }
     is ArcItem.Result -> arcIcon(item.status)
     is ArcItem.Slot -> launchIcon(item.slot.entry)
