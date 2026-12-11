@@ -1,14 +1,20 @@
 package com.wangzan101.mika.capsule
 
 import com.wangzan101.mika.i18n.tr
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -177,20 +183,32 @@ private fun DynamicIslandPill(
     holding: Boolean,
 ) {
     val c = MikaTheme.colors
-    val press = if (MikaTheme.reduceMotion) (if (holding) 1f else 0f)
+    val still = MikaTheme.reduceMotion
+    val press = if (still) (if (holding) 1f else 0f)
         else animateFloatAsState(if (holding) 1f else 0f, tween(HOLD_MS), label = "hold-island").value
     val need = view.kind.needsYou || view.needCount > 0
+    val active = view.kind != CapsuleKind.Idle || holding || view.pill
     val glow = remember { Animatable(0f) }
-    val still = MikaTheme.reduceMotion
     LaunchedEffect(flash) {
         if (flash == 0 || still) return@LaunchedEffect
         glow.snapTo(FLASH_ALPHA)
         glow.animateTo(0f, tween(FLASH_MS))
     }
-    val maxWidth = (LocalConfiguration.current.screenWidthDp * 0.66f).dp
-    val islandBg = androidx.compose.ui.graphics.Color(0xFF111318).copy(alpha = 0.94f * alpha)
-    val borderColor = if (need) c.accent.copy(alpha = 0.9f) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
+    val maxWidth = (LocalConfiguration.current.screenWidthDp * 0.72f).dp
+    val islandBg = androidx.compose.ui.graphics.Color(0xFF0B0C10).copy(alpha = 0.96f * alpha)
+    val targetRim = when {
+        need -> c.warnSolid.copy(alpha = 0.92f)
+        holding || view.kind == CapsuleKind.Running -> c.accent.copy(alpha = 0.85f)
+        view.kind == CapsuleKind.Done -> c.ok.copy(alpha = 0.85f)
+        else -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
+    }
+    val borderColor by animateColorAsState(
+        targetValue = targetRim,
+        animationSpec = if (still) tween(0) else tween(240),
+        label = "island-rim",
+    )
     val labelText = view.text.ifBlank { stringResource(R.string.app_name) }
+    val showWave = !still && (holding || view.kind == CapsuleKind.Running)
     Box(
         Modifier
             .graphicsLayer {
@@ -202,7 +220,13 @@ private fun DynamicIslandPill(
         Row(
             modifier = Modifier
                 .testTag(if (view.pill) "capsule" else "capsule-ball")
-                .widthIn(min = 116.dp, max = maxWidth)
+                .animateContentSize(
+                    animationSpec = if (still) tween(0) else spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+                )
+                .widthIn(min = 112.dp, max = maxWidth)
                 .height(36.dp)
                 .clip(MikaShapes.Pill)
                 .background(islandBg)
@@ -210,12 +234,12 @@ private fun DynamicIslandPill(
                 .clickable(onClickLabel = tapLabel, role = Role.Button, onClick = onTap)
                 .semantics { contentDescription = CapsuleCopy.describe(view) }
                 .then(a11y)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            MikaLogo(22.dp)
-            Leading(view.kind)
+            MikaLogo(20.dp)
+            if (active) Leading(view.kind)
             Text(
                 text = labelText,
                 style = CapsuleText,
@@ -224,6 +248,10 @@ private fun DynamicIslandPill(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
+            when {
+                showWave -> IslandWaveform(color = if (holding) c.accent else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))
+                !active -> IslandStatusDot(color = c.ok, still = still)
+            }
         }
         if (glow.value > 0f) {
             Box(
@@ -232,6 +260,56 @@ private fun DynamicIslandPill(
             )
         }
         Badge(view, need, Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp))
+    }
+}
+
+@Composable
+private fun IslandStatusDot(color: androidx.compose.ui.graphics.Color, still: Boolean) {
+    val pulse = if (still) 0.9f else {
+        val transition = rememberInfiniteTransition(label = "island-dot")
+        transition.animateFloat(
+            initialValue = 0.45f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Reverse),
+            label = "dot-alpha",
+        ).value
+    }
+    Box(
+        modifier = Modifier
+            .size(6.dp)
+            .clip(CircleShape)
+            .background(color.copy(alpha = pulse)),
+    )
+}
+
+@Composable
+private fun IslandWaveform(color: androidx.compose.ui.graphics.Color) {
+    val transition = rememberInfiniteTransition(label = "island-wave")
+    val bar1 by transition.animateFloat(
+        initialValue = 4f,
+        targetValue = 13f,
+        animationSpec = infiniteRepeatable(tween(420, easing = LinearEasing), RepeatMode.Reverse),
+        label = "b1",
+    )
+    val bar2 by transition.animateFloat(
+        initialValue = 12f,
+        targetValue = 5f,
+        animationSpec = infiniteRepeatable(tween(340, easing = LinearEasing), RepeatMode.Reverse),
+        label = "b2",
+    )
+    val bar3 by transition.animateFloat(
+        initialValue = 6f,
+        targetValue = 11f,
+        animationSpec = infiniteRepeatable(tween(480, easing = LinearEasing), RepeatMode.Reverse),
+        label = "b3",
+    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+    ) {
+        Box(Modifier.width(2.5.dp).height(bar1.dp).clip(CircleShape).background(color))
+        Box(Modifier.width(2.5.dp).height(bar2.dp).clip(CircleShape).background(color))
+        Box(Modifier.width(2.5.dp).height(bar3.dp).clip(CircleShape).background(color))
     }
 }
 

@@ -147,8 +147,10 @@ internal fun CapsuleController.fade() {
     fadeJob?.cancel()
     val v = view ?: return
     val idleFor = if (lastActive == 0L) CapsuleFade.IDLE_MS else (System.currentTimeMillis() - lastActive).coerceAtLeast(0L)
-    val wantHidden = CapsuleEdge.hidden(last?.hideAtEdge == true, v.kind, v.pill, v.needCount,
-        expanded || arcOpen || capturing, dragging, talk.active, note != null, idleFor)
+    val wantHidden = style != CapsuleStyle.DynamicIsland && CapsuleEdge.hidden(
+        last?.hideAtEdge == true, v.kind, v.pill, v.needCount,
+        expanded || arcOpen || capturing, dragging, talk.active, note != null, idleFor,
+    )
     // 收起:先让一颗放一遍收起动效([OverlayMotion] 的 open=false),播完由 [finishTuck] 挪窗口、下一帧换半圆;
     // 收起过程中又醒了(点它、拖它、来了新事项)就把动效放回去
     if (tucking && !wantHidden) tucking = false

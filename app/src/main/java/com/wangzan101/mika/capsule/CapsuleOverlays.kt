@@ -99,7 +99,7 @@ internal fun CapsuleController.CapsuleOverlay() {
     val n = note
     val v = if (n == null || shown.kind == CapsuleKind.HandedOver) shown
         else shown.copy(kind = n.kind, text = n.text, detail = null, count = 0, needCount = 0, pill = true, widthEpoch = -n.id)
-    if (edgeHidden) {
+    if (edgeHidden && style != CapsuleStyle.DynamicIsland) {
         MikaTheme(reduceMotion = animationsOff(context)) {
             // 窗口和一颗一样大,藏起来时整块挪到屏幕外,只留下贴着实边的那 20dp 半圆:
             // 换状态时窗口尺寸不变,系统就不会跑窗口缩放过渡(那会让胶囊先钉在边上、过一会儿才跟手)

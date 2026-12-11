@@ -282,7 +282,13 @@ class CapsuleController(
             flags.capsuleStyleChanges().collect { next ->
                 if (style != next) {
                     style = next
-                    if (next == CapsuleStyle.DynamicIsland) edgeHidden = false
+                    if (next == CapsuleStyle.DynamicIsland) {
+                        tuckJob?.cancel()
+                        tucking = false
+                        tuckPending = false
+                        edgeHidden = false
+                    }
+                    applyDrag()
                     place()
                 }
             }
