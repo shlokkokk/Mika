@@ -210,7 +210,7 @@ internal fun ArcContent(
                     if (settingsItem != null || hideItem != null) {
                         HorizontalDivider(
                             modifier = Modifier.padding(vertical = 2.dp),
-                            color = c.ink.copy(alpha = 0.08f),
+                            color = c.hair,
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -320,9 +320,9 @@ private fun DockSlotRow(
     val c = MikaTheme.colors
     val text = arcLabel(item)
     val primary = item.slot.entry == LaunchEntry.AskScreen
-    val iconBg = if (primary) c.accent else c.fill
+    val iconBg = if (primary) c.accent else c.neutralSoft
     val iconFg = if (primary) c.onAccent else c.ink
-    val rowBg = if (primary) c.accentSoft.copy(alpha = 0.72f) else c.fill.copy(alpha = 0.45f)
+    val rowBg = if (primary) c.accentSoft else c.fill
     val click = rememberUpdatedState(onClick)
     val longClick = rememberUpdatedState(onRegion)
     val view = LocalView.current
@@ -378,7 +378,7 @@ private fun DockFooterButton(
     Row(
         modifier = modifier
             .clip(MikaShapes.Pill)
-            .background(c.fill.copy(alpha = 0.55f))
+            .background(c.fill)
             .clickable { click.value() }
             .clearAndSetSemantics {
                 contentDescription = text
@@ -391,11 +391,11 @@ private fun DockFooterButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
-        Icon(arcIcon(item), null, Modifier.size(15.dp), tint = c.ink2)
+        Icon(arcIcon(item), null, Modifier.size(15.dp), tint = c.inkSoft)
         Text(
             text = text,
             style = ArcFooterText,
-            color = c.ink2,
+            color = c.inkSoft,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
