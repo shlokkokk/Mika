@@ -309,4 +309,9 @@
     <string name="settings_search_empty">일치하는 설정이 없습니다</string>
     <string name="settings_splash_skip">시작 광고 자동 건너뛰기</string>
     <string name="settings_splash_skip_sub">앱을 열 때 나오는 시작 광고에서 \'건너뛰기\'를 자동으로 누릅니다</string>
+    <string name="capsule_style">캡슐 스타일</string>
+    <string name="capsule_style_classic">클래식</string>
+    <string name="capsule_style_classic_detail">화면 가장자리에 붙어 숨길 수 있는 플로팅 볼</string>
+    <string name="capsule_style_island">다이나믹 아일랜드</string>
+    <string name="capsule_style_island_detail">화면 상단 중앙에 고정되는 알약 형태 스타일</string>
 </resources>

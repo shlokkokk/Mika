@@ -24,6 +24,16 @@ enum class CapsuleMode {
     }
 }
 
+/** 胶囊外观样式：Classic（侧边悬浮球）或 DynamicIsland（顶部居中灵动岛）。 */
+enum class CapsuleStyle {
+    Classic, DynamicIsland;
+
+    companion object {
+        val DEFAULT = Classic
+        fun parse(name: String?): CapsuleStyle = entries.firstOrNull { it.name == name } ?: DEFAULT
+    }
+}
+
 /** 一颗胶囊静置后的不透明度;滑块只停在这四档,设置里存百分比。 */
 enum class CapsuleIdleOpacity(val percent: Int) {
     P20(20), P40(40), P70(70), P100(100);

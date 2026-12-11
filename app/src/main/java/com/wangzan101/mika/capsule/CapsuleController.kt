@@ -106,6 +106,7 @@ class CapsuleController(
     internal var preview by mutableStateOf<Bitmap?>(null)
     internal var zoomed by mutableStateOf(false)
     internal var dock by mutableStateOf(flags.capsuleDock())
+    internal var style by mutableStateOf(flags.capsuleStyle())
     internal var edgeHidden by mutableStateOf(false)
     internal var inputUi by mutableStateOf(CardInputUi())
     /** 截到一屏时加一:一颗上闪一下。 */
@@ -277,6 +278,15 @@ class CapsuleController(
         }
         // 「长按胶囊直接说话」开关变了:长按马上按新的来(见 [applyDrag])
         scope.launch { flags.capsuleHoldToTalkChanges().collect { applyDrag() } }
+        scope.launch {
+            flags.capsuleStyleChanges().collect { next ->
+                if (style != next) {
+                    style = next
+                    if (next == CapsuleStyle.DynamicIsland) edgeHidden = false
+                    place()
+                }
+            }
+        }
         // 设置里换了、排了固定四格:扇形开着时按新的四格重拼(正在收起时不动,让它缩完)
         scope.launch { flags.capsuleSlotsChanges().collect { refreshMiniApps(); if (arcOpen && !arcClosing) layoutArc() } }
         // 小应用存了新版本(可能改了名)、回退了:钉着的那格跟着换名字
@@ -453,7 +463,7 @@ class CapsuleController(
             val a = area() ?: return
             if (!dragging) return
             val y = CapsuleDocking.fitY(dragStartY + dy.toInt(), a, w.height)
-            if (isBar()) w.place(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, y))
+            if (isBar() || style == CapsuleStyle.DynamicIsland) w.place(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, y))
             else w.place(OverlayPlacement(Gravity.TOP or Gravity.LEFT, CapsuleDocking.dragX(dragStartX + dx.toInt(), a, w.width), y))
         }
 
@@ -468,8 +478,8 @@ class CapsuleController(
             dragging = false
             revealInstant = false
             val y = CapsuleDocking.fitY(dragStartY + dy.toInt(), a, w.height)
-            if (isBar()) {
-                barFraction = CapsuleDocking.fraction(y, a, dp(BAR_DP))
+            if (isBar() || style == CapsuleStyle.DynamicIsland) {
+                if (isBar()) barFraction = CapsuleDocking.fraction(y, a, dp(BAR_DP))
                 place()
                 return
             }

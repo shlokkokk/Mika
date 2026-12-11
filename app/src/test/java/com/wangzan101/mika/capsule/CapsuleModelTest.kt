@@ -576,4 +576,12 @@ class CapsuleModelTest {
         // 有任务时照旧是任务
         assertEquals(CapsuleKind.Running, shown(model.update(notices(2, run("a", running("在搜")), mode = CapsuleMode.DuringTasks), 0)).kind)
     }
+
+    @Test fun capsuleStyleParsesSafelyWithClassicDefault() {
+        assertEquals(CapsuleStyle.Classic, CapsuleStyle.DEFAULT)
+        assertEquals(CapsuleStyle.Classic, CapsuleStyle.parse(null))
+        assertEquals(CapsuleStyle.Classic, CapsuleStyle.parse("UnknownStyle"))
+        assertEquals(CapsuleStyle.Classic, CapsuleStyle.parse("Classic"))
+        assertEquals(CapsuleStyle.DynamicIsland, CapsuleStyle.parse("DynamicIsland"))
+    }
 }

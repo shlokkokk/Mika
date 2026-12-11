@@ -318,4 +318,9 @@
     <string name="settings_search_empty">Eşleşen ayar yok</string>
     <string name="settings_splash_skip">Açılış reklamlarını atla</string>
     <string name="settings_splash_skip_sub">Açtığınız uygulama açılış reklamı gösterdiğinde \"Atla\"ya dokunur</string>
+    <string name="capsule_style">Kapsül stili</string>
+    <string name="capsule_style_classic">Klasik</string>
+    <string name="capsule_style_classic_detail">Ekran kenarına yaslanan ve kenara gizlenebilen yüzen top</string>
+    <string name="capsule_style_island">Dynamic Island</string>
+    <string name="capsule_style_island_detail">Ekranın üst kısmında ortalanmış şık kapsül</string>
 </resources>

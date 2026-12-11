@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.capsule.CapsuleCardScale
 import com.wangzan101.mika.capsule.CapsuleIdleOpacity
 import com.wangzan101.mika.capsule.CapsuleMode
+import com.wangzan101.mika.capsule.CapsuleStyle
 import com.wangzan101.mika.capsule.CapsuleTileService
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
@@ -87,6 +88,7 @@ fun CapsuleScreen(
     val flags = remember { FeatureFlags.get(context) }
     val hideAtEdge by remember(flags) { flags.capsuleHideAtEdgeChanges() }.collectAsState(flags.capsuleHideAtEdge())
     val hideFullscreen by remember(flags) { flags.capsuleHideFullscreenChanges() }.collectAsState(flags.capsuleHideFullscreen())
+    val style by remember(flags) { flags.capsuleStyleChanges() }.collectAsState(flags.capsuleStyle())
     var quickSettings by remember { mutableStateOf(CapsuleTileService.isAvailable(context)) }
     fun setQuickSettings(on: Boolean) {
         CapsuleTileService.setAvailable(context, on)
@@ -100,6 +102,24 @@ fun CapsuleScreen(
                     subtitle = CapsuleSettingsCopy.detail(m), first = i == 0,
                 )
             }
+        }
+        GroupLabel(stringResource(R.string.capsule_style))
+        GroupCard {
+            RadioRow(
+                stringResource(R.string.capsule_style_classic),
+                selected = style == CapsuleStyle.Classic,
+                onClick = { flags.setCapsuleStyle(CapsuleStyle.Classic) },
+                subtitle = stringResource(R.string.capsule_style_classic_detail),
+                first = true,
+                modifier = Modifier.testTag("capsule-style-classic"),
+            )
+            RadioRow(
+                stringResource(R.string.capsule_style_island),
+                selected = style == CapsuleStyle.DynamicIsland,
+                onClick = { flags.setCapsuleStyle(CapsuleStyle.DynamicIsland) },
+                subtitle = stringResource(R.string.capsule_style_island_detail),
+                modifier = Modifier.testTag("capsule-style-island"),
+            )
         }
         GroupCard {
             ListRow(MikaIcons.More, stringResource(R.string.capsule_entries_title), first = true, onClick = onOpenEntries,

@@ -331,4 +331,9 @@
     <string name="settings_search_empty">No matching settings</string>
     <string name="settings_splash_skip">Skip splash ads</string>
     <string name="settings_splash_skip_sub">Tap \"Skip\" when an app you open shows a launch ad</string>
+    <string name="capsule_style">Capsule style</string>
+    <string name="capsule_style_classic">Classic</string>
+    <string name="capsule_style_classic_detail">Side-docked floating ball that can tuck at the screen edge</string>
+    <string name="capsule_style_island">Dynamic Island</string>
+    <string name="capsule_style_island_detail">Sleek centered pill anchored near the top of the screen</string>
 </resources>

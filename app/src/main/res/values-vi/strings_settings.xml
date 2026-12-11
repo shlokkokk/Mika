@@ -308,4 +308,9 @@
     <string name="settings_search_empty">Không có cài đặt nào khớp</string>
     <string name="settings_splash_skip">Bỏ qua quảng cáo khởi động</string>
     <string name="settings_splash_skip_sub">Tự nhấn \"Bỏ qua\" khi ứng dụng bạn mở hiện quảng cáo khởi động</string>
+    <string name="capsule_style">Kiểu viên nang</string>
+    <string name="capsule_style_classic">Cổ điển</string>
+    <string name="capsule_style_classic_detail">Bóng nổi gắn cạnh màn hình có thể thu gọn vào mép</string>
+    <string name="capsule_style_island">Dynamic Island</string>
+    <string name="capsule_style_island_detail">Thanh viên nang căn giữa ở phía trên màn hình</string>
 </resources>

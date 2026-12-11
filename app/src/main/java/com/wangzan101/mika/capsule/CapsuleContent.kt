@@ -146,6 +146,7 @@ fun CapsuleContent(
     holding: Boolean = false,
     onTalk: (() -> Unit)? = null,
     talkLabel: String = "",
+    island: Boolean = false,
 ) {
     // 淡下去、恢复都慢慢来;关了动画时直接换
     val shown = if (MikaTheme.reduceMotion) alpha else animateFloatAsState(alpha, tween(FADE_MS), label = "fade").value
@@ -157,8 +158,80 @@ fun CapsuleContent(
         )
     }
     Box(modifier.padding(CapsuleShadowRoom)) {
-        if (view.kind == CapsuleKind.HandedOver) TakeoverBar(view, onStop, onHandBack)
-        else Capsule(view, side == DockSide.Right, onTap, tapLabel, a11y, shown, flash, holding)
+        when {
+            view.kind == CapsuleKind.HandedOver -> TakeoverBar(view, onStop, onHandBack)
+            island -> DynamicIslandPill(view, onTap, tapLabel, a11y, shown, flash, holding)
+            else -> Capsule(view, side == DockSide.Right, onTap, tapLabel, a11y, shown, flash, holding)
+        }
+    }
+}
+
+@Composable
+private fun DynamicIslandPill(
+    view: CapsuleView.Shown,
+    onTap: () -> Unit,
+    tapLabel: String,
+    a11y: Modifier,
+    alpha: Float,
+    flash: Int,
+    holding: Boolean,
+) {
+    val c = MikaTheme.colors
+    val press = if (MikaTheme.reduceMotion) (if (holding) 1f else 0f)
+        else animateFloatAsState(if (holding) 1f else 0f, tween(HOLD_MS), label = "hold-island").value
+    val need = view.kind.needsYou || view.needCount > 0
+    val glow = remember { Animatable(0f) }
+    val still = MikaTheme.reduceMotion
+    LaunchedEffect(flash) {
+        if (flash == 0 || still) return@LaunchedEffect
+        glow.snapTo(FLASH_ALPHA)
+        glow.animateTo(0f, tween(FLASH_MS))
+    }
+    val maxWidth = (LocalConfiguration.current.screenWidthDp * 0.66f).dp
+    val islandBg = androidx.compose.ui.graphics.Color(0xFF111318).copy(alpha = 0.94f * alpha)
+    val borderColor = if (need) c.accent.copy(alpha = 0.9f) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
+    val labelText = view.text.ifBlank { stringResource(R.string.app_name) }
+    Box(
+        Modifier
+            .graphicsLayer {
+                scaleX = 1f + HOLD_SCALE * press
+                scaleY = 1f + HOLD_SCALE * press
+            }
+            .then(if (holding) Modifier.testTag("capsule-holding") else Modifier),
+    ) {
+        Row(
+            modifier = Modifier
+                .testTag(if (view.pill) "capsule" else "capsule-ball")
+                .widthIn(min = 116.dp, max = maxWidth)
+                .height(36.dp)
+                .clip(MikaShapes.Pill)
+                .background(islandBg)
+                .border(1.dp, borderColor, MikaShapes.Pill)
+                .clickable(onClickLabel = tapLabel, role = Role.Button, onClick = onTap)
+                .semantics { contentDescription = CapsuleCopy.describe(view) }
+                .then(a11y)
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            MikaLogo(22.dp)
+            Leading(view.kind)
+            Text(
+                text = labelText,
+                style = CapsuleText,
+                color = androidx.compose.ui.graphics.Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
+        if (glow.value > 0f) {
+            Box(
+                Modifier.matchParentSize().clip(MikaShapes.Pill)
+                    .background(androidx.compose.ui.graphics.Color.White.copy(alpha = glow.value)),
+            )
+        }
+        Badge(view, need, Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp))
     }
 }
 

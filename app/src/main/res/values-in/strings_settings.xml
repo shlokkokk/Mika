@@ -309,4 +309,9 @@
     <string name="settings_search_empty">Tidak ada pengaturan yang cocok</string>
     <string name="settings_splash_skip">Lewati iklan pembuka</string>
     <string name="settings_splash_skip_sub">Ketuk \"Lewati\" saat aplikasi yang Anda buka menampilkan iklan pembuka</string>
+    <string name="capsule_style">Gaya kapsul</string>
+    <string name="capsule_style_classic">Klasik</string>
+    <string name="capsule_style_classic_detail">Bola mengambang di tepi layar yang dapat disembunyikan</string>
+    <string name="capsule_style_island">Dynamic Island</string>
+    <string name="capsule_style_island_detail">Pil ramping di bagian tengah atas layar</string>
 </resources>

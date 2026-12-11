@@ -329,4 +329,9 @@
     <string name="settings_search_empty">تنظیمات مطابقی یافت نشد</string>
     <string name="settings_splash_skip">رد کردن تبلیغ شروع</string>
     <string name="settings_splash_skip_sub">وقتی برنامه‌ای که باز می‌کنید تبلیغ شروع نشان می‌دهد، «رد کردن» را می‌زند</string>
+    <string name="capsule_style">سبک کپسول</string>
+    <string name="capsule_style_classic">کلاسیک</string>
+    <string name="capsule_style_classic_detail">گوی شناور کناری با قابلیت جمع شدن در لبه صفحه</string>
+    <string name="capsule_style_island">داینامیک آیلند</string>
+    <string name="capsule_style_island_detail">کپسول متمرکز در بالای صفحه نمایش</string>
 </resources>

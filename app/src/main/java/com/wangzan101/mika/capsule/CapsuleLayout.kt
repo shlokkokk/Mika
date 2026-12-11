@@ -45,6 +45,11 @@ internal fun CapsuleController.place() {
         w.place(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, placedY))
         return
     }
+    if (style == CapsuleStyle.DynamicIsland) {
+        placedY = CapsuleDocking.fitY(a.top, a, h)
+        w.place(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, placedY))
+        return
+    }
     // 卡片展开着时这个窗口是空的,照样停在边上:收起时一颗就在原处出来
     val d = dock
     // 输入法盖到原来的位置:胶囊和卡片都挪到它上面,收起后回原处

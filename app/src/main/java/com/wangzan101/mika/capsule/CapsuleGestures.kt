@@ -105,7 +105,7 @@ internal fun CapsuleController.outside() {
     when {
         zoomed -> zoom(false)
         expanded -> collapse()
-        v != null && CapsuleEdge.shouldTuckOnOutside(
+        v != null && style != CapsuleStyle.DynamicIsland && CapsuleEdge.shouldTuckOnOutside(
             hideAtEdge = last?.hideAtEdge == true,
             edgeHidden = edgeHidden,
             kind = v.kind,

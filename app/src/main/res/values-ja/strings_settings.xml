@@ -309,4 +309,9 @@
     <string name="settings_search_empty">一致する設定はありません</string>
     <string name="settings_splash_skip">起動広告を自動スキップ</string>
     <string name="settings_splash_skip_sub">アプリを開いたときの起動広告で「スキップ」を自動でタップします</string>
+    <string name="capsule_style">カプセルのスタイル</string>
+    <string name="capsule_style_classic">クラシック</string>
+    <string name="capsule_style_classic_detail">画面端にドッキングして格納できるフローティングボール</string>
+    <string name="capsule_style_island">ダイナミックアイランド</string>
+    <string name="capsule_style_island_detail">画面上部中央に固定表示されるピル型スタイル</string>
 </resources>

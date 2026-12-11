@@ -327,4 +327,9 @@
     <string name="settings_search_empty">Nenhuma configuração encontrada</string>
     <string name="settings_splash_skip">Pular anúncios de abertura</string>
     <string name="settings_splash_skip_sub">Toca em \"Pular\" quando um app que você abre mostra um anúncio de abertura</string>
+    <string name="capsule_style">Estilo da cápsula</string>
+    <string name="capsule_style_classic">Clássico</string>
+    <string name="capsule_style_classic_detail">Esfera flutuante lateral que pode ser recolhida na borda</string>
+    <string name="capsule_style_island">Dynamic Island</string>
+    <string name="capsule_style_island_detail">Pílula centralizada na parte superior da tela</string>
 </resources>

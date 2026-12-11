@@ -354,4 +354,9 @@
     <string name="settings_search_empty">لا توجد إعدادات مطابقة</string>
     <string name="settings_splash_skip">تخطي إعلانات البدء</string>
     <string name="settings_splash_skip_sub">النقر على \"تخطي\" عندما يعرض تطبيق تفتحه إعلان بدء</string>
+    <string name="capsule_style">نمط الكبسولة</string>
+    <string name="capsule_style_classic">كلاسيكي</string>
+    <string name="capsule_style_classic_detail">كرة عائمة على جانب الشاشة يمكن طيها عند الحافة</string>
+    <string name="capsule_style_island">الجزيرة التفاعلية</string>
+    <string name="capsule_style_island_detail">شريط أنيق متمركز أعلى الشاشة</string>
 </resources>

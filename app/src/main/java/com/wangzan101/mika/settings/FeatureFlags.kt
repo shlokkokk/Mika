@@ -8,6 +8,7 @@ import com.wangzan101.mika.capsule.CardDocking
 import com.wangzan101.mika.capsule.CapsuleIdleOpacity
 import com.wangzan101.mika.capsule.CapsuleLauncher
 import com.wangzan101.mika.capsule.CapsuleMode
+import com.wangzan101.mika.capsule.CapsuleStyle
 import com.wangzan101.mika.capsule.DockSide
 import com.wangzan101.mika.capsule.LaunchSlot
 import com.wangzan101.mika.core.agent.SpeedFlags
@@ -388,6 +389,21 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     /** 悬浮胶囊:关闭、有任务时显示(默认)、一直显示。 */
     fun capsuleMode(): CapsuleMode = CapsuleMode.parse(prefs.getString(CAPSULE_MODE, null))
 
+    fun capsuleStyle(): CapsuleStyle = CapsuleStyle.parse(prefs.getString(CAPSULE_STYLE, null))
+
+    fun setCapsuleStyle(style: CapsuleStyle) {
+        prefs.edit().putString(CAPSULE_STYLE, style.name).commit()
+    }
+
+    fun capsuleStyleChanges(): Flow<CapsuleStyle> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == CAPSULE_STYLE) trySend(capsuleStyle())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        send(capsuleStyle())
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
+
     fun setCapsuleMode(mode: CapsuleMode) {
         val previous = capsuleMode()
         val edit = prefs.edit().putString(CAPSULE_MODE, mode.name)
@@ -602,6 +618,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val LOGO_VERSION = "logo_version"
         private val SKIN_KEYS = setOf(SKIN_VERSION, SKIN_SCRIM, SKIN_BLUR, SKIN_FOCUS, SKIN_ACCENT_FOLLOW, SKIN_HUE)
         private const val CAPSULE_MODE = "capsule_mode"
+        private const val CAPSULE_STYLE = "capsule_style"
         private const val CAPSULE_RESUME_MODE = "capsule_resume_mode"
         private const val CAPSULE_HIDE_AT_EDGE = "capsule_hide_at_edge"
         private const val CAPSULE_HIDE_FULLSCREEN = "capsule_hide_fullscreen"

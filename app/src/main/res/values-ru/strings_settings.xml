@@ -336,4 +336,9 @@
     <string name="settings_search_empty">Подходящие настройки не найдены</string>
     <string name="settings_splash_skip">Пропускать рекламу при запуске</string>
     <string name="settings_splash_skip_sub">Нажимать «Пропустить», когда открытое приложение показывает рекламу при запуске</string>
+    <string name="capsule_style">Стиль капсулы</string>
+    <string name="capsule_style_classic">Классический</string>
+    <string name="capsule_style_classic_detail">Плавающий шар у края экрана с возможностью скрытия</string>
+    <string name="capsule_style_island">Dynamic Island</string>
+    <string name="capsule_style_island_detail">Компактная пилюля по центру вверху экрана</string>
 </resources>

@@ -309,4 +309,9 @@
     <string name="settings_search_empty">没有匹配的设置项</string>
     <string name="settings_splash_skip">自动跳过开屏广告</string>
     <string name="settings_splash_skip_sub">你打开 App 时出现开屏广告，自动点「跳过」</string>
+    <string name="capsule_style">胶囊样式</string>
+    <string name="capsule_style_classic">经典悬浮球</string>
+    <string name="capsule_style_classic_detail">贴靠屏幕两侧，可收起贴边</string>
+    <string name="capsule_style_island">灵动岛</string>
+    <string name="capsule_style_island_detail">顶部居中显示的胶囊样式</string>
 </resources>

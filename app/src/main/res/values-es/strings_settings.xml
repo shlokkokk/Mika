@@ -327,4 +327,9 @@
     <string name="settings_search_empty">No hay ajustes coincidentes</string>
     <string name="settings_splash_skip">Omitir anuncios de inicio</string>
     <string name="settings_splash_skip_sub">Toca \"Omitir\" cuando una app que abres muestra un anuncio de inicio</string>
+    <string name="capsule_style">Estilo de cápsula</string>
+    <string name="capsule_style_classic">Clásico</string>
+    <string name="capsule_style_classic_detail">Esfera flotante lateral que puede ocultarse en el borde</string>
+    <string name="capsule_style_island">Dynamic Island</string>
+    <string name="capsule_style_island_detail">Cápsula centrada en la parte superior de la pantalla</string>
 </resources>
