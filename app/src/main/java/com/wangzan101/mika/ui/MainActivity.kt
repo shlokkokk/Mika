@@ -170,6 +170,7 @@ class MainActivity : ComponentActivity() {
     private var voiceCallSignal by mutableIntStateOf(0)
     private var requestedCallStandby by mutableStateOf(false)
     private var openTeach by mutableStateOf(false)
+    private var openCapsuleSettings by mutableStateOf(false)
     private var requestedSharedDraft by mutableStateOf<SharedDraftRequest?>(null)
     private var shareJob: Job? = null
     private var shareSerial = 0L
@@ -202,6 +203,7 @@ class MainActivity : ComponentActivity() {
         takeVoiceCall(intent)
         takeCallStandby(intent)
         takeTeach(intent)
+        takeCapsuleSettings(intent)
         shareInCurrent = savedInstanceState?.getBoolean(STATE_SHARE_IN_CURRENT, false) ?: false
         shareHandled = savedInstanceState?.getBoolean(STATE_SHARE_HANDLED, false) ?: false
         verifiedShareUris = savedInstanceState?.getStringArrayList(STATE_VERIFIED_SHARE_URIS).orEmpty()
@@ -238,6 +240,8 @@ class MainActivity : ComponentActivity() {
                         onTeachOpened = { openTeach = false },
                         requestedCallStandby = requestedCallStandby,
                         onCallStandbyOpened = { requestedCallStandby = false },
+                        openCapsuleSettings = openCapsuleSettings,
+                        onCapsuleSettingsOpened = { openCapsuleSettings = false },
                     )
                 }
             }
@@ -262,6 +266,7 @@ class MainActivity : ComponentActivity() {
         takeVoiceCall(intent)
         takeCallStandby(intent)
         takeTeach(intent)
+        takeCapsuleSettings(intent)
         requestedSharedDraft?.let { app.sharedDrafts.discard(it.draft.attachments) }
         requestedSharedDraft = null
         // 界面已在后台存活时收到分享:放入当前打开的会话,而不是新建会话。
@@ -472,6 +477,12 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra(EXTRA_OPEN_CALL_STANDBY)
     }
 
+    private fun takeCapsuleSettings(intent: Intent) {
+        if (!intent.getBooleanExtra(EXTRA_OPEN_CAPSULE_SETTINGS, false)) return
+        openCapsuleSettings = true
+        intent.removeExtra(EXTRA_OPEN_CAPSULE_SETTINGS)
+    }
+
     companion object {
         const val EXTRA_OPEN_CONVERSATION = "open_conversation"
         /** 开一个新对话，输入框里预填这段文字（不发出）。 */
@@ -482,6 +493,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_OPEN_TEACH = "open_teach"
         const val EXTRA_TEACH_GOAL = "teach_goal"
         const val EXTRA_OPEN_VOICE_CALL = "open_voice_call"
+        const val EXTRA_OPEN_CAPSULE_SETTINGS = "open_capsule_settings"
         private const val STATE_SHARE_IN_CURRENT = "share_in_current"
         private const val STATE_SHARE_HANDLED = "share_handled"
         private const val STATE_VERIFIED_SHARE_URIS = "verified_share_uris"
@@ -548,6 +560,8 @@ private fun MikaRoot(
     onTeachOpened: () -> Unit,
     requestedCallStandby: Boolean = false,
     onCallStandbyOpened: () -> Unit = {},
+    openCapsuleSettings: Boolean = false,
+    onCapsuleSettingsOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var focusedCallHistoryId by remember { mutableStateOf<String?>(null) }
@@ -561,6 +575,7 @@ private fun MikaRoot(
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
     var openPhoneOps by rememberSaveable { mutableStateOf(false) }
     var openPause by rememberSaveable { mutableStateOf(false) }
+    var openCapsule by rememberSaveable { mutableStateOf(false) }
     val onFix: (Fix) -> Unit = { fix ->
         when (fix) {
             Fix.AddModel -> nav.push(Route.Models)
@@ -727,6 +742,13 @@ private fun MikaRoot(
         if (openTeach) {
             nav.push(Route.Teach)
             onTeachOpened()
+        }
+    }
+    LaunchedEffect(openCapsuleSettings) {
+        if (openCapsuleSettings) {
+            openCapsule = true
+            nav.push(Route.Settings)
+            onCapsuleSettingsOpened()
         }
     }
     // 第一次打开:欢迎 → 配置模型 → 手机操作;配过模型的跳过前两步,手机操作已就绪或看过引导的跳过最后一步
@@ -896,6 +918,7 @@ private fun MikaRoot(
                 mcpServers = app.mcpServers,
                 openPhoneOps = openPhoneOps, onPhoneOpsOpened = { openPhoneOps = false },
                 openPause = openPause, onPauseOpened = { openPause = false },
+                openCapsule = openCapsule, onCapsuleOpened = { openCapsule = false },
                 onOpenModelRoute = { route ->
                     nav.push(when (route) {
                         SettingsModelRoute.Usage -> Route.Usage

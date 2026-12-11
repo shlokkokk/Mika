@@ -28,11 +28,15 @@
     <string name="capsule_entries_status_detail">タスクの実行中や完了直後に一番上に表示</string>
     <string name="capsule_entries_hide_detail">常に一番下</string>
     <string name="capsule_entries_auto_foot">この2つは Mika が状況に応じて表示します。入れ替えや削除はできません。</string>
-    <string name="capsule_entries_fixed">4つのショートカット</string>
-    <string name="capsule_entries_fixed_foot">行をタップすると別のショートカットに入れ替えます。ハンドルをドラッグして順序を変更します。</string>
+    <string name="capsule_entries_fixed">ショートカット</string>
+    <string name="capsule_entries_fixed_foot">1〜4個まで設定できます。タップして入れ替え、不要な項目の削除、ハンドルをドラッグして並べ替えができます。</string>
     <string name="capsule_entries_swap">「%1$s」を入れ替え</string>
     <string name="capsule_entries_deleted">削除された保存したタスク</string>
     <string name="capsule_entries_deleted_detail">今は「%1$s」が代わりに表示されます。タップして選び直してください</string>
     <string name="capsule_entries_hold_to_talk">カプセルを長押しして話す</string>
     <string name="capsule_entries_hold_to_talk_foot">オフにすると、カプセルを長押ししても何も起きません。ショートカットの「話す」はそのまま使えます。</string>
+    <string name="capsule_entries_add">ショートカットを追加</string>
+    <string name="capsule_entries_add_title">ショートカットを追加</string>
+    <string name="capsule_entries_remove">ショートカットを削除</string>
+    <string name="capsule_arc_settings">設定</string>
 </resources>

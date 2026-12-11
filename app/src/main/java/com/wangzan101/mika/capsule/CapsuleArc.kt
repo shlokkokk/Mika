@@ -14,16 +14,24 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.wangzan101.mika.capsule.region.pressOrHold
 import com.wangzan101.mika.capsule.region.RegionCopy
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +43,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -134,75 +143,194 @@ internal fun ArcContent(
     }
     val tap = { item: ArcItem -> if (!shut) pick(item) }
     val density = LocalDensity.current.density
-    // 和 [ArcLayout.spots] 同一个按钮半径
-    val half = ceil(ArcLayout.BUTTON_DP * density / 2).toInt()
     val pad = with(LocalDensity.current) { CapsuleShadowRoom.roundToPx() }
     val right = frame.side == DockSide.Right
     val close = CustomAccessibilityAction(CardCopy.COLLAPSE) { dismiss(); true }
-    // 位置都是按屏幕算好的([ArcFrame.spots]、哪边是屏幕里):从右往左的语言下也不镜像,不然按钮和标签在一行里对调,
-    // 按钮离开算好的位置、标签跑到屏幕边那一侧。字本身照常按内容从右往左排
+    val maxDockWidthDp = with(LocalDensity.current) {
+        (frame.reach - pad * 2).coerceAtLeast(180 * density.toInt()).toDp().coerceAtMost(276.dp)
+    }
+    val minDockWidthDp = minOf(212.dp, maxDockWidthDp)
+    val statuses = items.filter { it is ArcItem.Status || it is ArcItem.Result }
+    val slots = items.filterIsInstance<ArcItem.Slot>()
+    val settingsItem = items.firstOrNull { it is ArcItem.Settings }
+    val hideItem = items.firstOrNull { it is ArcItem.Hide }
+    var orderCounter = 0
+
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Layout(
             content = {
-                items.forEachIndexed { i, item ->
-                    val spot = frame.spots[i]
-                    ArcEntry(
-                        item, labelFirst = right, order = i, close = close, onClick = { tap(item) },
-                        onRegion = longPick?.takeIf { item.isAskScreen() }?.let { handler ->
-                            { if (!shut) handler(item) }
-                        },
-                        modifier = Modifier.graphicsLayer {
-                            val p = MikaMotion.Decelerate.transform(((shown.value * total - i * ARC_STAGGER_MS) / ARC_IN_MS).coerceIn(0f, 1f))
-                            // 从胶囊中心挪到自己的位置,同时放大、淡入;缩放以按钮为中心
-                            translationX = (if (right) spot.x - frame.from.x else frame.from.x - spot.x) * (1f - p)
-                            translationY = (frame.from.y - spot.y) * (1f - p)
+                val c = MikaTheme.colors
+                Column(
+                    modifier = Modifier
+                        .widthIn(min = minDockWidthDp, max = maxDockWidthDp)
+                        .graphicsLayer {
+                            val p = MikaMotion.Decelerate.transform(shown.value.coerceIn(0f, 1f))
+                            val slidePx = 10.dp.toPx() * (1f - p)
+                            translationX = if (right) slidePx else -slidePx
                             val scale = ARC_FROM_SCALE + (1f - ARC_FROM_SCALE) * p
                             scaleX = scale
                             scaleY = scale
-                            alpha = (p * 2f).coerceAtMost(1f)
-                            val ox = if (size.width > 0f) half / size.width else 0.5f
-                            transformOrigin = TransformOrigin(if (right) 1f - ox else ox, 0.5f)
-                        },
-                    )
+                            alpha = (p * 1.6f).coerceAtMost(1f)
+                            transformOrigin = TransformOrigin(if (right) 1f else 0f, 0.5f)
+                        }
+                        .glass(c, RoundedCornerShape(22.dp), need = false)
+                        .pointerInput(Unit) { detectTapGestures { /* absorb taps on dock surface */ } }
+                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 360.dp)
+                            .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        statuses.forEach { item ->
+                            val idx = orderCounter++
+                            DockStatusRow(
+                                item = item,
+                                order = idx,
+                                close = close,
+                                onClick = { tap(item) },
+                            )
+                        }
+                        slots.forEach { item ->
+                            val idx = orderCounter++
+                            DockSlotRow(
+                                item = item,
+                                order = idx,
+                                close = close,
+                                onClick = { tap(item) },
+                                onRegion = longPick?.takeIf { item.isAskScreen() }?.let { handler ->
+                                    { if (!shut) handler(item) }
+                                },
+                            )
+                        }
+                    }
+                    if (settingsItem != null || hideItem != null) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 2.dp),
+                            color = c.ink.copy(alpha = 0.08f),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            settingsItem?.let { item ->
+                                val idx = orderCounter++
+                                DockFooterButton(
+                                    item = item,
+                                    order = idx,
+                                    close = close,
+                                    onClick = { tap(item) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            hideItem?.let { item ->
+                                val idx = orderCounter++
+                                DockFooterButton(
+                                    item = item,
+                                    order = idx,
+                                    close = close,
+                                    onClick = { tap(item) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
                 }
             },
             modifier = Modifier.testTag("capsule-arc")
                 .semantics { isTraversalGroup = true }
                 .pointerInput(Unit) { detectTapGestures { dismiss() } },
         ) { measurables, _ ->
-            // 每个入口(按钮连标签)从按钮靠屏幕边的那一侧朝里排,最宽到 [ArcFrame.reach]
-            val rows = measurables.mapIndexed { i, m ->
-                val edge = frame.spots[i].x - half
-                m.measure(Constraints(maxWidth = (frame.reach - edge).coerceAtLeast(2 * half)))
-            }
-            // 胶囊让开后留下的那块也在窗口里([ArcFrame.cover])
-            val width = maxOf(rows.indices.maxOf { frame.spots[it].x - half + rows[it].width } + pad, frame.cover.x)
-            val height = maxOf(rows.indices.maxOf { frame.spots[it].y + rows[it].height / 2 } + pad, frame.cover.y)
+            val maxMeasurableW = (frame.reach - pad * 2).coerceAtLeast((180 * density).toInt())
+            val dock = measurables.first().measure(Constraints(maxWidth = maxMeasurableW))
+            val dockWidth = dock.width
+            val dockHeight = dock.height
+            val width = maxOf(dockWidth + pad * 2, frame.cover.x)
+            val spanTop = minOf(frame.spots.minOf { it.y } - dockHeight / 2, frame.from.y - dockHeight / 2)
+            val maxBottom = maxOf(frame.spots.maxOf { it.y } + pad, frame.cover.y, dockHeight + pad * 2)
+            val height = maxOf(dockHeight + pad * 2, frame.cover.y, maxBottom)
+            val y = (frame.from.y - dockHeight / 2).coerceIn(pad, (height - dockHeight - pad).coerceAtLeast(pad))
+            val x = if (right) width - dockWidth - pad else pad
+            val _unusedTop = spanTop
             layout(width, height) {
-                rows.forEachIndexed { i, r ->
-                    val s = frame.spots[i]
-                    val edge = s.x - half
-                    r.place(if (right) width - edge - r.width else edge, s.y - r.height / 2)
-                }
+                dock.place(x, y)
             }
         }
     }
 }
 
-/** 一个入口:按钮和它的标签一起是一个按钮(点哪儿都算),读屏读标签全文。
- * 「问这一屏」另有长按:整行都能长按,到点立刻开框选(和相机按钮一样),之后松手不再算短按,也不把这一下交给外面收起扇形。 */
 @Composable
-private fun ArcEntry(
-    item: ArcItem, labelFirst: Boolean, order: Int, close: CustomAccessibilityAction,
-    onClick: () -> Unit, onRegion: (() -> Unit)?, modifier: Modifier,
+private fun DockStatusRow(
+    item: ArcItem,
+    order: Int,
+    close: CustomAccessibilityAction,
+    onClick: () -> Unit,
 ) {
+    val c = MikaTheme.colors
     val text = arcLabel(item)
     val tone = ArcTone.of(item)
+    val bg = if (tone == ArcTone.Done) c.okSoft else c.accentSoft
+    val fg = if (tone == ArcTone.Done) c.ok else c.accent
+    val click = rememberUpdatedState(onClick)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(bg)
+            .clickable { click.value() }
+            .clearAndSetSemantics {
+                contentDescription = text
+                role = Role.Button
+                onClick { click.value(); true }
+                customActions = listOf(close)
+                traversalIndex = order.toFloat()
+            }
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            Modifier.size(30.dp).clip(CircleShape).background(fg.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(arcIcon(item), null, Modifier.size(17.dp), tint = fg)
+        }
+        Text(
+            text = text,
+            style = ArcText,
+            color = fg,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun DockSlotRow(
+    item: ArcItem.Slot,
+    order: Int,
+    close: CustomAccessibilityAction,
+    onClick: () -> Unit,
+    onRegion: (() -> Unit)?,
+) {
+    val c = MikaTheme.colors
+    val text = arcLabel(item)
+    val primary = item.slot.entry == LaunchEntry.AskScreen
+    val iconBg = if (primary) c.accent else c.fill
+    val iconFg = if (primary) c.onAccent else c.ink
+    val rowBg = if (primary) c.accentSoft.copy(alpha = 0.72f) else c.fill.copy(alpha = 0.45f)
     val click = rememberUpdatedState(onClick)
     val longClick = rememberUpdatedState(onRegion)
     val view = LocalView.current
     Row(
-        modifier
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(rowBg)
             .clearAndSetSemantics {
                 contentDescription = text
                 role = Role.Button
@@ -214,40 +342,64 @@ private fun ArcEntry(
             .then(
                 if (onRegion != null) Modifier.pressOrHold(view, onClick = { click.value() }, onLongPress = { longClick.value?.invoke() })
                 else Modifier.clickable(remember { MutableInteractionSource() }, indication = null, onClick = { click.value() })
-            ),
+            )
+            .padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LABEL_GAP),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (labelFirst) ArcLabel(text, tone, Modifier.weight(1f, fill = false))
-        ArcButton(arcIcon(item), tone)
-        if (!labelFirst) ArcLabel(text, tone, Modifier.weight(1f, fill = false))
+        Box(
+            Modifier.size(32.dp).clip(CircleShape).background(iconBg),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(arcIcon(item), null, Modifier.size(18.dp), tint = iconFg)
+        }
+        Text(
+            text = text,
+            style = ArcText,
+            color = c.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
 @Composable
-private fun ArcButton(icon: ImageVector, tone: ArcTone) {
+private fun DockFooterButton(
+    item: ArcItem,
+    order: Int,
+    close: CustomAccessibilityAction,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val c = MikaTheme.colors
-    val (tint, fg) = when (tone) {
-        ArcTone.Primary -> c.accent to c.onAccent
-        ArcTone.Status -> c.accentSoft to c.accent
-        ArcTone.Done -> c.okSoft to c.ok
-        ArcTone.Plain -> null to c.ink
-        ArcTone.Quiet -> null to c.ink3
+    val text = arcLabel(item)
+    val click = rememberUpdatedState(onClick)
+    Row(
+        modifier = modifier
+            .clip(MikaShapes.Pill)
+            .background(c.fill.copy(alpha = 0.55f))
+            .clickable { click.value() }
+            .clearAndSetSemantics {
+                contentDescription = text
+                role = Role.Button
+                onClick { click.value(); true }
+                customActions = listOf(close)
+                traversalIndex = order.toFloat()
+            }
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+    ) {
+        Icon(arcIcon(item), null, Modifier.size(15.dp), tint = c.ink2)
+        Text(
+            text = text,
+            style = ArcFooterText,
+            color = c.ink2,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
-    Box(
-        Modifier.size(ArcLayout.BUTTON_DP.dp).glass(c, CircleShape, need = false)
-            .then(if (tint != null) Modifier.background(tint) else Modifier),
-        contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, Modifier.size(22.dp), tint = fg) }
-}
-
-@Composable
-private fun ArcLabel(text: String, tone: ArcTone, modifier: Modifier) {
-    val c = MikaTheme.colors
-    Text(
-        text, modifier.glass(c, MikaShapes.Pill, need = false).padding(horizontal = 10.dp, vertical = 5.dp),
-        style = ArcText, color = if (tone == ArcTone.Quiet) c.ink2 else c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
-    )
 }
 
 /** 按钮的底色:「问这一屏」最突出,状态入口带主题色(办好了带绿),隐藏最淡,其余是普通的玻璃底。 */
@@ -259,7 +411,7 @@ private enum class ArcTone {
             is ArcItem.Status -> if (item.kind == CapsuleKind.Done) Done else Status
             is ArcItem.Result -> of(item.status)
             is ArcItem.Slot -> if (item.slot.entry == LaunchEntry.AskScreen) Primary else Plain
-            ArcItem.Hide -> Quiet
+            ArcItem.Settings, ArcItem.Hide -> Quiet
         }
     }
 }
@@ -269,6 +421,7 @@ internal fun arcLabel(item: ArcItem): String = when (item) {
     is ArcItem.Status -> CapsuleLauncher.statusLabel(item)
     is ArcItem.Result -> CapsuleLauncher.statusLabel(item.status)
     is ArcItem.Slot -> item.label
+    ArcItem.Settings -> tr(R.string.capsule_arc_settings)
     ArcItem.Hide -> tr(R.string.capsule_arc_hide)
 }
 
@@ -283,6 +436,7 @@ private fun arcIcon(item: ArcItem): ImageVector = when (item) {
     }
     is ArcItem.Result -> arcIcon(item.status)
     is ArcItem.Slot -> launchIcon(item.slot.entry)
+    ArcItem.Settings -> MikaIcons.Gear
     ArcItem.Hide -> MikaIcons.EyeOff
 }
 
@@ -300,13 +454,13 @@ internal fun launchIcon(entry: LaunchEntry): ImageVector = when (entry) {
     LaunchEntry.MiniApp -> MikaIcons.Apps
 }
 
-private val ArcText = TextStyle(fontSize = 12.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
-private val LABEL_GAP = 8.dp
+private val ArcText = TextStyle(fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+private val ArcFooterText = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
 /** 每个按钮长出来要多久,一个接一个隔多久,从多小长起;整圈缩回去要多久(比展开快)。 */
-private const val ARC_IN_MS = 260
-private const val ARC_OUT_MS = 180
-private const val ARC_STAGGER_MS = 26
-private const val ARC_FROM_SCALE = 0.3f
+private const val ARC_IN_MS = 220
+private const val ARC_OUT_MS = 160
+private const val ARC_STAGGER_MS = 18
+private const val ARC_FROM_SCALE = 0.86f
 
 /**
  * 读屏开着时扇形一展开,读屏焦点放到最上面那个入口(读屏顺序第一个),不留在胶囊或下面的 App 上,

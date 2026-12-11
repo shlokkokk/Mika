@@ -231,6 +231,7 @@ internal fun CapsuleController.onArcItem(item: ArcItem) {
         }
         // 还没看的结果:胶囊已不在说它,直接开那件事所在对话的卡片(回答已记在对话里)
         is ArcItem.Result -> launchCard { showResult(item.conversationId) }
+        ArcItem.Settings -> openCapsuleSettings()
         ArcItem.Hide -> actions.hideCapsule()
         is ArcItem.Slot -> when (item.slot.entry) {
             // 截屏放进卡片预览,等你说要问什么(截之前浮层照旧藏起来)

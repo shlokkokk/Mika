@@ -153,6 +153,8 @@ fun SettingsScreen(
     /** 别处的「去暂停页」(如助手已暂停的提示)直接打开「暂停 Mika」页。 */
     openPause: Boolean = false,
     onPauseOpened: () -> Unit = {},
+    openCapsule: Boolean = false,
+    onCapsuleOpened: () -> Unit = {},
     /** 模型下的子页(用量、语音输入、朗读、通话方式、语音服务、图片/视频模型),由 Activity 路由打开。 */
     onOpenModelRoute: ((SettingsModelRoute) -> Unit)? = null,
     /** 打开流程某一步的执行对话(流程页的「查看执行对话」)。 */
@@ -167,6 +169,7 @@ fun SettingsScreen(
         when {
             openPhoneOps -> SettingsPage.PhoneOps
             openPause -> SettingsPage.Pause
+            openCapsule -> SettingsPage.Capsule
             else -> SettingsPage.Home
         },
     ) }
@@ -189,6 +192,13 @@ fun SettingsScreen(
             focusHost.clear()
             page = SettingsPage.Pause
             onPauseOpened()
+        }
+    }
+    LaunchedEffect(openCapsule) {
+        if (openCapsule) {
+            focusHost.clear()
+            page = SettingsPage.Capsule
+            onCapsuleOpened()
         }
     }
 

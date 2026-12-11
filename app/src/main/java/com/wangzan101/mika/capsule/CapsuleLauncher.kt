@@ -59,6 +59,9 @@ sealed interface ArcItem {
     /** 是不是「问这一屏」这一格:只有这一格长按才进区域截图,别的入口没有。 */
     fun isAskScreen(): Boolean = this is Slot && slot.entry == LaunchEntry.AskScreen
 
+    /** 打开悬浮胶囊设置。 */
+    data object Settings : ArcItem
+
     /** 收起胶囊。不能换、不能删。 */
     data object Hide : ArcItem
 }
@@ -70,12 +73,14 @@ object CapsuleLauncher {
     /** 没设过、读不出时的四格:问这一屏、说话、打字、常用任务。 */
     val DEFAULT: List<LaunchSlot> = listOf(LaunchEntry.AskScreen, LaunchEntry.Talk, LaunchEntry.Type, LaunchEntry.Favorites).map { LaunchSlot(it) }
 
-    private const val SLOTS = 4
+    const val MIN_SLOTS = 1
+    const val MAX_SLOTS = 4
 
-    /** 读回存下的四格(格式见 [format]);读不出、不是四个、有重复时整份回 [DEFAULT],不拼半份。 */
+    /** 读回存下的快捷入口(1 到 4 个,格式见 [format]);读不出、超出范围、有重复时整份回 [DEFAULT],不拼半份。 */
     fun parse(raw: String?): List<LaunchSlot> {
-        val slots = raw?.split(',')?.map { slot(it) ?: return DEFAULT } ?: return DEFAULT
-        return if (slots.size == SLOTS && slots.distinct().size == SLOTS) slots else DEFAULT
+        if (raw.isNullOrBlank()) return DEFAULT
+        val slots = raw.split(',').map { slot(it) ?: return DEFAULT }
+        return if (slots.size in MIN_SLOTS..MAX_SLOTS && slots.distinct().size == slots.size) slots else DEFAULT
     }
 
     /** 存成 `AskScreen,Talk,Type,Saved:<编号>`;小应用那格是 `MiniApp:<编号>`。 */
@@ -125,7 +130,7 @@ object CapsuleLauncher {
                 else -> ArcItem.Slot(slot, label(slot.entry))
             }
         }.filter { canTalk || it.slot.entry != LaunchEntry.Talk }
-        return listOfNotNull(status) + results + four + ArcItem.Hide
+        return listOfNotNull(status) + results + four + ArcItem.Settings + ArcItem.Hide
     }
 
     /** 任务目标压成一行当入口上的标题;空白为 null。 */
@@ -204,11 +209,23 @@ object CapsuleLauncher {
     private val EXTRA = listOf(LaunchEntry.NewChat, LaunchEntry.VoiceCall, LaunchEntry.Teach, LaunchEntry.OpenMika).map { LaunchSlot(it) }
 
     /**
-     * 设置里点了一格时能换成什么:新对话、语音通话、教 Mika、打开 Mika、每条常用任务([saved])、默认四个里此刻不在四格的。
-     * 已在四格里的(包括点的这一格自己)不列,换上去不会和别格撞。
+     * 设置里点了一格时能换成什么:新对话、语音通话、教 Mika、打开 Mika、每条常用任务([saved])、默认四个里此刻不在列表里的。
+     * 已在列表里的(包括点的这一格自己)不列,换上去不会和别格撞。
      */
     fun candidates(slots: List<LaunchSlot>, saved: List<RecommendedTask>): List<LaunchSlot> =
         (EXTRA + saved.map { LaunchSlot(LaunchEntry.Saved, it.id) } + DEFAULT).filter { it !in slots }.distinct()
+
+    /** 添加快捷入口时可选的候选:默认常用入口排在前面,其余按 [candidates] 顺序。 */
+    fun candidatesForAdd(slots: List<LaunchSlot>, saved: List<RecommendedTask>): List<LaunchSlot> =
+        (DEFAULT + EXTRA + saved.map { LaunchSlot(LaunchEntry.Saved, it.id) }).filter { it !in slots }.distinct()
+
+    /** 添加一个快捷入口;已满([MAX_SLOTS])或重复时原样返回。 */
+    fun addSlot(slots: List<LaunchSlot>, slot: LaunchSlot): List<LaunchSlot> =
+        if (slots.size >= MAX_SLOTS || slot in slots) slots else slots + slot
+
+    /** 移除第 [index] 个快捷入口;只剩最后 [MIN_SLOTS] 个或越界时原样返回。 */
+    fun removeSlot(slots: List<LaunchSlot>, index: Int): List<LaunchSlot> =
+        if (slots.size <= MIN_SLOTS || index !in slots.indices) slots else slots.filterIndexed { i, _ -> i != index }
 
     /** 第 [index] 格换成 [slot]。[slot] 已在别格、[index] 不在四格里时原样返回:存下的总是四个不重复的(否则 [parse] 会整份回默认)。 */
     fun replace(slots: List<LaunchSlot>, index: Int, slot: LaunchSlot): List<LaunchSlot> {

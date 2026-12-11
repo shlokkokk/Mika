@@ -1,6 +1,10 @@
 package com.wangzan101.mika.capsule.ui
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,7 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -73,6 +79,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     }
     val shown = CapsuleLauncher.resolve(slots, saved, canTalk = speech != SpeechChoice.Off, miniApps = miniApps)
     var swapping by remember { mutableStateOf<Int?>(null) }
+    var adding by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val reorder = rememberReorderableRowsState(
         ids = slots.map(CapsuleLauncher::key), scroll = scroll,
@@ -111,9 +118,36 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
                             first = first, titleMaxLines = 1,
                             onClick = { if (!reorder.busy) swapping = index },
                             modifier = Modifier.testTag("capsule-entry-$index"),
-                        ) { dragHandle() }
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (slots.size > CapsuleLauncher.MIN_SLOTS) {
+                                    IconButton(
+                                        onClick = { if (!reorder.busy) flags.setCapsuleSlots(CapsuleLauncher.removeSlot(slots, index)) },
+                                        modifier = Modifier.testTag("capsule-entry-remove-$index"),
+                                    ) {
+                                        Icon(
+                                            MikaIcons.Close,
+                                            contentDescription = stringResource(R.string.capsule_entries_remove),
+                                            modifier = Modifier.size(18.dp),
+                                            tint = c.ink3,
+                                        )
+                                    }
+                                }
+                                dragHandle()
+                            }
+                        }
                     }
                 }
+            }
+            if (slots.size < CapsuleLauncher.MAX_SLOTS) {
+                ListRow(
+                    MikaIcons.Plus,
+                    stringResource(R.string.capsule_entries_add),
+                    first = false,
+                    titleColor = c.accent,
+                    onClick = { if (!reorder.busy) adding = true },
+                    modifier = Modifier.testTag("capsule-entry-add"),
+                )
             }
         }
 
@@ -139,6 +173,14 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
             }
         }
         ActionSheet(title, actions, onDismiss = { swapping = null })
+    }
+    if (adding) {
+        val actions = CapsuleLauncher.candidatesForAdd(slots, saved).map { candidate ->
+            SheetAction(slotLabel(candidate, savedTask(candidate, saved), miniApps), launchIcon(candidate.entry)) {
+                flags.setCapsuleSlots(CapsuleLauncher.addSlot(slots, candidate))
+            }
+        }
+        ActionSheet(stringResource(R.string.capsule_entries_add_title), actions, onDismiss = { adding = false })
     }
 }
 

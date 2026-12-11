@@ -30,11 +30,15 @@
     <string name="capsule_entries_status_detail">Arriba mientras una tarea está en curso o recién terminada</string>
     <string name="capsule_entries_hide_detail">Siempre abajo</string>
     <string name="capsule_entries_auto_foot">Mika coloca estos dos por su cuenta. No se pueden cambiar ni quitar.</string>
-    <string name="capsule_entries_fixed">Tus cuatro accesos</string>
-    <string name="capsule_entries_fixed_foot">Toca una fila para cambiarla por otro acceso. Arrastra el control para reordenar.</string>
+    <string name="capsule_entries_fixed">Tus accesos directos</string>
+    <string name="capsule_entries_fixed_foot">Mantén de 1 a 4 accesos. Toca una fila para cambiarla, quita los que sobren o arrastra el asa para reordenar.</string>
     <string name="capsule_entries_swap">Cambiar “%1$s” por</string>
     <string name="capsule_entries_deleted">Tarea guardada eliminada</string>
     <string name="capsule_entries_deleted_detail">Por ahora se muestra «%1$s» en su lugar. Toca para elegir otro.</string>
     <string name="capsule_entries_hold_to_talk">Mantén pulsada la cápsula para hablar</string>
     <string name="capsule_entries_hold_to_talk_foot">Si está desactivado, mantener pulsada la cápsula no hace nada. “Hablar” en los accesos sigue funcionando.</string>
+    <string name="capsule_entries_add">Añadir acceso directo</string>
+    <string name="capsule_entries_add_title">Añadir un acceso directo</string>
+    <string name="capsule_entries_remove">Quitar acceso directo</string>
+    <string name="capsule_arc_settings">Ajustes</string>
 </resources>

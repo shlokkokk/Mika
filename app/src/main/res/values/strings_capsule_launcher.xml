@@ -29,11 +29,15 @@
     <string name="capsule_entries_status_detail">At the top while a task is running or just finished</string>
     <string name="capsule_entries_hide_detail">Always at the bottom</string>
     <string name="capsule_entries_auto_foot">Mika places these two itself. They cannot be swapped or removed.</string>
-    <string name="capsule_entries_fixed">Your four shortcuts</string>
-    <string name="capsule_entries_fixed_foot">Tap a row to swap it for another shortcut. Drag the handle to reorder.</string>
+    <string name="capsule_entries_fixed">Your shortcuts</string>
+    <string name="capsule_entries_fixed_foot">Keep 1 to 4 shortcuts. Tap a row to swap it, remove extras, or drag the handle to reorder.</string>
     <string name="capsule_entries_swap">Replace “%1$s” with</string>
     <string name="capsule_entries_deleted">Deleted saved task</string>
     <string name="capsule_entries_deleted_detail">The capsule shortcuts show “%1$s” here for now. Tap to pick another.</string>
     <string name="capsule_entries_hold_to_talk">Hold capsule to talk</string>
     <string name="capsule_entries_hold_to_talk_foot">When off, holding the capsule does nothing. Talk in the shortcuts still works.</string>
+    <string name="capsule_entries_add">Add shortcut</string>
+    <string name="capsule_entries_add_title">Add a shortcut</string>
+    <string name="capsule_entries_remove">Remove shortcut</string>
+    <string name="capsule_arc_settings">Settings</string>
 </resources>

@@ -28,11 +28,15 @@
     <string name="capsule_entries_status_detail">Ở trên cùng khi có tác vụ đang chạy hoặc vừa xong</string>
     <string name="capsule_entries_hide_detail">Luôn ở dưới cùng</string>
     <string name="capsule_entries_auto_foot">Mika tự đặt hai mục này. Không thể thay hoặc xóa.</string>
-    <string name="capsule_entries_fixed">Bốn lối tắt của bạn</string>
-    <string name="capsule_entries_fixed_foot">Chạm vào một hàng để thay bằng lối tắt khác. Kéo tay cầm để sắp xếp lại.</string>
+    <string name="capsule_entries_fixed">Lối tắt của bạn</string>
+    <string name="capsule_entries_fixed_foot">Giữ 1 đến 4 lối tắt. Chạm để đổi, xóa bớt hoặc kéo tay nắm để sắp xếp lại.</string>
     <string name="capsule_entries_swap">Thay “%1$s” bằng</string>
     <string name="capsule_entries_deleted">Tác vụ đã lưu đã bị xóa</string>
     <string name="capsule_entries_deleted_detail">Tạm thời hiển thị “%1$s” ở đây. Chạm để chọn cái khác.</string>
     <string name="capsule_entries_hold_to_talk">Giữ viên nang để nói</string>
     <string name="capsule_entries_hold_to_talk_foot">Khi tắt, giữ viên nang sẽ không làm gì. “Nói” trong lối tắt vẫn dùng được.</string>
+    <string name="capsule_entries_add">Thêm lối tắt</string>
+    <string name="capsule_entries_add_title">Thêm lối tắt</string>
+    <string name="capsule_entries_remove">Xóa lối tắt</string>
+    <string name="capsule_arc_settings">Cài đặt</string>
 </resources>

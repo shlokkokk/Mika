@@ -30,11 +30,15 @@
     <string name="capsule_entries_status_detail">No topo enquanto uma tarefa está em andamento ou acabou de terminar</string>
     <string name="capsule_entries_hide_detail">Sempre embaixo</string>
     <string name="capsule_entries_auto_foot">O Mika coloca estes dois por conta própria. Não podem ser trocados nem removidos.</string>
-    <string name="capsule_entries_fixed">Seus quatro atalhos</string>
-    <string name="capsule_entries_fixed_foot">Toque em uma linha para trocá-la por outro atalho. Arraste a alça para reordenar.</string>
+    <string name="capsule_entries_fixed">Seus atalhos</string>
+    <string name="capsule_entries_fixed_foot">Mantenha de 1 a 4 atalhos. Toque em um item para trocar, remova os extras ou arraste a alça para reordenar.</string>
     <string name="capsule_entries_swap">Trocar “%1$s” por</string>
     <string name="capsule_entries_deleted">Tarefa salva excluída</string>
     <string name="capsule_entries_deleted_detail">Por enquanto “%1$s” aparece no lugar. Toque para escolher outro.</string>
     <string name="capsule_entries_hold_to_talk">Segurar a cápsula para falar</string>
     <string name="capsule_entries_hold_to_talk_foot">Desativado, segurar a cápsula não faz nada. “Falar” nos atalhos continua funcionando.</string>
+    <string name="capsule_entries_add">Adicionar atalho</string>
+    <string name="capsule_entries_add_title">Adicionar um atalho</string>
+    <string name="capsule_entries_remove">Remover atalho</string>
+    <string name="capsule_arc_settings">Configurações</string>
 </resources>

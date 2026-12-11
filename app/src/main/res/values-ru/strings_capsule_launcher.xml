@@ -31,11 +31,15 @@
     <string name="capsule_entries_status_detail">Вверху, пока задача выполняется или только что завершилась</string>
     <string name="capsule_entries_hide_detail">Всегда внизу</string>
     <string name="capsule_entries_auto_foot">Эти два пункта Mika расставляет сам. Их нельзя заменить или удалить.</string>
-    <string name="capsule_entries_fixed">Четыре ваших ярлыка</string>
-    <string name="capsule_entries_fixed_foot">Нажмите на строку, чтобы заменить ярлык. Перетащите маркер, чтобы изменить порядок.</string>
+    <string name="capsule_entries_fixed">Ваши ярлыки</string>
+    <string name="capsule_entries_fixed_foot">Можно оставить от 1 до 4 ярлыков. Нажмите, чтобы заменить, удалите лишние или перетащите за ручку для сортировки.</string>
     <string name="capsule_entries_swap">Заменить «%1$s» на</string>
     <string name="capsule_entries_deleted">Удалённая сохранённая задача</string>
     <string name="capsule_entries_deleted_detail">Пока вместо неё показывается «%1$s». Нажмите, чтобы выбрать другой.</string>
     <string name="capsule_entries_hold_to_talk">Удерживать капсулу, чтобы сказать</string>
     <string name="capsule_entries_hold_to_talk_foot">Если выключено, удержание капсулы ничего не делает. «Сказать» в ярлыках работает как прежде.</string>
+    <string name="capsule_entries_add">Добавить ярлык</string>
+    <string name="capsule_entries_add_title">Добавить ярлык</string>
+    <string name="capsule_entries_remove">Удалить ярлык</string>
+    <string name="capsule_arc_settings">Настройки</string>
 </resources>

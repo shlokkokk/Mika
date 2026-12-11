@@ -28,11 +28,15 @@
     <string name="capsule_entries_status_detail">有任务在进行或刚办完时，出现在最上面</string>
     <string name="capsule_entries_hide_detail">一直在最下面</string>
     <string name="capsule_entries_auto_foot">这两个由 Mika 按情况摆上，不能换也不能删。</string>
-    <string name="capsule_entries_fixed">固定四个</string>
-    <string name="capsule_entries_fixed_foot">点一行换成别的入口；按住把手上下拖动，调整顺序。</string>
+    <string name="capsule_entries_fixed">你的快捷入口</string>
+    <string name="capsule_entries_fixed_foot">可保留 1 到 4 个入口。点一行可替换，可移除多余项，按住把手拖动可调顺序。</string>
     <string name="capsule_entries_swap">把「%1$s」换成</string>
     <string name="capsule_entries_deleted">已删除的常用任务</string>
     <string name="capsule_entries_deleted_detail">扇形里暂时用「%1$s」代替，点这里换一个</string>
     <string name="capsule_entries_hold_to_talk">长按胶囊直接说话</string>
     <string name="capsule_entries_hold_to_talk_foot">关掉后长按胶囊什么都不做；扇形里的「说话」照常能用。</string>
+    <string name="capsule_entries_add">添加入口</string>
+    <string name="capsule_entries_add_title">添加一个快捷入口</string>
+    <string name="capsule_entries_remove">移除入口</string>
+    <string name="capsule_arc_settings">设置</string>
 </resources>
