@@ -60,10 +60,9 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
     }
     PageScaffold(stringResource(R.string.device_dirs_title), onBack) {
         GrantedFoldersSection()
-        FooterNote(stringResource(R.string.device_dirs_explanation))
         if (writeError) FooterNote(stringResource(R.string.device_dirs_write_failed))
         if (authorizationInvalid) FooterNote(stringResource(R.string.device_dirs_invalid) + " " + stringResource(R.string.device_dirs_edit_path))
-        GroupCard {
+        GroupCard(note = stringResource(R.string.device_dirs_explanation)) {
             if (!synced) ListRow(null, stringResource(R.string.device_dirs_retry_sync), first = true, onClick = { syncAttempt++ }) { RowChevron() }
             directories.forEachIndexed { index, directory ->
                 val status = if (!directory.allowed) stringResource(R.string.device_dirs_not_authorized) else when (statuses[directory.path]) {
